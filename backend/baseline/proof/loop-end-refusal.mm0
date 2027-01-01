@@ -1,0 +1,12 @@
+import "loop-end-blocks.mm0";
+import "loop-end-until.mm0";
+import "elf-finish-refusal.mm0";
+
+--| `refused`, its digits loop and the exit stay in `ob_K`
+theorem lce_refusing_in (L A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ ef_W L A In Stop Blocks Count Opens Opens_end Out End Source ⊆ ob_K A Out End $;
+theorem lce_refused (Q: wff) (P L E J M H A In Stop Blocks Count Opens Opens_end Out End Source X: class)
+  (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (exit: $ ys_refused ⊆ E $)
+  (m: $ is_set M $) (h: $ is_set H $)
+  (ok: $ Q → yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source $) (reason: $ Q → yb_bits u40 X $):
+  $ Q → yp_at bln_refused (rl_2 A X) M H ∈ yk_until P L (ob_K A Out End) E J $;
