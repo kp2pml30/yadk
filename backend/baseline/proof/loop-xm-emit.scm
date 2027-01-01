@@ -1,0 +1,51 @@
+# At xor_90 and mul_114 the instruction and the next return address are stored in one step.
+(define-library (backend baseline proof loop-xm-emit)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat)
+		(only (backend baseline proof log) lemma)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof loop-gone) laid-text state-hyps run-text)
+		(only (backend baseline proof loop-ran) f pos puts len ran code frames start-hyps short-hyps)
+		(only (backend baseline proof loop-does) bounds)
+		(prefix (only (backend baseline proof loop-exit-walk) F) backend/baseline/proof/loop-exit-walk:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-xm-emit"))
+		(import-unit F backend/baseline/proof/loop-exit-walk:F)
+		(define cat string-append)
+		# The walk gives W first. In rl_adds_writes it comes last.
+		(theorem F lco_emit_windows ((Q wff) (W P O class))
+			"Q → union_class W (union_class P (union_class O empty_class)) ⊆ union_class P (union_class O (union_class W empty_class))"
+			'(yz_into_and (yz_into_next (yz_into_next (yz_always yp_left)))
+				(yz_into_and (yz_always yp_left) (yz_into_and (yz_into_next (yz_always yp_left)) yz_into_none))))
+		(define extra "(union_class W empty_class)")
+		(define pM (pos "M"))
+		(define output (puts "X" "sx_noLabel"))
+		(define F
+			(add-decls F
+				(list
+					(lemma 'lco_emit 'local
+						(append (list '(Q wff) '(D M N A In Stop C Z U J H End Source K B X0 I G R T W Word L O X V class) (append '(bound) (append bounds '(c9 d9 set))))
+							(append (state-hyps "M") (append start-hyps (append short-hyps
+								(list (list 'rn (cat "Q → " (ran "M" "G" "T" "R"))) (list 'z0 (cat "Q → ¬ paLT End (pAdd " pM " u8)"))
+									'(mn "Q → yi_memory N") (list 'sn (cat "Q → yv_state N A" run-text))
+									(list 'sw (cat "Q → ya_same_but M N (union_class W (rl_adds_writes A " pM " u8 empty_class))"))
+									(list 'w (cat "Q → ya_word N " pM " u8 Word")) (list 'p9 (cat "Q → ya_word N (pAdd A blf_pos) u8 (pAdd " pM " L)"))
+									(list 'wf (cat "Q → " extra " ⊆ " frames)) '(nl "pNat L") '(kl "¬ paLT u8 L") '(st "Q → rl_starts u8 Word L O")
+									(list 'oe (cat "Q → " output " = O")) (list 'sa (cat "Q ∧ ws_isSet l → " (puts "X" "l") " = " output))
+									(list 'sh (cat "Q → ¬ paLT #16 " (len output))) (list 'gx (cat "Q → " code "X")) '(tv "pAdd T #16 = V"))))))
+						(cat "Q → " (ran "N" "(list_append G X)" "V" "R"))
+						(list 'lw (cat "Q → " (laid-text "N")) '(lc_laid_where mn b sn)) (list 'ca (cat "Q → pNat " (f "N" "change")) '(by taut lw))
+						(list 'rm "Q → rl_room M A u8" (list '!! 'lc_ran_room 'p 'l 'k 'c9 'd9 'm 'b 's 'dn 'do 'k0 'li 'tn (bkM-nat 8) 'z0 'rn))
+						'(ar "Q → ya_area M A blc_size_arena" (Lsyl anl rm))
+						(list 'ap (cat "Q → ya_apart " pM " u8 A blc_size_arena") '(Lsyl anrr rm))
+						(list 'sm (cat "Q → ya_same_but M N (rl_adds_writes A " pM " u8 " extra ")") '(ya_same_wider lco_emit_windows sw))
+						(list 'ad (cat "Q → rl_adds M N A " extra " empty_class u8 L O") '(rl_adds_store nl kl ar (iand mn sm) w p9 st))
+						(list 'au (cat "Q → rl_added M N A " extra " empty_class u8 " output) '(Lsyl rl_adds_added (iand ad oe)))
+						(list 'fr (cat "Q → " extra " ⊆ rl_free A") '(rl_sub_then wf (!! lc_free_frames x1 x2 (yz_nat b))))
+						'(rg "Q → rl_regs M A R" (Lsyl (Lsyl (Lsyl anl anl) (!! lc_ran_is c9 d9)) rn))
+						'(rz "Q → rl_regs N A R" (rl_adds_regs (iand m ar) ap fr rg ad))
+						(ilist '!! 'lc_ran_added (append bounds (list 'c9 'd9 'm 'b 's 'dn 'do 'k0 'li 'tn 'mn 'ca (bkM-nat 8) 'au 'wf 'yz_into_none 'sa 'sh 'gx 'rz 'tv 'rn)))))))
+		))

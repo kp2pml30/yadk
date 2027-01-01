@@ -1,0 +1,5 @@
+import "loop-xm-specs.mm0";
+import "loop-xm-reg.mm0";
+import "loop-xm-xor.mm0";
+import "loop-xm-mul.mm0";
+import "loop-xm-emit.mm0";
