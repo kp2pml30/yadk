@@ -5,6 +5,7 @@
 (define-library (backend baseline proof start-shape)
 	(import (owl toplevel)
 		(only (backend baseline proof facts) number-of)
+		(only (backend baseline proof certificates) with-pointers)
 		(only (backend baseline proof shape) expression all-facts the-pointers)
 		(only (backend baseline proof shape-facts) shape-facts))
 	(export start? start-base start-target start-shapes start-pointers start-splits last-start head-words)
@@ -108,11 +109,12 @@
 		(define (as-pointers ps) (map (λ (p) (cons (expression (car p)) (expression (cdr p)))) ps))
 		(define start-pointers
 			(fold (λ (ff b) (put ff (start-name b) (get the-pointers b '()))) (fold (λ (ff s) (put ff (car s) (as-pointers (cadr s)))) empty steps) shared))
-		# as in shape-facts.scm
+		# as in shape-facts.scm, with what the parameters are
 		(define start-shapes
-			(append
-				(let loop ((ss steps) (before '()))
-					(if (null? ss) '()
-						(lets ((s (car ss)) (before (append before (all-facts (caddr s))))) (cons (cons (car s) (append before (all-facts (cadddr s)))) (loop (cdr ss) before)))))
-				(map (λ (b) (cons (start-name b) (cdr (assq b shape-facts)))) shared)))
+			(map (λ (b) (cons (car b) (with-pointers (get start-pointers (car b) '()) (cdr b))))
+				(append
+					(let loop ((ss steps) (before '()))
+						(if (null? ss) '()
+							(lets ((s (car ss)) (before (append before (all-facts (caddr s))))) (cons (cons (car s) (append before (all-facts (cadddr s)))) (loop (cdr ss) before)))))
+					(map (λ (b) (cons (start-name b) (cdr (assq b shape-facts)))) shared))))
 ))

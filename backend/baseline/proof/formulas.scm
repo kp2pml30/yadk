@@ -34,11 +34,9 @@
 		(define (pointers-of name) (get (if (start? name) start-pointers the-pointers) name '()))
 		# first what the parameters are that are addresses
 		(define facts-of-block
-			(fold
-				(λ (ff b)
-					(put ff (car b)
-						(foldr (λ (p r) (ilist (list 'le (sorted (sum- (car p) (cdr p)))) (list 'le (sorted (sum- (cdr p) (car p)))) r)) (cdr b) (pointers-of (car b)))))
-				empty (append shape-facts start-shapes)))
+			(fold (λ (ff b) (put ff (car b) (with-pointers (pointers-of (car b)) (cdr b))))
+				(fold (λ (ff b) (put ff (car b) (cdr b))) empty start-shapes)
+				shape-facts))
 
 		# --Terms and formulas
 		(define (block-word? a) (let ((cs (string->list (symbol->string a)))) (and (> (length cs) 4) (equal? (take cs 4) '(#\b #\l #\n #\_)))))
