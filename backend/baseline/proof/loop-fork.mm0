@@ -1,0 +1,20 @@
+import "loop-let.mm0";
+
+--| A record with 2 arms, by what makes its node of theirs: the 1st one, `k`, is next, behind the 6 octets of the jump, and the 2nd one waits with the number `c`
+theorem lc_open_fork (W M N A H B C U Z S R V D K T X: class) (c m n b h q f k t x i: set) {j: set} (Q: wff j) {e l a: set}
+  (o: $ Q → lc_open W M A H B C U Z S V D (single_class (rbe_node K t x i)) $) (le: $ Q → lc_less N R M S A H B C Z $) (w: $ Q → lc_waiting V c ∧ lc_quads N M U c $)
+  (at: $ Q → pNat j ∧ yw_get N (pAdd (lc_record_at U c) blf_branch_quad) = pAdd H (pAdd j u2) $)
+  (nd: $ Q ∧ (lc_file N A H B C Z R e l ∧ (rbe_node k T X (pAdd j (Tb0 (Tb1 u1))) ∈ lc_nodes W e l Z ∧
+    ∃ a (pNat a ∧ (rbe_Rel e (x_addr j) u2 (x_addr a) ∧ rbe_node m b h a ∈ lc_nodes W e l Z)))) → rbe_node K t x i ∈ lc_nodes W e l Z $):
+  $ Q → lc_open W N A H B C U Z R (adjoin_class V (pair c (lc_arm m n b h q f))) D (single_class (rbe_node k T X (pAdd j (Tb0 (Tb1 u1))))) $;
+--| A branch on the name `y`, whose test ends at `j`
+theorem lc_open_branch (W M N A H B C U Z S R V D: class) (t x i c n q f: set) {y k m j: set} (Q: wff y k m j) {e l a o: set}
+  (o0: $ Q → lc_open W M A H B C U Z S V D (single_class (rbe_node (yb_branch (natv y) k m) t x i)) $) (le: $ Q → lc_less N R M S A H B C Z $) (w: $ Q → lc_waiting V c ∧ lc_quads N M U c $)
+  (at: $ Q → pNat j ∧ yw_get N (pAdd (lc_record_at U c) blf_branch_quad) = pAdd H (pAdd j u2) $) (cd: $ Q → lc_code N R A H B C Z i (bl_test t (sx_bWord y)) j $)
+  (jc: $ Q ∧ lc_file N A H B C Z R e l → a64_at e (x_addr j) mz x_escape ∧ a64_at e (x_addr j) u1 cpu_x84 $) (s: $ Q → (rbe_Regs t ∧ sx_isList sxt_Bind x) ∧ rbe_name y $):
+  $ Q → lc_open W N A H B C U Z R (adjoin_class V (pair c (lc_arm m n t x q f))) D (single_class (rbe_node k t x (pAdd j (Tb0 (Tb1 u1))))) $;
+--| The 2nd arm of the last branch starts at `i`, where its jump goes
+theorem lc_open_join (Q: wff) (W M N A H B C U Z S R V D: class) (c m n b h q f i: set) {e l j a: set}
+  (o: $ Q → lc_open W M A H B C U Z S V D empty_class $) (le: $ Q → lc_less N R M S A H B C Z $) (w: $ Q → lc_waiting V (ms c) ∧ lc_quads N M U (ms c) $) (ni: $ Q → pNat i $)
+  (to: $ Q ∧ lc_file N A H B C Z R e l → ∀ j (pNat j ∧ yw_get N (pAdd (lc_record_at U c) blf_branch_quad) = pAdd H (pAdd j u2) → rbe_Rel e (x_addr j) u2 (x_addr i)) $):
+  $ Q → lc_open W N A H B C U Z R (remove_class V (pair c (lc_arm m n b h q f))) D (single_class (rbe_node m b h i)) $;

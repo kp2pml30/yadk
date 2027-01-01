@@ -1,7 +1,7 @@
 # Steps of the run as states in `ob_to`, from `yc_BLOCK`
 #
 #   (step-theorems DECLS NAMES)     for each of NAMES yd_BLOCK, what the body does with `k`, all that layer 1 has at its start in the form in which the ends have it, and yu_BLOCK,
-#                                   that the state at the block is in `ob_to` if those at the ends, `to_*`, are
+#                                   that the state at the block is in `ob_to` if those at the ends, `to_*`, are. Words of a record, of which layer 1 knows nothing, are premises too
 #   (loop-theorems NAME VARYING)    for the block NAME, the head of a loop where the parameters VARYING, perhaps with M, change: lc_at_NAME, the class of its states with what layer 1
 #                                   has there, yl_NAME, that such a state is in `ob_to` if its body goes to `lc_at_NAME` or there, and yl_NAME_again for the way back
 #   (state-text NAME ARGS M)        the state of the block NAME with the trace H, where ARGS and M are texts; (facts-text NAME ARGS M) is what layer 1 has there
@@ -50,7 +50,10 @@
 			(define xs (parameters-of b))
 			(define facts (facts-of b))
 			(define args (arguments-of b))
-			(define ends (filter (λ (h) (and (eq? (car (cadr h)) 'wi) (eq? (car (caddr (cadr h))) 'wcel))) (vector-ref walk 3)))
+			(define (is-end? of) (eq? (car of) 'wcel))
+			(define (is-open? of) (not (or (memq (car of) '(yi_env yz_is)) (picked facts (λ (t) (equal? t of))))))
+			# where it goes, and what it wants that layer 1 doesn't have: premises of the step too
+			(define ends (filter (λ (h) (let ((x (cadr h))) (and (not (eq? (car h) 'links)) (eq? (car x) 'wi) (or (is-end? (caddr x)) (is-open? (caddr x)))))) (vector-ref walk 3)))
 			(define (from-k wanted? what) (let ((p (picked facts wanted?))) (if p (list 'Lsyl p 'k) (error "loop-steps: what gives " (list name what)))))
 			(define (proof-of h)
 				(define x (cadr h))
