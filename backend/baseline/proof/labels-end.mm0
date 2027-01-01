@@ -15,7 +15,19 @@ def ll_placed (M N A O B C Z S X Y: class) (.s .r: set): wff =
   ((yp_field N A blf_pos = yp_field M A blf_pos ∧ ll_set (ll_entry N C X) Y) ∧ ∃ s ((ll_state N A O B C Z s ∧ ll_less N (yp_field N A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧
     (∀ r ¬ r ∈ ll_site s X ∧ ll_others s S X))) $;
 def ll_sink_in: class = $ union_class (yp_in bln_sink_block_225) ll_resolve_in $;
---| The contract of the end of `sink-block`, where the entry of the block `X` has no address yet
+--| The contract of the end of `sink-block`, where the entry of the block `X` has no address yet. `U` is any class that has its blocks, and `resolve` where some sites are left
+theorem ll_sink_block_by (D: wff) (P L U E J M H A O B C Z S X: class) {n u t k: set} (has: $ blb_has P $) (ib: $ yp_in bln_sink_block_216 ⊆ U $) (ie: $ yp_in bln_sink_block_225 ⊆ U $)
+  (ic: $ D → ll_during u t M S O (yp_field M A blf_pos) B C Z X (yw_add u40 (yp_field M A blf_pos) B) k →
+    yp_at bln_resolve (yp_4 k A (pAdd C (pMul X u8)) (yw_add u40 (yp_field M A blf_pos) B)) u H ∈ U $)
+  (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (x: $ D → pNat X ∧ paLT X Z $) (ev: $ D → ¬ yw_trunc u40 u1 (ll_entry M C X) = u1 $)
+  (po: $ D → yv_piece M O (pAdd (yp_field M A blf_pos) u4) $) (it: $ D → ll_item M A O (yp_field M A blf_pos) C X $)
+  (yb: $ D → pNat (yw_add u40 (yp_field M A blf_pos) B) ∧ paLT (yw_add u40 (yp_field M A blf_pos) B) u100000000 $)
+  (h1: $ (D ∧ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_placed M n A O B C Z S X (yw_add u40 (yp_field M A blf_pos) B) →
+    yp_at bln_sink_block_200 (rl_2 (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) A) n H ∈ J $)
+  (h2: $ (D ∧ ¬ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_placed M n A O B C Z S X (yw_add u40 (yp_field M A blf_pos) B) →
+    yp_at bln_sink_block_200 (rl_2 (Tb0 (Tb0 (Tb1 u1))) A) n H ∈ J $):
+  $ D → yp_at bln_sink_block_225 (rl_2 A (pAdd C (pMul X u8))) M H ∈ yk_until P L U E J $;
 theorem ll_sink_block (D: wff) (P L E J M H A O B C Z S X: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
   (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (x: $ D → pNat X ∧ paLT X Z $) (ev: $ D → ¬ yw_trunc u40 u1 (ll_entry M C X) = u1 $)
   (po: $ D → yv_piece M O (pAdd (yp_field M A blf_pos) u4) $) (it: $ D → ll_item M A O (yp_field M A blf_pos) C X $)

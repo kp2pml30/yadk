@@ -1,0 +1,23 @@
+import "loop-to.mm0";
+
+--| `yk_until_by`, where `K` is kept from the states of `I` alone
+theorem ob_until_by (P L K W I E Q: class): $ ((yk_part P L (inter_class K I) K yk_all ∧ (inter_class K W) ⊆ I) ∧ yk_part P L (inter_class K W) (yk_until P L I E (union_class W Q)) E) →
+  (inter_class K (yk_until P L I E (union_class W Q))) ⊆ yk_until P L I E Q $;
+--| `lc_to` for a class `K` that the program keeps only from its states in `G`. Up to `J` the run is in `G`. With `yk_all` for `G` this is `lc_to`
+def ob_to (P L K G E J: class): class = $ lc_if K (yk_until P L G E J) $;
+theorem ob_to_use (P L K G E J: class) (x: set): $ x ∈ (ob_to P L K G E J) → x ∈ K → x ∈ (yk_until P L G E J) $;
+theorem ob_to_if (P L K G E J X: class) (hx: $ is_set X $): $ (X ∈ K → X ∈ (ob_to P L K G E J)) → X ∈ (ob_to P L K G E J) $;
+theorem ob_to_end (P L K G E J: class): $ J ⊆ (ob_to P L K G E J) $;
+--| A call, by a contract with states of `G` in between
+theorem ob_to_call (P L K G E J I: class): $ yk_part P L (inter_class K G) K yk_all ∧ I ⊆ G → yk_until P L I E (ob_to P L K G E J) ⊆ (ob_to P L K G E J) $;
+--| A block, by its walk
+theorem ob_to_block (Q: wff) (P L K G E J B A M H S R: class) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (ht: $ is_set R $)
+  (keeps: $ yk_part P L (inter_class K G) K yk_all $) (at: $ pr B (pr S R) ∈ P $) (links: $ Q → yw_links P L $) (sets: $ Q → is_set M ∧ is_set H $)
+  (there: $ Q → pair B (pair A (pair M H)) ∈ G $) (body: $ Q → yi_body P L (ob_to P L K G E J) E A R M H $): $ Q → pair B (pair A (pair M H)) ∈ (ob_to P L K G E J) $;
+theorem ob_to_part (P L K G W E J: class): $ yk_part P L (inter_class K G) K yk_all ∧ (inter_class K W) ⊆ G →
+  yk_part P L (inter_class K W) (ob_to P L K G E J) E → yk_part P L (inter_class K W) (yk_until P L G E J) E $;
+--| A loop with the states `W` at its head
+theorem ob_to_loop (P L K G E J W: class): $ yk_part P L (inter_class K G) K yk_all ∧ (inter_class K W) ⊆ G →
+  yk_part P L (inter_class K W) (ob_to P L K G E (union_class W (ob_to P L K G E J))) E → W ⊆ (ob_to P L K G E J) $;
+theorem ob_loop_again (P L K G E W V: class): $ W ⊆ (ob_to P L K G E (union_class W V)) $;
+theorem ob_loop_done (P L K G E W V: class): $ V ⊆ (ob_to P L K G E (union_class W V)) $;

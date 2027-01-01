@@ -37,7 +37,8 @@
 				F '(1 2 3 4 5 6 7)))
 		(theorem F rl_7_set ((A B C D E F G class)) "is_set (rl_7 A B C D E F G)" `(yz_set_from1 ,(set-list 7 'ym_pair_set)))
 		(theorem F ll_in_resolve ((A M H class)) "yp_at bln_resolve A M H ∈ ll_resolve_in" (proof (yp_in_by yp_left)))
-		(theorem F ll_in_216 ((A M H class)) "yp_at bln_sink_block_216 A M H ∈ ll_resolve_in" (proof (yp_in_by yp_right)))
+		# the loop stays in any class U that has these 2
+		(define stays-216 '(ib "yp_in bln_sink_block_216 ⊆ U"))
 
 		# --The states of the loop: some sites are left
 		(define (at f m) (cat "yp_at bln_resolve (yp_4 " f " A " e1 " Y) " m " H"))
@@ -45,7 +46,7 @@
 		(def F local ll_fills ((M S O G B C Z X Y A H class) (dummy z m s f set)) class (cat "{z | ∃ m ∃ s ∃ f " one "}"))
 		(define fills "(ll_fills M S O G B C Z X Y A H)")
 		(define both (cat "(union_class " fills " J)"))
-		(define until (cat "(yk_until P L ll_resolve_in E " both ")"))
+		(define until (cat "(yk_until P L U E " both ")"))
 		(rule F ll_fills_at ((M S O G B C Z X Y A H class) (z set) (bound m s f set)) (cat "z ∈ " fills " ↔ ∃ m ∃ s ∃ f " one) '(:steps (by member)))
 		(rule F ll_fills_of_1 ((M S O G B C Z X Y A H N V F class) (z m1 s1 f1 set) (bound m s f set)) (cat "m1 = N → s1 = V → f1 = F → z = " (at "F" "N") " ∧ " (during "N" "V" "F") " → z ∈ " fills)
 			(let ((eqs "((m1 = N ∧ s1 = V) ∧ f1 = F)") (big (cat "z = " (at "F" "N") " ∧ " (during "N" "V" "F"))) (small (cat "z = " (at "f1" "m1") " ∧ " (during "m1" "s1" "f1"))))
@@ -150,7 +151,7 @@
 						(iand (iand (iand rm sm) (iand (Lsyl wb (yz_word_bits w)) s1)) k1))
 					k2)))
 		(define args-216 (cat "(rl_7 T A " e1 " Y I " had " " was ")"))
-		(rule F ll_loop_216 ((Q wff) (P L E J M H A O G B C Z S X Y N V F I K R T class) (bound n z m1 s1 f1 m s f b2 l1 q r2 v2 y1 u t p k set) (has "blb_has P") (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H")
+		(rule F ll_loop_216 ((Q wff) (P L U E J M H A O G B C Z S X Y N V F I K R T class) (bound n z m1 s1 f1 m s f b2 l1 q r2 v2 y1 u t p k set) (has "blb_has P") ,stays-216 (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H")
 				,@in-loop (nx ,(cat "Q → " (next "N" "V" "I" "K" "R"))) (tb ,(cat "Q → pNat T ∧ paLT T " c32)) (tv "Q → T = ll_value B Y I K"))
 			(cat "Q → yp_at bln_sink_block_216 " args-216 " N H ∈ " until)
 			(let* ((q (cat "(Q ∧ (yi_env " args-216 " ∧ yi_memory N))")) (s (cat "(" q " ∧ (yi_memory n ∧ (ya_same_but N n (union_class (ym_window I u8) empty_class) ∧ ya_word n I u8 " stored ")))")) (up (λ (x) `(yz_lift (yz_lift ,x)))))
@@ -172,7 +173,7 @@
 					(to ,(cat s " → " (at was "n") " ∈ " until) (by taut sets g i tl))
 					(y ,(cat q " → yi_body P L " until " E " args-216 " blb_sink_block_216 N H")
 						(!! yw_sink_block_216 n has anrl anrr (yz_lift (Lsyl rl_7_1 x1)) (yz_lift (Lsyl rl_7_2 x2)) (yz_lift (Lsyl rl_7_3 x3)) (yz_lift (Lsyl rl_7_4 x4)) (yz_lift (Lsyl rl_7_5 x5)) (yz_lift (Lsyl rl_7_6 hb)) (yz_lift (Lsyl rl_7_7 x7)) (yz_lift ar) to))
-					,@(block-steps-to both "sink_block_216" 511 '("u40" "u40" "u40" "u40" "u40" "u40" "u40") args-216 'rl_7_set "ll_resolve_in" 'll_in_216 "N"))))
+					,@(block-steps-to both "sink_block_216" 511 '("u40" "u40" "u40" "u40" "u40" "u40" "u40") args-216 'rl_7_set "U" '(yp_in_by ib) "N"))))
 
 		# --The choice
 		(define F (for-width F 32 "u20" 'u20 "u100000000"))
@@ -184,7 +185,7 @@
 		(define far (cat "(yw_trunc u40 u20 " dist ")"))
 		(define s-had (cat "(yw_get N " is ")"))
 		(define s-was (cat "(yw_trunc u40 u20 " s-had ")"))
-		(define to-hyps `((has "blb_has P") (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H") ,@in-loop (g ,"Q → ¬ paLT F u2")))
+		(define to-hyps `((has "blb_has P") ,stays-216 (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H") ,@in-loop (g ,"Q → ¬ paLT F u2")))
 		(define (args-to t) (cat "(rl_7 " t " A " e1 " Y " is " " s-had " " s-was ")"))
 		(define nq (cat "(" (next "N" "V" "q" "k" "e") " ∧ Q)"))
 		(rule F ll_site_there ((Q wff) (M A O G B C Z X Y S N V F class) (bound q k e set) ,@in-loop (g ,"Q → ¬ paLT F u2")) (cat "Q → ya_area N " is " u8")
@@ -194,7 +195,7 @@
 				(h ,(cat nq " → ya_area N " is " u8") (ll_loop_site bf2 du2 nx)) (h1 ,(cat (next "N" "V" "q" "k" "e") " → Q → ya_area N " is " u8") (by taut h))
 				(!! ll_next_use q k e o z0 lf g h1)))
 		(define (fill F name t hyp value)
-			(stated-as F 'local name `((Q wff) (P L E J M H A O G B C Z S X Y N V F class) (bound q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 set) ,@to-hyps (kq ,(cat "Q → " hyp))) (cat "Q → yp_at bln_sink_block_216 " (args-to t) " N H ∈ " until)
+			(stated-as F 'local name `((Q wff) (P L U E J M H A O G B C Z S X Y N V F class) (bound q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 set) ,@to-hyps (kq ,(cat "Q → " hyp))) (cat "Q → yp_at bln_sink_block_216 " (args-to t) " N H ∈ " until)
 				(let ((two (λ (x) `(Lsyl ,x anr))) (goal (cat "yp_at bln_sink_block_216 " (args-to t) " N H ∈ " until)))
 					`(:steps
 						,@opened (i0 ,(cat (next "N" "V" "q" "k" "e") " → " (next "N" "V" is "k" "e")) ll_next_is) (nx ,(cat nq " → " (next "N" "V" is "k" "e")) (Lsyl i0 anl))
@@ -205,7 +206,7 @@
 						(az ,(cat "ya_area N " is " u8 → (pNat " is " ∧ pNat u8) ∧ paLT (pAdd " is " u8) word_mod64") ya_area_size) (ni ,(cat "Q → pNat " is) (by taut ar az)) (bi ,(cat "Q → yb_bits u40 " is) (ya_area_address ,(not-below 8 0) ar (ya_off_here ni)))
 						(sy ,(cat "pNat Y ∧ paLT Y " c32 " → yb_bits u40 Y") ll_small_bits)
 						,@value
-						(k1 ,(cat nq " → " goal) (!! ll_loop_216 n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ,(two 'l) ,(two 'hm) ,(two 'bf) ,(two 'du) nx tb tv))
+						(k1 ,(cat nq " → " goal) (!! ll_loop_216 n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ib ,(two 'l) ,(two 'hm) ,(two 'bf) ,(two 'du) nx tb tv))
 						(k3 ,(cat (next "N" "V" "q" "k" "e") " → Q → " goal) (by taut k1))
 						(!! ll_next_use q k e o z0 lf g k3)))))
 		(define F
@@ -253,7 +254,7 @@
 		(define last-hyps
 			`((h1 ,(cat "(Q ∧ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at few) " ∈ J")) (h2 ,(cat "(Q ∧ ¬ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at twelve) " ∈ J"))))
 		(define qq (cat "(Q ∧ (yi_env " args " ∧ yi_memory N))"))
-		(rule F ll_loop_body ((Q wff) (P L E J M H A O G B C Z S X Y V F class) (N set) (bound n q k e z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 r set) (has "blb_has P") (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H") ,@in-loop
+		(rule F ll_loop_body ((Q wff) (P L U E J M H A O G B C Z S X Y V F class) (N set) (bound n q k e z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 r set) (has "blb_has P") ,stays-216 (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H") ,@in-loop
 				(it "Q → ll_item M A O G C X") ,@last-hyps) (cat "Q → yk_body P L " until " E " args " blb_resolve N H")
 			(let* ((less (cat "(" qq " ∧ paLT F u2)")) (more (cat "(" qq " ∧ ¬ paLT F u2)")) (u1? (cat "yw_trunc u40 u1 " s-was " = u1"))
 					(stores (cat "(yi_memory n ∧ (ya_same_but N n (union_class (ym_window " e1 " u8) empty_class) ∧ ya_word n " e1 " u8 (yw_add u40 (yw_shl u40 u1 Y) u1)))"))
@@ -276,9 +277,9 @@
 					,@(end "a" 'h1 'h1 (cat "paLT " few " " twelve) few) ,@(end "b" 'h2 'h2 (cat "¬ paLT " few " " twelve) twelve)
 					(aq ,(cat more " → ya_area N " is " u8") (!! ll_site_there q k e (yz_lift (yz_lift bf)) (yz_lift (yz_lift du)) anr)) (wq ,(cat more " → ya_word N " is " u8 " s-had) (yz_get (yz_lift anrr) aq))
 					(t1 ,(cat "(" more " ∧ " u1? ") → yp_at bln_sink_block_216 " (args-to far) " N H ∈ " until)
-						(!! ll_fill_far q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ,@(map (λ (x) `(yz_lift (yz_lift (yz_lift ,x)))) '(l hm bf du)) anlr anr))
+						(!! ll_fill_far q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ib ,@(map (λ (x) `(yz_lift (yz_lift (yz_lift ,x)))) '(l hm bf du)) anlr anr))
 					(t2 ,(cat "(" more " ∧ ¬ " u1? ") → yp_at bln_sink_block_216 " (args-to "Y") " N H ∈ " until)
-						(!! ll_fill_near q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ,@(map (λ (x) `(yz_lift (yz_lift (yz_lift ,x)))) '(l hm bf du)) anlr anr))
+						(!! ll_fill_near q k e n z m1 s1 f1 m s f b2 l1 q2 r2 v2 y1 u t p k2 has ib ,@(map (λ (x) `(yz_lift (yz_lift (yz_lift ,x)))) '(l hm bf du)) anlr anr))
 					(y0 ,(cat qq " → yi_body P L " until " E " args " blb_resolve N H")
 						(!! yw_resolve n has anrl anrr (yz_lift q1) (yz_lift q2p) (yz_lift a) (yz_lift q3) (yz_lift q4) ,@(map (λ (x) `(yz_lift (yz_lift ,x))) '((yz_left (yz_left en)) wi (yz_right en) (yz_left wf) (yz_right wf) oi)) toa tob
 							(yz_lift (yz_lift wo)) aq wq (yz_lift (yz_lift (yz_lift wb))) t1 t2))
@@ -290,16 +291,17 @@
 		(define given
 			`((has "blb_has P") (l "D → yw_links P L") (hm "D → is_set M ∧ is_set H") (bf ,(cat "D → " before)) (it "D → ll_item M A O G C X")
 				(h1 ,(cat "(D ∧ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at few) " ∈ J")) (h2 ,(cat "(D ∧ ¬ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at twelve) " ∈ J"))))
-		(define given-names '(has l hm bf it h1 h2))
+		(define given-in (ilist (car given) stays-216 (cdr given)))
+		(define given-names '(has ib l hm bf it h1 h2))
 		(define args-f (cat "(yp_4 f A " e1 " Y)"))
 		(define one-x (cat "(x = " (at "f" "m") " ∧ " (during "m" "s" "f") ")"))
 		(define spare '(q k e z m1 s1 f1 m2 s2 f2 b2 l1 q2 r2 v2 y1 u t p k2 r b a h b1 a1 h3))
-		(rule F ll_loop_state ((D wff) (P L E J M H A O G B C Z S X Y class) (x m s f set) (bound n ,@spare set) ,@given) (cat one-x " → D → yk_state P L " until " E x")
+		(rule F ll_loop_state ((D wff) (P L U E J M H A O G B C Z S X Y class) (x m s f set) (bound n ,@spare set) ,@given-in) (cat one-x " → D → yk_state P L " until " E x")
 			(let ((q (cat "(D ∧ " (during "m" "s" "f") ")")))
 				`(:steps
 					(hx1 ,(cat "(" q " ∧ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at few) " ∈ J") (by taut h1)) (hx2 ,(cat "(" q " ∧ ¬ paLT " few " " twelve ") ∧ ll_sunk M n O G B C Z S X Y → " (last-at twelve) " ∈ J") (by taut h2))
 					(ms "is_set m" set_is_set) (hs ,(cat q " → is_set m ∧ is_set H") (by taut ms hm))
-					(bd ,(cat q " → yk_body P L " until " E " args-f " blb_resolve m H") (!! ll_loop_body n q k e z m1 s1 f1 m2 s2 f2 b2 l1 q2 r2 v2 y1 u t p k2 r has (yz_lift l) hs (yz_lift bf) anr (yz_lift it) hx1 hx2))
+					(bd ,(cat q " → yk_body P L " until " E " args-f " blb_resolve m H") (!! ll_loop_body n q k e z m1 s1 f1 m2 s2 f2 b2 l1 q2 r2 v2 y1 u t p k2 r has ib (yz_lift l) hs (yz_lift bf) anr (yz_lift it) hx1 hx2))
 					(p9 ,(cat "blb_has P → pr bln_resolve (pr " types " blb_resolve) ∈ P") blb_at_resolve) (e9 "yw_links P L → yi_env P" yp_links)
 					(st ,(cat "is_set m ∧ is_set H → x = " (at "f" "m") " → ((yi_env P ∧ pr bln_resolve (pr " types " blb_resolve) ∈ P) ∧ (yi_env " args-f " ∧ yi_memory m → yk_body P L " until " E " args-f " blb_resolve m H)) → yk_state P L " until " E x")
 						(!! ll_block_state b a m1 h b1 a1 m2 h3 k (ax_mp ,(bkM-nat 499) yn_number) yp_4_set yp_4_types ym_pair_set))
@@ -313,25 +315,26 @@
 			`(:steps (any "T. → yk_state P L yk_all yk_all x" (!! ll_anywhere b a m h k y)) (then "T. → x ∈ yk_all → yk_state P L yk_all yk_all x" (by taut any)) (ax_mp tru (!! yk_part_of x then))))
 		(rule F ll_all_too ((A class) (bound x set)) "A ⊆ inter_class yk_all A"
 			`(:steps (i "x ∈ yk_all" yk_in_all) (m "x ∈ inter_class yk_all A ↔ x ∈ yk_all ∧ x ∈ A" in_inter) (h "T. → x ∈ A → x ∈ inter_class yk_all A" (by taut i m)) (ax_mp tru (!! yk_sub x h))))
-		(rule F ll_fills_in ((M S O G B C Z X Y A H class) (bound x m s f set)) (cat "T. → " fills " ⊆ ll_resolve_in")
+		(define stays-resolve `(ic ,(cat "D → " (during "m" "s" "f") " → " (at "f" "m") " ∈ U")))
+		(rule F ll_fills_in ((D wff) (U M S O G B C Z X Y A H class) (bound x m s f set) ,stays-resolve) (cat "D → " fills " ⊆ U")
 			`(:steps
-				(a ,(cat (at "f" "m") " ∈ ll_resolve_in") ll_in_resolve) (c ,(cat "x = " (at "f" "m") " → (x ∈ ll_resolve_in ↔ " (at "f" "m") " ∈ ll_resolve_in)") (by congr))
-				(k ,(cat one-x " → x ∈ ll_resolve_in") (by taut a c)) (k1 ,(cat "(∃ f " one-x ") → x ∈ ll_resolve_in") (!! eex f k)) (k2 ,(cat "(∃ s ∃ f " one-x ") → x ∈ ll_resolve_in") (!! eex s k1)) (k3 ,(cat "(∃ m ∃ s ∃ f " one-x ") → x ∈ ll_resolve_in") (!! eex m k2))
-				(e ,(cat "x ∈ " fills " ↔ ∃ m ∃ s ∃ f " one-x) (!! ll_fills_at m s f)) (h ,(cat "T. → x ∈ " fills " → x ∈ ll_resolve_in") (by taut e k3)) (!! yk_sub x h)))
-		(rule F ll_loop_part ((D wff) (P L E J M H A O G B C Z S X Y class) (bound n x m s f ,@spare set) ,@given) (cat "D → yk_part P L (inter_class yk_all " fills ") " until " E")
+				(c ,(cat "x = " (at "f" "m") " → (x ∈ U ↔ " (at "f" "m") " ∈ U)") (by congr))
+				(k ,(cat one-x " → D → x ∈ U") (by taut ic c)) (k1 ,(cat "(∃ f " one-x ") → D → x ∈ U") (!! eex f k)) (k2 ,(cat "(∃ s ∃ f " one-x ") → D → x ∈ U") (!! eex s k1)) (k3 ,(cat "(∃ m ∃ s ∃ f " one-x ") → D → x ∈ U") (!! eex m k2))
+				(e ,(cat "x ∈ " fills " ↔ ∃ m ∃ s ∃ f " one-x) (!! ll_fills_at m s f)) (h ,(cat "D → x ∈ " fills " → x ∈ U") (by taut e k3)) (!! yk_sub x h)))
+		(rule F ll_loop_part ((D wff) (P L U E J M H A O G B C Z S X Y class) (bound n x m s f ,@spare set) ,@given-in) (cat "D → yk_part P L (inter_class yk_all " fills ") " until " E")
 			(let ((g (cat "D → yk_state P L " until " E x")))
 				`(:steps
 					(k0 ,(cat one-x " → " g) (!! ll_loop_state n ,@spare ,@given-names))
 					(k1 ,(cat "(∃ f " one-x ") → " g) (!! eex f k0)) (k2s ,(cat "(∃ s ∃ f " one-x ") → " g) (!! eex s k1)) (k3 ,(cat "(∃ m ∃ s ∃ f " one-x ") → " g) (!! eex m k2s))
 					(mm ,(cat "x ∈ " fills " ↔ ∃ m ∃ s ∃ f " one-x) (!! ll_fills_at m s f)) (i ,(cat "x ∈ inter_class yk_all " fills " ↔ x ∈ yk_all ∧ x ∈ " fills) in_inter)
 					(j ,(cat "D → x ∈ inter_class yk_all " fills " → yk_state P L " until " E x") (by taut k3 mm i)) (!! yk_part_of x j))))
-		(define whole-hyps `(,@given (st "D → yb_bits u40 F ∧ ll_left M O G C Z S X F")))
-		(rule F ll_resolve_at ((D wff) (P L E J M H A O G B C Z S X Y F class) (bound n x m s f ,@spare set) ,@whole-hyps) (cat "D → " (at "F" "M") " ∈ yk_until P L ll_resolve_in E J")
+		(define some-left '(st "D → yb_bits u40 F ∧ ll_left M O G C Z S X F"))
+		(rule F ll_resolve_at ((D wff) (P L U E J M H A O G B C Z S X Y F class) (bound n x m s f ,@spare set) ,@given-in ,some-left ,stays-resolve) (cat "D → " (at "F" "M") " ∈ yk_until P L U E J")
 			(let ((start (at "F" "M")) (all (cat "(inter_class yk_all " until ")")))
 				`(:steps
 					(pt ,(cat "D → yk_part P L (inter_class yk_all " fills ") " until " E") (!! ll_loop_part n x m s f ,@spare ,@given-names))
-					(pa "yk_part P L yk_all yk_all yk_all" (!! ll_all_parts x b a m h k f)) (su ,(cat "T. → " fills " ⊆ ll_resolve_in") (!! ll_fills_in x m s f))
-					(rl ,(cat "(yk_part P L yk_all yk_all yk_all ∧ " fills " ⊆ ll_resolve_in) ∧ yk_part P L (inter_class yk_all " fills ") " until " E → " all " ⊆ yk_until P L ll_resolve_in E J") yk_until_by)
+					(pa "yk_part P L yk_all yk_all yk_all" (!! ll_all_parts x b a m h k f)) (su ,(cat "D → " fills " ⊆ U") (!! ll_fills_in x m s f ic))
+					(rl ,(cat "(yk_part P L yk_all yk_all yk_all ∧ " fills " ⊆ U) ∧ yk_part P L (inter_class yk_all " fills ") " until " E → " all " ⊆ yk_until P L U E J") yk_until_by)
 					(b0 ,(cat before " → " before-open) Lid) (mm "D → yi_memory M" (by taut bf b0))
 					(sa "D → ya_same_but M M (ll_stores O G)" (ya_same_wider yz_into_none ya_same_here))
 					(sb "T. → ll_upto M S M S O G B C Z X Y" (!! ll_upto_same u t)) (s3 "T. → ll_others S S X" (!! ll_others_same p l1 k))
@@ -342,8 +345,12 @@
 					(ii ,(cat "is_set M ∧ (is_set S ∧ is_set F) → " (during "M" "S" "F") " → " start " ∈ " fills) (!! ll_fills_of z m1 s1 f1 m s f))
 					(in1 ,(cat "D → " start " ∈ " fills) (by taut hm st lo rn rs1 d1 ii)) (tl ,(cat start " ∈ " fills " → " start " ∈ " until) ll_to_loop)
 					(tw ,(cat until " ⊆ " all) (!! ll_all_too x)) (tw1 ,(cat until " ⊆ " all " → " start " ∈ " until " → " start " ∈ " all) (yp_sub ym_pair_set))
-					(tq ,(cat all " ⊆ yk_until P L ll_resolve_in E J → " start " ∈ " all " → " start " ∈ yk_until P L ll_resolve_in E J") (yp_sub ym_pair_set))
+					(tq ,(cat all " ⊆ yk_until P L U E J → " start " ∈ " all " → " start " ∈ yk_until P L U E J") (yp_sub ym_pair_set))
 					(by taut pt pa su rl in1 tl tw tw1 tq))))
-		(rule F pub ll_resolve ((D wff) (P L E J M H A O G B C Z S X Y F class) (bound n set) ,@whole-hyps) (cat "D → " (at "F" "M") " ∈ yk_until P L ll_resolve_in E J")
-			'(!! ll_resolve_at n x m s f q k e z m1 s1 f1 m2 s2 f2 b2 l1 q2 r2 v2 y1 u t p k2 r b a h b1 a1 h3 has l hm bf it h1 h2 st))
+		(rule F pub ll_resolve_by ((D wff) (P L U E J M H A O G B C Z S X Y F class) (bound n m s f set) ,@given-in ,some-left ,stays-resolve) (cat "D → " (at "F" "M") " ∈ yk_until P L U E J")
+			'(!! ll_resolve_at n x m s f q k e z m1 s1 f1 m2 s2 f2 b2 l1 q2 r2 v2 y1 u t p k2 r b a h b1 a1 h3 has ib l hm bf it h1 h2 st ic))
+		(rule F pub ll_resolve ((D wff) (P L E J M H A O G B C Z S X Y F class) (bound n set) ,@given ,some-left) (cat "D → " (at "F" "M") " ∈ yk_until P L ll_resolve_in E J")
+			`(:steps
+				(ib "yp_in bln_sink_block_216 ⊆ ll_resolve_in" yp_right) (i ,(cat (at "f" "m") " ∈ ll_resolve_in") ll_in_resolve) (ic ,(cat "D → " (during "m" "s" "f") " → " (at "f" "m") " ∈ ll_resolve_in") (by taut i))
+				(!! ll_resolve_by n m s f has ib l hm bf it h1 h2 st ic)))
 ))

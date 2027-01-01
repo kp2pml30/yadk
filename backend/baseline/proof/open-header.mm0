@@ -1,0 +1,14 @@
+import "open-places.mm0";
+import "loop-words.mm0";
+import "start-program.mm0";
+
+--| Each input that the compiler may read from a start with the trace `T` is a program for an ELF
+def ob_given (T: class) (.s .i .n .h .w .k: set): wff = $ ∀ s ∀ i ∀ n ∀ h (ys_input T s i n h → ∃ w ∃ k br_program (bytes_slice s i n) n w k mz) $;
+--| The `sz` octets of such a program at `G`, with `n` blocks
+theorem ob_headed (S G W: class) (n sz: set):
+  $ ((yi_memory S ∧ pNat G) ∧ ¬ paLT u100000000 sz) ∧ br_program (bytes_slice S G sz) sz W n mz → ys_headed S G sz ∧ ys_count S G sz = n $;
+theorem ob_not_foreign (T A: class): $ ob_given T → ys_foreign T ⊆ A $;
+--| `ys_from_start` without the other end
+theorem ob_from_start (P L M T: class) (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (sm: $ is_set M $) (st: $ is_set T $):
+  $ ob_given T → yi_memory M →
+    pair bln_start (pair mz (pair M T)) ∈ yk_until P L (union_class (ys_before L T) (ys_after L T)) ys_exits (ys_begun L T) $;

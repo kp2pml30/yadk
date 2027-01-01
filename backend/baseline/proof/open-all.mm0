@@ -1,0 +1,23 @@
+import "logged-all.mm0";
+import "open-blocks.mm0";
+
+--| Written by `../tests/safe.sh`: all blocks but those for images and floats, as 1 theorem, and the program, if the loop comes back to a class `N` by way of states of `I`
+def ob_only_beyond (J: class) (.q .z: set) : wff = $ ∀ q ∀ z (pair q z ∈ J → ob_beyond q) $;
+theorem ob_keeps (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ob_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (inter_class (yj_J2 A Count Opens Opens_end Out End) (ob_K A Out End)))) (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) yg_all $;
+theorem ob_safe (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $)
+  (beyond: $ ob_only_beyond J $):
+  $ yk_safe P L (inter_class (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) (ob_K A Out End)) (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) yg_all $;
+theorem ob_program (P L J I N X A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (rows: $ yj_rows L Source A $)
+  (rest: $ yj_rest J $)
+  (beyond: $ ob_only_beyond J $)
+  (inner: $ I ⊆ (ob_K A Out End) $)
+  (here: $ N ⊆ (ob_K A Out End) $)
+  (part: $ yk_part P L (inter_class (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) N) (yk_until P L I X N) X $):
+  $ yi_program P L (inter_class (inter_class (inter_class (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End)) (yk_until P L I X N)) (inter_class yg_all X) $;

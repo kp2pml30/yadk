@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Whether the .mm0 of the units below, those of layer 1 in ../proof/README.md, is what its .scm says, or with --write writes them
-# Usage: safe.sh [YA-ELAB [--write]]
+# Usage: safe.sh [YA-ELAB [--write [UNIT...]]]
 set -euo pipefail
 lisp=${1:-ya-elab} write=${2:-}
-[[ -z $write || $write == --write ]] || { echo "usage: safe.sh [YA-ELAB [--write]]" >&2; exit 2; }
+[[ -z $write || $write == --write ]] || { echo "usage: safe.sh [YA-ELAB [--write [UNIT...]]]" >&2; exit 2; }
 cd "$(dirname "$0")/../../.."
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 units=(targets invariant members kept rows read)
 for unit in backend/baseline/proof/{safe,keep}-*.scm; do unit=${unit%.scm} units+=("${unit##*/}"); done
-units+=(whole rowed read-blocks read-all log logged recorded logged-blocks logged-all start-state start-blocks start-keeps start-entry start-next start-arena start-tables start-memory start-way start-whole start-registers start-areas start-front start-trace start-program)
+units+=(whole rowed read-blocks read-all log logged recorded logged-blocks logged-all start-state start-blocks start-keeps start-entry start-next start-arena start-tables start-memory start-way start-whole start-registers start-areas start-front start-trace start-program open-walks open-blocks open-all)
+(($# < 3)) || units=("${@:3}")
 # 1 program for all, so that each library is evaluated once
 {
 	echo '(import (owl toplevel)'

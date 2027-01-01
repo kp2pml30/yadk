@@ -1,0 +1,32 @@
+import "open-links.mm0";
+import "open-blocks.mm0";
+
+--| `ob_K` at its 3 blocks, for the arguments `T`, where the output starts at `O` and its part of memory ends at `End`: `resolve` at the site to which `F` links
+theorem ob_resolve_in (Q: wff) (T M A O G B C Z X Y S N V F End: class) (t: $ Q → yi_env T $) (f: $ Q → yb_at T u1 (yb_bv u40) F $)
+  (bf: $ Q → ll_before M A O G B C Z X Y $) (du: $ Q → ll_during N V M S O G B C Z X Y F $) (ne: $ Q → pNat End $)
+  (en: $ Q → ¬ paLT End (pAdd G u4) ∧ ¬ paLT End (pAdd O u8) $): $ Q → ob_needs bln_resolve T N A O End $;
+--| `sink_block_246` at the block `L`, where `S` are the sites
+theorem ob_entry_in (Q: wff) (T M A O B C Z S L End: class) (t: $ Q → yi_env T $) (f: $ Q → yb_at T u2 (yb_bv u40) L $)
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (x: $ Q → pNat L ∧ paLT L Z $) (ne: $ Q → pNat End $)
+  (e: $ Q → ¬ paLT End (pAdd (yp_field M A blf_pos) u4) ∧ ¬ paLT End (pAdd O u8) $): $ Q → ob_needs bln_sink_block_246 T M A O End $;
+--| `free_43` at the slot `I`, where `B` is 1 if its register is lost, for any memory
+theorem ob_spare_in (Q: wff) (T M A O End U W I K G P R H X B: class) (t: $ Q → yi_env T $) (f1: $ Q → yb_at T u1 (yb_bv u1) B $)
+  (f3: $ Q → yb_at T (Tb1 u1) (yb_bv u40) I $) (f4: $ Q → yb_at T u4 (yb_bv u40) K $)
+  (bb: $ Q → (B = u1 ∧ bl_has bl_lost (sx_arg1 H) = sx_True) ∨ (B = mz ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True) $)
+  (s: $ Q → H ∈ sxt_Slot ∧ sx_isList sxt_Slot X $) (le: $ Q → rl_left U W I K G P R (sx_Cons H X) $): $ Q → ob_needs bln_free_43 T M A O End $;
+--| Members of `ob_K`: a state that has what its block needs, and all states of a block that needs nothing
+theorem ob_K_there (Q: wff) (B X A Out End H: class) (m: set) (hb: $ is_set B $) (hx: $ is_set X $) (hh: $ Q → is_set H $) (g: $ Q → ob_needs B X m A Out End $):
+  $ Q → yp_at B X m H ∈ ob_K A Out End $;
+theorem ob_K_block (B A Out End: class) (hb: $ is_set B $) (nb: $ ¬ ob_beyond B $) (n1: $ ¬ B = bln_resolve $) (n2: $ ¬ B = bln_sink_block_246 $) (n3: $ ¬ B = bln_free_43 $):
+  $ yp_in B ⊆ ob_K A Out End $;
+--| `ll_sink_block` with the states in between in `ob_K`
+theorem ob_sink_block (D: wff) (P L E J M H A O B C Z S X End: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (st: $ D → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $) (x: $ D → pNat X ∧ paLT X Z $) (ev: $ D → ¬ yw_trunc u40 u1 (ll_entry M C X) = u1 $)
+  (po: $ D → yv_piece M O (pAdd (yp_field M A blf_pos) u4) $) (it: $ D → ll_item M A O (yp_field M A blf_pos) C X $)
+  (yb: $ D → pNat (yw_add u40 (yp_field M A blf_pos) B) ∧ paLT (yw_add u40 (yp_field M A blf_pos) B) u100000000 $)
+  (h1: $ (D ∧ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_placed M n A O B C Z S X (yw_add u40 (yp_field M A blf_pos) B) →
+    yp_at bln_sink_block_200 (rl_2 (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) A) n H ∈ J $)
+  (h2: $ (D ∧ ¬ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_placed M n A O B C Z S X (yw_add u40 (yp_field M A blf_pos) B) →
+    yp_at bln_sink_block_200 (rl_2 (Tb0 (Tb0 (Tb1 u1))) A) n H ∈ J $)
+  (nd: $ D → pNat End $) (en: $ D → ¬ paLT End (pAdd (yp_field M A blf_pos) u4) ∧ ¬ paLT End (pAdd O u8) $):
+  $ D → yp_at bln_sink_block_225 (rl_2 A (pAdd C (pMul X u8))) M H ∈ yk_until P L (ob_K A O End) E J $;
