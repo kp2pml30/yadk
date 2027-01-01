@@ -1,0 +1,32 @@
+import "loop-state.mm0";
+
+--| The two ends fixed by the run: the input and the set of labels
+theorem lce_bytes (O W Y F Z G Stop H B Source: class):
+  $ lc_run O W Y F Z G Stop H B Source → bytes_seq O Y $;
+theorem lce_stop (O W Y F Z G Stop H B Source: class):
+  $ lc_run O W Y F Z G Stop H B Source → Stop = pAdd G Y $;
+theorem lce_labels_in_run (O W Y F Z G Stop H B Source: class) {k: set}:
+  $ lc_run O W Y F Z G Stop H B Source → ∀ k (pr k mz ∈ F ↔ word_below (natv Z) k) $;
+
+--| Cursors between blocks and what remains to be read
+theorem lce_state (O W Y F Z G A H B C U J M V N S D P I: class):
+  $ lc_between O W Y F Z G A H B C U J M V N S D P I → lc_state O W Y F Z G A H B C U J M V N S D P I mz $;
+theorem lce_after (O W Y F Z G A H B C U J M V N S D P I: class):
+  $ lc_between O W Y F Z G A H B C U J M V N S D P I → lc_after O W Y F V N P D $;
+theorem lce_rest (O W Y F Z G A H B C U J M V N S D P I K: class):
+  $ lc_state O W Y F Z G A H B C U J M V N S D P I K → lc_rest O W Y F Z A C U J M V N S D P I K $;
+theorem lce_pos (O W Y F Z G A H B C U J M V N S D P I K: class):
+  $ lc_state O W Y F Z G A H B C U J M V N S D P I K → yp_field M A blf_pos = pAdd H I $;
+theorem lce_entry_count (O W Y F Z A C U J M V N S D P I K: class):
+  $ lc_rest O W Y F Z A C U J M V N S D P I K → yp_field M A blf_entry_count = mz $;
+theorem lce_waiting (O W Y F Z A C U J M V N S D P I K: class):
+  $ lc_rest O W Y F Z A C U J M V N S D P I K → lc_waiting V N $;
+
+--| Cancel the bases at EOF and on the successful `open` check
+theorem lce_eof (Q: wff) (O W Y F Z G Stop H B Source A C U J M V N S D P I: class)
+  (run: $ Q → lc_run O W Y F Z G Stop H B Source $)
+  (between: $ Q → lc_between O W Y F Z G A H B C U J M V N S D P I $)
+  (base: $ Q → pNat G $) (stop: $ Q → yp_field M A blf_next = Stop $): $ Q → P = Y $;
+theorem lce_no_arms (Q: wff) (O W Y F Z G A H B C U J M V N S D P I: class)
+  (between: $ Q → lc_between O W Y F Z G A H B C U J M V N S D P I $)
+  (base: $ Q → pNat U $) (open: $ Q → yp_field M A blf_open = U $): $ Q → N = mz $;
