@@ -1,0 +1,9 @@
+import "loop-end-nullary.mm0";
+import "loop-end-positive.mm0";
+
+--| Totality supplies the row behind the prologue when there is at least one block
+theorem lce_entry (Q: wff) (W E L Ls Z: class)
+  (layout: $ Q → yb_layout W L $) (rows: $ Q → rbe_rows W E L Ls Z $)
+  (positive: $ Q → paLT mz (natv Z) $) (pro: $ Q → abp_kPro E elf_entry $)
+  (pc: $ Q → pr mz (pAdd elf_entry (Tb0 (Tb1 u2))) ∈ L $):
+  $ Q → rbe_entry W E L $;
