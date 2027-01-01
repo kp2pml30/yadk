@@ -25,7 +25,8 @@
 		(define (all-fresh s r) (cat "∀ p ∀ l ∀ k " (fresh s r "p" "l" "k")))
 		(define (gone m n s r) (cat "lc_gone " m " " n " A C U J Z K H B " s " " r))
 		(define (less n r m s) (cat "ll_less " n " " (pos n) " " r " " m " " (pos m) " " s " H B C (natv Z)"))
-		(define (places m n i e) (cat "(" (f n "next") " = " (f m "next") " ∧ (" (pos m) " = pAdd H " i " ∧ " (pos n) " = pAdd H " e "))"))
+		(define (front m n) (cat "yv_alike " m " " n " (pAdd A u8) (pAdd A u80)")) # `next` and the item
+		(define (places m n i e) (cat "(" (front m n) " ∧ (" (pos m) " = pAdd H " i " ∧ " (pos n) " = pAdd H " e "))"))
 		(define (order i e t) (cat "((pNat " i " ∧ pNat " e ") ∧ (¬ paLT " e " " i " ∧ ¬ paLT (pAdd " i " " t ") " e "))"))
 		(define (puts n r i g e) (cat "lc_puts " n " " r " A H B C Z " i " " g " " e))
 		(define (piece m n s r g i e t) (cat "lc_piece " m " " n " A C U J Z K H B " s " " r " " g " " i " " e " " t))
@@ -64,7 +65,7 @@
 						(list 'lw (cat "Q → " (less "O" "X" "N" "R")) '(Lsyl (Lsyl anr anr) wg)) '(ls "Q → lc_less O X N R A H B C Z" (lc_less_of n1 n2 lw))
 						(list 'q1 (cat "Q → " (puts "O" "X" "I" "G" "E")) '(!! lc_puts_over e l p q ls hq)) (list 'q2 (cat "Q → " (puts "O" "X" "I" "Y" "L")) '(!! lc_puts_then e l u q x t p q1 wq fr))
 						# the rest
-						(list 'nx (cat "Q → " (f "O" "next") " = " (f "M" "next")) '(mEqTrd (Lsyl anl wp) (Lsyl anl hp)))
+						(list 'nx (cat "Q → " (front "M" "O")) '(yv_alike_then (Lsyl anl hp) (Lsyl anl wp)))
 						'(od "((((pNat I ∧ pNat E) ∧ (pNat L ∧ pNat T)) ∧ pNat V) ∧ ((¬ paLT E I ∧ ¬ paLT (pAdd I T) E) ∧ (¬ paLT L E ∧ ¬ paLT (pAdd E V) L))) ∧ pAdd T V = W → ¬ paLT L I ∧ ¬ paLT (pAdd I W) L" lc_orders)
 						(list 'ow (cat "Q → " (order "I" "L" "W")) '(by taut ho wo tn tv od))
 						(list 'r0 (cat "Q → " (parts "M" "O" "S" "X" "Y" "I" "L" "W")) '(iand (iand (iand go (iand sa fa)) (iand nx (iand (Lsyl (Lsyl anl anr) hp) (Lsyl (Lsyl anr anr) wp)))) (iand ow q2)))
@@ -83,7 +84,7 @@
 							(list 'c (cat nil " = sx_Nil → (rl_octets empty_class e I " nil " ↔ rl_octets empty_class e I sx_Nil) ∧ (pAdd I (natv (list_len " nil ")) = I ↔ pAdd I (natv (list_len sx_Nil)) = I)") 'lc_octets_as)
 							(list 'w (cat "Q ∧ " file " → " (has nil)) '(by taut n d s zs p o l0 c0 i0 c)) (list 'y (cat "Q → ∀ e ∀ l (" file " → " (has nil) ")") '(!! iald e (!! iald l (exp w)))) (list 'z (cat "Q → " (puts "N" "R" "I" "sx_Nil" "I")) 'y) 'z))
 					(lemma 'lc_piece_none 'local
-						(list '(Q wff) '(M N A C U J Z K H B S I class) '(bound p l k e u q x t set) '(h0 "Q → pNat H ∧ pNat I") (list 'pm (cat "Q → " (pos "M") " = pAdd H I")) (list 'g (cat "Q → " (gone "M" "N" "S" "S"))) (list 'nx (cat "Q → " (f "N" "next") " = " (f "M" "next"))) (list 'ps (cat "Q → " (pos "N") " = " (pos "M"))))
+						(list '(Q wff) '(M N A C U J Z K H B S I class) '(bound p l k e u q x t set) '(h0 "Q → pNat H ∧ pNat I") (list 'pm (cat "Q → " (pos "M") " = pAdd H I")) (list 'g (cat "Q → " (gone "M" "N" "S" "S"))) (list 'nx (cat "Q → " (front "M" "N"))) (list 'ps (cat "Q → " (pos "N") " = " (pos "M"))))
 						(cat "Q → " (piece "M" "N" "S" "S" "sx_Nil" "I" "I" "mz"))
 						'(ir "pNat I → ¬ paLT I I" ordIrrefl) '(z0 "pNat I → ¬ paLT (pAdd I mz) I" (by lia)) (list 'o (cat "Q → " (order "I" "I" "mz")) '(by taut h0 ir z0))
 						'(!! lc_piece_same p l k g (iand nx (iand pm (mEqTrd ps pm))) o (!! lc_puts_none e l u q x t (Lsyl anr h0)))))))

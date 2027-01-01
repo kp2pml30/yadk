@@ -147,7 +147,7 @@
 					(lemma 'lc_gone_assign_fit 'local
 						(list '(Q wff) '(M N A In Stop C Z U J H End K B S X W V class) '(bound p a t x k v g e f r j n set) '(fi "Q → lc_fit M A In Stop C Z U J H End K B S")
 							(list 'rm (cat "Q → ¬ paLT H " room)) '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V") (list 'gw (cat "Q → yw_lshr u40 u10 W = " (f "M" "gen"))))
-						(cat "Q → lc_gone M N A C U J Z K H B S S ∧ (" (f "N" "next") " = " (f "M" "next") " ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
+						(cat "Q → (lc_gone M N A C U J Z K H B S S ∧ " (f "N" "next") " = " (f "M" "next") ") ∧ (yv_alike M N (pAdd A #8) (pAdd A #128) ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
 						(car (fit-facts)) (cadr (fit-facts)) (list-ref (fit-facts) 2) (list-ref (fit-facts) 3) (list-ref (fit-facts) 4) (list-ref (fit-facts) 5) (list-ref (fit-facts) 6)
 						'(cn "Q → rl_can M A mz #24" (lc_can_at w pp rm))
 						'(cu "rl_can M A mz #24 → (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) mz ∧ ya_apart (yp_field M A blf_pos) mz A blc_size_arena)) ∧ (yp_open M A → (ya_area M (yp_field M A blf_change) #24 ∧ ya_apart (yp_field M A blf_change) #24 A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) mz (yp_field M A blf_change) #24)" Lid)
@@ -159,13 +159,15 @@
 						(list 'l1 (le "(pAdd C (pMul (natv Z) #8))" "U" "J") 'lc_le) (list 'l2 (le "(pAdd C (pMul (natv Z) #8))" "J" (f "M" "change")) 'lc_le) '(ge "Q → ¬ paLT (yp_field M A blf_change) (pAdd C (pMul (natv Z) u8))" (by taut w n8 a4 a5 l1 l2))
 						'(l "Q → ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z)" (!! lc_assigned_labels a x k m ar xp asg st (Lsyl anr fs) (by taut w) ge rm))
 						'(y "Q → (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z))" (iand (iand q1 q2) l))
-						'(z "Q → lc_gone M N A C U J Z K H B S S" y) '(iand z fs))
+						'(z "Q → lc_gone M N A C U J Z K H B S S" y) '(iand (iand z (Lsyl anl fs)) (iand (!! lc_assigned_front p a j k t x m (Lsyl anl pp) (by taut w) xn asg c2) (Lsyl anr fs))))
 					(lemma 'lc_gone_assign 'local
 						(append '((Q wff) (M N A In Stop C Z U J H End Source K B S X W V class) (bound p a t x k v g e f r j n set)) (append (state-hyps "M")
 							(list (list 'rm (cat "Q → ¬ paLT H " room)) '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V") (list 'gw (cat "Q → yw_lshr u40 u10 W = " (f "M" "gen")))
 								'(st "Q → ll_state M A H B C (natv Z) S"))))
 						(cat "Q → lc_gone M N A C U J Z K H B S S ∧ (" (f "N" "next") " = " (f "M" "next") " ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
-						'(!! lc_gone_assign_fit p a t x k v g e f r j n (lc_fit_of m b s o k0 st) rm xn asg gw))
+						(list 'h (cat "Q → (lc_gone M N A C U J Z K H B S S ∧ " (f "N" "next") " = " (f "M" "next") ") ∧ (yv_alike M N (pAdd A #8) (pAdd A #128) ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
+							'(!! lc_gone_assign_fit p a t x k v g e f r j n (lc_fit_of m b s o k0 st) rm xn asg gw))
+						'(iand (Lsyl (Lsyl anl anl) h) (iand (Lsyl (Lsyl anr anl) h) (Lsyl (Lsyl anr anr) h))))
 
 					(lemma 'lc_marks 'local (list '(Q wff) '(G L A In Stop C Z U J H End Source X M V K class) '(x "is_set X") '(m "is_set M") '(h "is_set V") (list 'l (cat "Q → lc_layer G L A" run-text)) '(in "Q → pair bln_next (pair X (pair M V)) ∈ G") '(o "Q → yp_field M A blf_open = lc_record_at U K"))
 						"Q → yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End"

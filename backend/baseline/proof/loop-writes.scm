@@ -67,6 +67,28 @@
 				(append
 					(foldr (λ (w r) (append (idle-theorems w) r)) '() idle-windows)
 					(list
+						# `next` and the item
+						(lemma 'lc_out_part 'local (list '(S P K T p class) '(bound a j k set))
+							"ya_out S P K ∧ ((pNat P ∧ pNat K) ∧ pAdd P K = T) → yv_inside p u8 P T → ya_out S p u8"
+							'(d "yv_inside p u8 P T → pNat p ∧ (¬ paLT p P ∧ ¬ paLT T (pAdd p u8))" Lid) '(ou "ya_out S P K → ∀ k (k ∈ S → ¬ seq_win P K k)" Lid) '(oa "ya_out S P K → a ∈ S → ¬ seq_win P K a" (by inst ou a))
+							'(wm "a ∈ ym_window p u8 ↔ seq_win p u8 a" (by member)) '(w "a ∈ ym_window p u8 → pNat p ∧ pNat u8 → (pNat a ∧ pNat (pAdd p u8)) ∧ (¬ paLT a p ∧ paLT a (pAdd p u8))" lc_window) (list 'n8 "pNat u8" (bkM-nat 8))
+							(list 'l1 (le "P" "p" "a") 'lc_le) (list 'l2 (lt "a" "(pAdd p u8)" "T") 'lc_lt_le)
+							'(b "(pNat a ∧ pNat P) ∧ ¬ paLT a P → ∃ k (finiteNat k ∧ pAdd P k = a)" (!! ya_behind k)) '(nk "finiteNat k → pNat k" indNatCv)
+							'(c "pAdd P k = a ∧ pAdd P K = T → (paLT (pAdd P k) (pAdd P K) ↔ paLT a T)" (by congr anl anr)) '(l3 "(pNat P ∧ pNat k) ∧ pNat K → paLT (pAdd P k) (pAdd P K) → paLT k K" (by lia :cert ((0 1)))) '(wb "finiteNat k ∧ paLT k K → word_below K k" Lid)
+							'(s1 "((pNat P ∧ pNat K) ∧ (pAdd P K = T ∧ paLT a T)) ∧ (finiteNat k ∧ pAdd P k = a) → word_below K k ∧ pAdd P k = a" (by taut nk c l3 wb))
+							'(s2 "((pNat P ∧ pNat K) ∧ (pAdd P K = T ∧ paLT a T)) ∧ (finiteNat k ∧ pAdd P k = a) → ∃ j (word_below K j ∧ pAdd P j = a)" (by exi s1 k)) '(s3 "∃ j (word_below K j ∧ pAdd P j = a) → seq_win P K a" Lid)
+							'(s4 "(pNat P ∧ pNat K) ∧ (pAdd P K = T ∧ paLT a T) → (∃ k (finiteNat k ∧ pAdd P k = a)) → ∃ j (word_below K j ∧ pAdd P j = a)" (!! opsElim k (exp s2)))
+							'(tn "pNat P → pNat K → pNat (pAdd P K)" pAddNat) '(tc "pAdd P K = T → (pNat (pAdd P K) ↔ pNat T)" (by congr))
+							'(v1 "((ya_out S P K ∧ ((pNat P ∧ pNat K) ∧ pAdd P K = T)) ∧ yv_inside p u8 P T) ∧ seq_win p u8 a → (((pNat P ∧ pNat K) ∧ pAdd P K = T) ∧ pNat a) ∧ (¬ paLT a P ∧ paLT a T)" (by taut d wm w n8 l1 l2 tn tc))
+							'(v2 "((ya_out S P K ∧ ((pNat P ∧ pNat K) ∧ pAdd P K = T)) ∧ yv_inside p u8 P T) ∧ seq_win p u8 a → seq_win P K a" (by taut v1 b s4 s3))
+							'(h "(ya_out S P K ∧ ((pNat P ∧ pNat K) ∧ pAdd P K = T)) ∧ yv_inside p u8 P T → a ∈ S → ¬ seq_win p u8 a" (by taut oa v2)) '(exp (!! ya_out_of a h)))
+						(lemma 'lc_front_kept 'local '((Q wff) (M N A S class) (bound p a k j set) (nb "Q → pNat A") (mm "Q → yi_memory M ∧ yi_memory N") (pc "Q → yv_piece M A (pAdd A blc_size_arena)") (s "Q → ya_same_but M N S") (o "Q → ya_out S (pAdd A #8) #120"))
+							"Q → yv_alike M N (pAdd A #8) (pAdd A #128)"
+							(list 'n8 "pNat #8" (bkM-nat 8)) (list 'n1 "pNat #120" (bkM-nat 120)) (list 'n2 "pNat #128" (bkM-nat 128)) (list 'n3 "pNat blc_size_arena" (bkM-nat 234752)) '(a8 "pNat A → pNat (pAdd A #8)" (lc_add_nat n8)) '(a2 "pNat A → pNat (pAdd A #128)" (lc_add_nat n2)) '(a3 "pNat A → pNat (pAdd A blc_size_arena)" (lc_add_nat n3))
+							'(e "pNat A → pAdd (pAdd A #8) #120 = pAdd A #128" (by lia)) '(r "pNat A → ¬ paLT (pAdd A #8) A ∧ ¬ paLT (pAdd A #234752) (pAdd A #128)" (iand (by lia) (by lia))) '(r2 "pNat A → ¬ paLT (pAdd A #8) A ∧ ¬ paLT (pAdd A blc_size_arena) (pAdd A #128)" r)
+							'(x "Q → ya_out S (pAdd A #8) #120 ∧ ((pNat (pAdd A #8) ∧ pNat #120) ∧ pAdd (pAdd A #8) #120 = pAdd A #128)" (by taut nb o n1 a8 e))
+							'(y "Q → yv_inside p u8 (pAdd A #8) (pAdd A #128) → ya_out S p u8" (Lsyl (!! lc_out_part a j k) x))
+							'(!! lc_alike_out p (by taut nb a8 a2) mm s pc (by taut nb a3 r2) (by taut y)))
 						(lemma 'lc_piece_cut 'local '((Q wff) (M X Y T class) (bound k n set) (h "Q → yv_piece M X Y") (n0 "Q → pNat X ∧ pNat T") (l "Q → ¬ paLT T X ∧ ¬ paLT Y T")) "Q → yv_piece M X T"
 							'(w "(pNat T ∧ pNat X) ∧ ¬ paLT T X → ∃ k (finiteNat k ∧ pAdd X k = T)" (!! ya_behind k)) '(ir "pNat X → ¬ paLT X X" ordIrrefl)
 							'(c "pAdd X k = T → (paLT Y (pAdd X k) ↔ paLT Y T)" (by congr))
@@ -128,6 +150,12 @@
 								'(b "Q → pNat A" (Lsyl yp_base ar)) '(pl "Q → yp_place A (yp_place_of A (natv X))" (Lsyl rl_at_place (iand b x)))
 								'(k "Q → yi_memory N ∧ ya_same_but M N (rl_assign_writes A (yp_place_of A (natv X)))" (!! rl_assigned_in x1 x2 asg o))
 								(list 'iand (kept 'next) (kept 'pos))))
+						(lemma 'lc_assigned_front 'local '((Q wff) (M N A X W V class) (bound p a j k x1 x2 set) (mm "Q → yi_memory M") (pc "Q → yv_piece M A (pAdd A blc_size_arena)") (b "Q → pNat A") (x "Q → sx_isNat X ∧ paLT (natv X) u1000") (asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V")
+									(o "Q → yp_open M A → ya_apart (yp_field M A blf_change) #24 A blc_size_arena"))
+								"Q → yv_alike M N (pAdd A #8) (pAdd A #128)"
+								'(pl "Q → yp_place A (yp_place_of A (natv X))" (Lsyl rl_at_place (iand b x)))
+								'(k2 "Q → yi_memory N ∧ ya_same_but M N (rl_assign_writes A (yp_place_of A (natv X)))" (!! rl_assigned_in x1 x2 asg o))
+								(list '!! 'lc_front_kept 'p 'a 'k 'j 'b '(iand mm (yz_left k2)) 'pc '(yz_right k2) (outs (list 8 8 120 (list-ref (field-at 8 'b) 3)) (list (place-at 'pl) (field-at 'change 'b)) 'outer)))
 						(lemma 'lc_assigned_labels 'local '((Q wff) (M N A H B C Z S X W V class) (bound a i j set) (mm "Q → yi_memory M") (ar "Q → ya_area M A blc_size_arena") (x "Q → pNat X ∧ paLT X u1000") (asg "Q → yp_assigned M N A (yp_place_of A X) W V")
 								(st "Q → ll_state M A H B C (natv Z) S") (ps "Q → yp_field N A blf_pos = yp_field M A blf_pos") (gn "Q → pNat (yp_field M A blf_change)") (ge "Q → ¬ paLT (yp_field M A blf_change) (pAdd C (pMul (natv Z) u8))") (gh "Q → ¬ paLT H (pAdd (yp_field M A blf_change) #24)"))
 							"Q → ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z)"

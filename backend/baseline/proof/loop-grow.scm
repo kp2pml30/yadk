@@ -27,7 +27,7 @@
 		(define pN (pos "N"))
 		(define G (f "M" "change"))
 		(define (gone n r) (cat "lc_gone M " n " A C U J Z K H B S " r))
-		(define (next n) (cat "yp_field " n " A blf_next = yp_field M A blf_next"))
+		(define (next n) (cat "yv_alike M " n " (pAdd A #8) (pAdd A #128)")) # and the item
 		(define (len o) (cat "(natv (list_len " o "))"))
 		(define (octets g l) (cat "(ab_puts " g " " l " sx_Nil)"))
 		(define label-facts # the numbers of a state, from ar m st
@@ -37,12 +37,12 @@
 				'(ly "Q → ll_lay A C (natv Z) H (yp_field M A blf_pos)" (by taut m g0 ft)) '(np "Q → pNat (yp_field M A blf_pos) ∧ pNat H" (by taut m g0 ft))))
 		(define (writes w) (cat "(union_class (ym_window (pAdd A #12672) #8) (union_class (ym_window " pM " L) " w "))"))
 		(define ends "(pAdd C (pMul (natv Z) #8))")
-		(define (places p) (cat "(¬ paLT " p " " G " ∧ ¬ paLT " p " H) ∧ ¬ paLT " p " (pAdd (pAdd A #8) #8)"))
+		(define (places p) (cat "(¬ paLT " p " " G " ∧ ¬ paLT " p " H) ∧ ¬ paLT " p " (pAdd (pAdd A #8) #120)"))
 		(define (idle-at x k) (cat "¬ paLT (pAdd A #12488) (pAdd " x " " k ") ∨ ((¬ paLT " x " (pAdd A #12672) ∧ ¬ paLT (pAdd A #12680) (pAdd " x " " k ")) ∨ ((¬ paLT " x " (pAdd A #12736) ∧ ¬ paLT (pAdd A #82504) (pAdd " x " " k ")) ∨ ¬ paLT " x " " G "))"))
 		# the output and `pos`, for a step from M to N that wrote W too
 		(define (step-hyps n w)
 			(list '(fi "Q → lc_fit M A In Stop C Z U J H End K B S") '(nl "pNat L") (list 'sm (cat "Q → yi_memory " n " ∧ ya_same_but M " n " (rl_adds_writes A " pM " L " w ")"))
-				(list 'wi (cat "Q → W ⊆ lc_idle A " G)) (list 'ws (cat "Q → ll_spared A C (natv Z) H " pM " W")) '(wn "Q → ya_out W (pAdd A #8) #8")))
+				(list 'wi (cat "Q → W ⊆ lc_idle A " G)) (list 'ws (cat "Q → ll_spared A C (natv Z) H " pM " W")) '(wn "Q → ya_out W (pAdd A #8) #120")))
 		(define (step-facts n w)
 			(append
 				(append (fit-facts) (list '(nb "Q → pNat A" (by taut w)) (list 'mm (cat "Q → yi_memory M ∧ yi_memory " n) '(iand m (Lsyl anl sm)))))
@@ -61,15 +61,15 @@
 						(list 's1 (cat "Q → ll_spared A C (natv Z) H " pM " (ym_window (pAdd A #12672) #8)") (spared-field 12672 8 'nb 'ly '(Lsyl anl np)))
 						(list 'ir (cat "pNat " pM " → ¬ paLT " pM " " pM) 'ordIrrefl) (list 's2 (cat "Q → ll_spared A C (natv Z) H " pM " (ym_window " pM " L)") '(ll_spared_above nl ly (Lsyl anl np) (Lsyl anl np) (Lsyl (Lsyl anr anl) pg) (by taut np ir)))
 						(list 'sw (cat "Q → ya_same_but M " n " " (writes w)) '(Lsyl anr sm))
-						# `next` is in none of them
-						'(x2 "pNat A → ¬ paLT (pAdd A #12672) (pAdd (pAdd A #8) #8)" (by lia)) '(n5 "pNat A → pNat (pAdd A #8)" (lc_add_nat n8)) '(a1 "Q → ya_apart (pAdd A #12672) #8 (pAdd A #8) #8" (Lsyl lc_apart_low (by taut nb n2 n5 n8 x2)))
-						(list 'a2 (cat "Q → ya_apart " pM " L (pAdd A #8) #8") '(Lsyl lc_apart_low (by taut ng nl n5 n8 pg)))))))
-		(define (next-kept n out) (list 'xx (cat "Q → " (next n)) (list 'rl_get_same 'mm (field-area 8 'ar 'nb) 'sw (list 'ya_out_and 'a1 (list 'ya_out_and 'a2 out)))))
+						# `next` and the item are in none of them
+						(list 'nw "pNat #120" (bkM-nat 120)) '(x2 "pNat A → ¬ paLT (pAdd A #12672) (pAdd (pAdd A #8) #120)" (by lia)) '(n5 "pNat A → pNat (pAdd A #8)" (lc_add_nat n8)) '(a1 "Q → ya_apart (pAdd A #12672) #8 (pAdd A #8) #120" (Lsyl lc_apart_low (by taut nb n2 n5 n8 nw x2)))
+						(list 'a2 (cat "Q → ya_apart " pM " L (pAdd A #8) #120") '(Lsyl lc_apart_low (by taut ng nl n5 nw pg)))))))
+		(define (next-kept n out) (list 'xx (cat "Q → " (next n)) (list '!! 'lc_front_kept 'p 'a 'k 'j 'nb 'mm '(Lsyl anl pp) 'sw (list 'ya_out_and 'a1 (list 'ya_out_and 'a2 out)))))
 		(define F
 			(add-decls F
 				(append (foldr append '() (map idle-theorems '(("frames_100" 15688 256) ("frames_80" 15688 128) ("evict_frame" 16264 16))))
 				(list
-					(lemma 'lc_grown_places 'local '((A G P C H class)) "(((pNat A ∧ pNat G) ∧ (pNat P ∧ pNat C)) ∧ pNat H) ∧ (((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT G C) ∧ ¬ paLT H G) ∧ ¬ paLT P (pAdd H #64)) → (¬ paLT P G ∧ ¬ paLT P H) ∧ ¬ paLT P (pAdd (pAdd A #8) #8)"
+					(lemma 'lc_grown_places 'local '((A G P C H class)) "(((pNat A ∧ pNat G) ∧ (pNat P ∧ pNat C)) ∧ pNat H) ∧ (((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT G C) ∧ ¬ paLT H G) ∧ ¬ paLT P (pAdd H #64)) → (¬ paLT P G ∧ ¬ paLT P H) ∧ ¬ paLT P (pAdd (pAdd A #8) #120)"
 						'(iand (iand (by lia :cert ((2 1) (3 1))) (by lia :cert ((3 1)))) (by lia :cert ((0 1) (1 1) (2 1) (3 1)))))
 					(apply lemma
 						(append

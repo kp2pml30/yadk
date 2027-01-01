@@ -61,12 +61,12 @@
 						'(b "is_set l → is_set k → is_set (natv X) → is_set mz → pair l k = pair (natv X) mz → l = natv X ∧ k = mz" pair_inj)
 						'(s1 "is_set p" set_is_set) '(s2 "is_set l" set_is_set) '(s3 "is_set k" set_is_set) '(s4 "is_set (pair l k)" ym_pair_set) '(s5 "is_set (pair (natv X) mz)" ym_pair_set) '(s6 "pNat I → is_set I" yn_number) '(s7 "sx_isNat X → is_set (natv X)" (Lsyl yn_number natvNat))
 						(list 'z0 "pNat mz" (bkM-nat 0)) '(s8 "is_set mz" (ax_mp z0 yn_number)) '(by taut a b s1 s2 s3 s4 s5 s6 s7 s8))
-					(lemma 'lc_entry_high 'local '((A C E class)) "((pNat A ∧ pNat C) ∧ pNat E) ∧ (¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT E C) → ¬ paLT E (pAdd (pAdd A #8) #8)" '(by lia :cert ((0 1) (1 1))))
-					(lemma 'lc_out_both 'local '((Q wff) (S E P class) (bound a b set) (o "Q → ya_out S P #8") (e "Q → ya_apart E #8 P #8")) "Q → ya_out (union_class S (ym_window E #8)) P #8"
-						'(u "Q → ya_out (union_class (ym_window E #8) empty_class) P #8" (ya_out_and e ya_out_none)) '(d1 "ya_out S P #8 → ∀ b (b ∈ S → ¬ seq_win P #8 b)" Lid) '(d2 "ya_out (union_class (ym_window E #8) empty_class) P #8 → ∀ b (b ∈ union_class (ym_window E #8) empty_class → ¬ seq_win P #8 b)" Lid)
-						'(i1 "ya_out S P #8 → a ∈ S → ¬ seq_win P #8 a" (by inst d1 a)) '(i2 "ya_out (union_class (ym_window E #8) empty_class) P #8 → a ∈ union_class (ym_window E #8) empty_class → ¬ seq_win P #8 a" (by inst d2 a))
+					(lemma 'lc_entry_high 'local '((A C E class)) "((pNat A ∧ pNat C) ∧ pNat E) ∧ (¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT E C) → ¬ paLT E (pAdd (pAdd A #8) #120)" '(by lia :cert ((0 1) (1 1))))
+					(lemma 'lc_out_both 'local '((Q wff) (S E P K class) (bound a b set) (o "Q → ya_out S P K") (e "Q → ya_apart E #8 P K")) "Q → ya_out (union_class S (ym_window E #8)) P K"
+						'(u "Q → ya_out (union_class (ym_window E #8) empty_class) P K" (ya_out_and e ya_out_none)) '(d1 "ya_out S P K → ∀ b (b ∈ S → ¬ seq_win P K b)" Lid) '(d2 "ya_out (union_class (ym_window E #8) empty_class) P K → ∀ b (b ∈ union_class (ym_window E #8) empty_class → ¬ seq_win P K b)" Lid)
+						'(i1 "ya_out S P K → a ∈ S → ¬ seq_win P K a" (by inst d1 a)) '(i2 "ya_out (union_class (ym_window E #8) empty_class) P K → a ∈ union_class (ym_window E #8) empty_class → ¬ seq_win P K a" (by inst d2 a))
 						'(n1 "a ∈ union_class S (ym_window E #8) ↔ a ∈ S ∨ a ∈ ym_window E #8" in_union) '(n2 "a ∈ union_class (ym_window E #8) empty_class ↔ a ∈ ym_window E #8 ∨ a ∈ empty_class" in_union)
-						'(h "Q → a ∈ union_class S (ym_window E #8) → ¬ seq_win P #8 a" (by taut o u i1 i2 n1 n2)) '(!! ya_out_of a h))
+						'(h "Q → a ∈ union_class S (ym_window E #8) → ¬ seq_win P K a" (by taut o u i1 i2 n1 n2)) '(!! ya_out_of a h))
 					(lemma 'lc_entry_in 'local (list '(Q wff) '(M A In Stop C Z U J H End X class) (list 'w (cat "Q → " (laid-text "M"))) '(xn "Q → sx_isNat X ∧ paLT (natv X) (natv Z)"))
 						(cat "Q → (pNat " entry " ∧ (¬ paLT " entry " C ∧ ¬ paLT U " entry-end ")) ∧ (pNat " entry " ∧ (¬ paLT " entry " C ∧ ¬ paLT J " entry-end "))")
 						(list 'n8 "pNat #8" (bkM-nat 8)) '(a4 "pNat (natv Z) → pNat #8 → pNat (pMul (natv Z) #8)" pMulNat) (list 'a5 (cat "pNat C → pNat (pMul (natv Z) #8) → pNat " ends) 'pAddNat)
@@ -84,7 +84,7 @@
 							(list 'lc_gone_site 'local
 								(append '((Q wff) (M N A In Stop C Z U J H End B K S W L X R class) (bound p a t x k v g e f r j i n set)) (append (step-hyps "N" W1)
 									(list '(xn "Q → sx_isNat X ∧ paLT (natv X) (natv Z)") (list 'rs (cat "Q → " (state "N" "R"))) '(se "Q → lc_seen M N C Z"))))
-								"Q → lc_gone M N A C U J Z K H B S R ∧ yp_field N A blf_next = yp_field M A blf_next")
+								"Q → lc_gone M N A C U J Z K H B S R ∧ yv_alike M N (pAdd A #8) (pAdd A #128)")
 							(append (step-facts "N" W1)
 								(list
 									'(en (Lsyl Lid (lc_entry_in w xn))) '(eu (Lsyl anl en)) '(ej (Lsyl anr en)) '(f1 "Q → pNat C" (by taut w)) (list 'f3 (cat "Q → pNat " entry " ∧ ¬ paLT " entry " C") '(by taut eu))
@@ -93,14 +93,14 @@
 									'(c1 "Q → lc_calm M N A C U Z K" (!! lc_calm_named p a lay mm sc eu se)) '(c2 "Q → lc_past M N A J" (!! lc_past_named p a t x k v g e f r lay mm sc ej))
 									'(gg "Q → lc_gone M N A C U J Z K H B S R" (iand (iand c1 c2) rs))
 									# `next`
-									(list 'o0 "Q → ¬ paLT C (pAdd A blc_size_arena)" '(by taut w)) (list 'o1 (cat "((pNat A ∧ pNat C) ∧ pNat " entry ") ∧ (¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT " entry " C) → ¬ paLT " entry " (pAdd (pAdd A #8) #8)") 'lc_entry_high)
-									(list 'o2 (cat "Q → ya_apart " entry " #8 (pAdd A #8) #8") '(Lsyl lc_apart_low (by taut nb f1 f3 o0 o1 n5 n8)))
-									(list 'o3 (cat "Q → ya_out " W1 " (pAdd A #8) #8") '(!! lc_out_both a i wn o2)) (next-kept "N" 'o3) '(iand gg xx)))))
+									(list 'o0 "Q → ¬ paLT C (pAdd A blc_size_arena)" '(by taut w)) (list 'o1 (cat "((pNat A ∧ pNat C) ∧ pNat " entry ") ∧ (¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT " entry " C) → ¬ paLT " entry " (pAdd (pAdd A #8) #120)") 'lc_entry_high)
+									(list 'o2 (cat "Q → ya_apart " entry " #8 (pAdd A #8) #120") '(Lsyl lc_apart_low (by taut nb f1 f3 o0 o1 n5 n8 nw)))
+									(list 'o3 (cat "Q → ya_out " W1 " (pAdd A #8) #120") '(!! lc_out_both a i wn o2)) (next-kept "N" 'o3) '(iand gg xx)))))
 					(apply lemma
 						(append
 							(list 'lc_piece_site 'local
 								(append '((Q wff) (M N A C U J Z K H B S G I D X R class) (bound p l k e u q x t i a v z1 z2 set) (m "Q → yi_memory M") (ar "Q → ya_area M A blc_size_arena") (st "Q → ll_state M A H B C (natv Z) S")
-										(gg "Q → lc_gone M N A C U J Z K H B S R") (xx "Q → yp_field N A blf_next = yp_field M A blf_next"))
+										(gg "Q → lc_gone M N A C U J Z K H B S R") (xx "Q → yv_alike M N (pAdd A #8) (pAdd A #128)"))
 									(append common
 										(list '(rs "Q → S ⊆ R") (list 'rx (cat "Q → R ⊆ adjoin_class S " new)) (list 'hs (cat "Q → " (has "N" "R")))
 											(list 'od (cat "Q → rl_octets empty_class N " at " D")) (list 'pn (cat "Q → " pN " = pAdd " site " u4")) (list 'sh (cat "Q → ¬ paLT #12 " ld)) label-octets)))
@@ -168,7 +168,7 @@
 						(list 't1 (cat R1 " → (" (state "n" "c") ") ∧ S ⊆ c") '(Lsyl anl anr)) (list 't6 (cat R1 " → (" (here "c" site) ") ∧ lc_seen M n C Z") '(Lsyl (!! lc_sites_told i l y z4 z5 z6) (iand anr (yz_lift (Lsyl (Lsyl anr anr) bl)))))
 						(list 't5 (cat R1 " → " (here "c" site)) '(Lsyl anl t6)) (list 't8 (cat R1 " → lc_seen M n C Z") '(Lsyl anr t6))
 						(list 'gr (cat R1 " ∧ (sx_isLabels l ∧ abs_lb l) → " (octets "G" "l") " = list_append D (rl_label_octets l X)") '(Lsyl gq (iand (Lsyl anl anl) anr)))
-						(list 'gn (cat R1 " → lc_gone M n A C U J Z K H B S c ∧ yp_field n A blf_next = yp_field M A blf_next")
+						(list 'gn (cat R1 " → lc_gone M n A C U J Z K H B S c ∧ yv_alike M n (pAdd A #8) (pAdd A #128)")
 							'(!! lc_gone_site p a t x k v g e f r j i z3 (yz_lift fi) nl (yz_lift sm) (yz_lift wi) (yz_lift ws) (yz_lift wn) (yz_lift xn) (Lsyl anl t1) t8))
 						(list 'z (cat R1 " → " (piece "n" "c"))
 							'(!! lc_piece_site p l k e u q x t i a v z1 z2 (yz_lift m) (yz_lift ar) (yz_lift st) (Lsyl anl gn) (Lsyl anr gn) (yz_lift pm) (yz_lift lim) (yz_lift xn)
