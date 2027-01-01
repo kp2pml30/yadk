@@ -1,0 +1,23 @@
+import "elf-finish-writes.mm0";
+import "elf-finish-log.mm0";
+import "start-areas.mm0";
+import "regs-words.mm0";
+
+--| The remaining length is exact even at the end of the buffer
+theorem ef_sub_exact (X Y: class):
+  $ (yb_bits u40 X ∧ yb_bits u40 Y) ∧ ¬ paLT X Y →
+    yb_bits u40 (yw_sub u40 X Y) ∧ pAdd Y (yw_sub u40 X Y) = X $;
+theorem ef_remainder (N I: class):
+  $ (pNat N ∧ paLT N blc_most) ∧ (pNat I ∧ ¬ paLT N I) →
+    yb_bits u40 (yw_sub u40 N I) ∧ pAdd I (yw_sub u40 N I) = N $;
+theorem ef_suffix_seq (X N I: class):
+  $ (bytes_seq X N ∧ paLT N blc_most) ∧ (pNat I ∧ ¬ paLT N I) →
+    bytes_seq (ef_suffix X N I) (yw_sub u40 N I) $;
+
+--| A count fits below the sign bit and advances the cursor without wrapping
+theorem ef_count_fit (N I R: class):
+  $ ((pNat N ∧ paLT N blc_most) ∧ (pNat I ∧ ¬ paLT N I)) ∧ linux_amd64_count (yw_sub u40 N I) R →
+    (pNat (pAdd I R) ∧ ¬ paLT N (pAdd I R)) ∧ (yw_add u40 I R = pAdd I R ∧ paLT R u8000000000000000) $;
+theorem ef_advance_ok (N I R: class):
+  $ (pNat N ∧ paLT N blc_most) ∧ ef_advance N I R →
+    (pNat (pAdd I R) ∧ ¬ paLT N (pAdd I R)) ∧ (yw_add u40 I R = pAdd I R ∧ io_moved (yw_sub u40 N I) R) $;
