@@ -1,0 +1,10 @@
+import "loop-end-nonzero.mm0";
+import "loop-end-stdout.mm0";
+import "elf-finish-exits.mm0";
+
+--| Apply the file proof to the patch named by each short exit
+theorem lce_widen (Q: wff) (M Tr H Len W: class) {n: set}
+  (out: $ Q → ef_out Tr mz $)
+  (file: $ (Q ∧ paLT Len blc_most) ∧ ef_patch M n H Len →
+    ef_ready M n H Len ∧ rawFile W (bytes_slice n H Len) $):
+  $ Q → ef_exits M Tr H Len ⊆ lce_exits W $;
