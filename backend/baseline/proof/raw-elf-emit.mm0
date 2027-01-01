@@ -1,0 +1,9 @@
+import "raw-elf-segment.mm0";
+import "../../../model/yair/raw/labels.mm0";
+import "../../../model/yair/raw/locations.mm0";
+import "../../../model/yair/raw/parts.mm0";
+
+--| The read matches the actual history; the write adds the event, even on exit
+theorem rbe_emitSegment (W N I E D C: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ pNat I) ∧ rbe_Clean m) ∧ yq_part W I (ym_emit h E D C) →
+    rbe_Segment W I m h (pAdd I u2) m (pr E h) $;
