@@ -34,7 +34,7 @@
 				unfold (off-le 'l lo f) (nat-field f) (list 'h0 (cat "pNat A → ¬ paLT (pAdd A #" (num hi) ") (pAdd (pAdd A #" (num f) ") #8)") '(by lia)) (list 'h (cat "pNat A → ¬ paLT " (in-A hi) " (pAdd " (in-A f) " u8)") 'h0)
 				(list 'a (cat "Q → yv_alike M N " (in-A lo) " " (in-A hi)) '(by taut c u))
 				(list 'yv_alike_at 'a (list 'yv_inside_is (list 'by 'taut 'n (sym "n_" f)) '(by taut n l) '(by taut n h)))))
-		(define quiet-fields '("next" "body" "last_block" "gen" "opens" "open" "blocks_seen"))
+		(define quiet-fields '("body" "last_block" "gen" "opens" "open" "blocks_seen"))
 
 		(define (T i) (cat "(lc_record_at U " i ")"))
 		(define (part i f) (cat "(pAdd " (T i) " blf_branch_" f ")"))
@@ -52,7 +52,7 @@
 		(define F
 			(add-decls F
 				(append
-					(append (map (λ (f) (kept f "next" "change")) quiet-fields) (append (map (λ (f) (kept f "out_end" "order")) '("longest" "held")) (list (kept "entry_count" "entry_count" "next_entry"))))
+					(append (map (λ (f) (kept f "blocks" "change")) quiet-fields) (append (map (λ (f) (kept f "out_end" "order")) '("longest" "held")) (list (kept "entry_count" "entry_count" "next_entry"))))
 					(list
 						(lemma 'lc_rows_160 'local '((I K class)) "(pNat I ∧ pNat K) ∧ paLT I K → ¬ paLT (pMul K #160) (pAdd (pMul I #160) #160)" '(by lia :cert ((0 160))))
 						(lemma 'lc_add_low 'local '((U X Y class)) "((pNat U ∧ pNat X) ∧ pNat Y) ∧ ¬ paLT Y (pAdd X #160) → ¬ paLT (pAdd U Y) (pAdd (pAdd U X) #160)" '(by lia :cert ((0 1))))

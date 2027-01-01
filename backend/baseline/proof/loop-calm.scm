@@ -31,7 +31,7 @@
 		(def F lc_seen ((M N C Z class) (dummy l v set)) wff (cat "∀ l ∀ v " (seen "M" "N")))
 		(define (calm-parts m n)
 			(define (in f t) (alike-in m n (in-A f) (in-A t)))
-			(cat "((" (in "next" "change") " ∧ " (in "out" "pos") ") ∧ (" (in "out_end" "order") " ∧ " (in "entry_count" "next_entry") ")) ∧ (lc_seen " m " " n " C Z ∧ " (alike-in m n "U" records-end) ")"))
+			(cat "((" (in "blocks" "change") " ∧ " (in "out" "pos") ") ∧ (" (in "out_end" "order") " ∧ " (in "entry_count" "next_entry") ")) ∧ (lc_seen " m " " n " C Z ∧ " (alike-in m n "U" records-end) ")"))
 		(def F lc_calm ((M N A C U Z K class)) wff (calm-parts "M" "N"))
 		(define lay-nats (cat "((pNat A ∧ pNat C) ∧ (pNat U ∧ pNat J)) ∧ (pNat (natv Z) ∧ (pNat K ∧ pNat " G "))"))
 		(define lay-order (cat "(¬ paLT C " arena-end " ∧ ¬ paLT U " entries-end ") ∧ (¬ paLT J " records-end " ∧ ¬ paLT " G " J)"))

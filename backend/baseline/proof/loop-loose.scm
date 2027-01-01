@@ -47,15 +47,15 @@
 					(lemma 'lc_window 'local '((X K class) (a set)) "a ∈ ym_window X K → pNat X ∧ pNat K → (pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K))"
 						'(b "a ∈ ym_window X K → pNat X ∧ pNat K → ¬ paLT a X ∧ paLT a (pAdd X K)" ll_window) '(c "a ∈ ym_window X K → pNat X ∧ pNat K → pNat a" ll_window_nat) '(n "pNat X → pNat K → pNat (pAdd X K)" pAddNat) '(by taut b c n)))))
 
-		# --A set: what is below `next`, in the ranges MIDDLES of the arena, and from G on
+		# --A set: what is below `blocks`, in the ranges MIDDLES of the arena, and from G on
 		# the addresses from F up to T are not in it
 		(define (avoids middles f t g)
-			(cat "(¬ paLT " f " " (in-A "next") " ∧ ¬ paLT " g " " t ") ∧ " (joined "∧" (map (λ (m) (cat "(¬ paLT " (in-A (car m)) " " t " ∨ ¬ paLT " f " " (in-A (cadr m)) ")")) middles))))
+			(cat "(¬ paLT " f " " (in-A "blocks") " ∧ ¬ paLT " g " " t ") ∧ " (joined "∧" (map (λ (m) (cat "(¬ paLT " (in-A (car m)) " " t " ∨ ¬ paLT " f " " (in-A (cadr m)) ")")) middles))))
 		# they are
 		(define (within middles f t g)
-			(joined "∨" (append (list (cat "¬ paLT " (in-A "next") " " t)) (append (map (λ (m) (cat "(¬ paLT " f " " (in-A (car m)) " ∧ ¬ paLT " (in-A (cadr m)) " " t ")")) middles) (list (cat "¬ paLT " f " " g))))))
-		(define (fields-of middles) (cons "next" (foldr (λ (m r) (append m r)) '() middles)))
-		(define (body middles) (joined "∨" (append (list (cat "paLT a " (in-A "next"))) (append (map (λ (m) (cat "(¬ paLT a " (in-A (car m)) " ∧ paLT a " (in-A (cadr m)) ")")) middles) (list "¬ paLT a G")))))
+			(joined "∨" (append (list (cat "¬ paLT " (in-A "blocks") " " t)) (append (map (λ (m) (cat "(¬ paLT " f " " (in-A (car m)) " ∧ ¬ paLT " (in-A (cadr m)) " " t ")")) middles) (list (cat "¬ paLT " f " " g))))))
+		(define (fields-of middles) (cons "blocks" (foldr (λ (m r) (append m r)) '() middles)))
+		(define (body middles) (joined "∨" (append (list (cat "paLT a " (in-A "blocks"))) (append (map (λ (m) (cat "(¬ paLT a " (in-A (car m)) " ∧ paLT a " (in-A (cadr m)) ")")) middles) (list "¬ paLT a G")))))
 		(define (maps f . lists) (let loop ((ls lists)) (if (null? (car ls)) '() (cons (apply f (map car ls)) (loop (map cdr ls))))))
 		(define (numbered s ms) (map (λ (i) (sym s (number->string i))) (iota 1 1 (+ 1 (length ms)))))
 		(define (kit name middles ranges)
@@ -72,7 +72,7 @@
 								(list 'k (cat given "((pNat a ∧ pNat R) ∧ (pNat (pAdd R u8) ∧ pNat G)) ∧ (¬ paLT a R ∧ paLT a (pAdd R u8))") '(by taut w b e8 n)))
 							(append nats
 								(append
-									(list (list 't1 (le (in-A "next") "R" "a") 'lc_le) (list 't2 (lt "a" "(pAdd R u8)" "G") 'lc_lt_le) (list 's0 (cat given "¬ paLT a " (in-A "next") " ∧ paLT a G") '(by taut n h k t1 t2 n_next)))
+									(list (list 't1 (le (in-A "blocks") "R" "a") 'lc_le) (list 't2 (lt "a" "(pAdd R u8)" "G") 'lc_lt_le) (list 's0 (cat given "¬ paLT a " (in-A "blocks") " ∧ paLT a G") '(by taut n h k t1 t2 n_blocks)))
 									(append
 										(foldr append '()
 											(maps
@@ -95,8 +95,8 @@
 									(list
 										(list 'b1 (le "X" "F" "p") 'lc_le) (list 'b2 (le "(pAdd p u8)" "T" "Y") 'lc_le)
 										(list 'lx (cat in-range "¬ paLT p X") '(by taut np xy b1)) (list 'uy (cat in-range "¬ paLT Y (pAdd p u8)") '(by taut np xy b2))
-										(list 't1 (le (in-A "next") "F" "p") 'lc_le) (list 't2 (le "(pAdd p u8)" "T" "G") 'lc_le)
-										(list 'z0 (cat in-range "¬ paLT p " (in-A "next") " ∧ ¬ paLT G (pAdd p u8)") '(by taut np h n_next t1 t2)))
+										(list 't1 (le (in-A "blocks") "F" "p") 'lc_le) (list 't2 (le "(pAdd p u8)" "T" "G") 'lc_le)
+										(list 'z0 (cat in-range "¬ paLT p " (in-A "blocks") " ∧ ¬ paLT G (pAdd p u8)") '(by taut np h n_blocks t1 t2)))
 									(append
 										(foldr append '()
 											(maps
@@ -118,7 +118,7 @@
 								(list 'm (cat "a ∈ " set " ↔ (pNat a → " (body middles) ")") '(by member)) '(b "a ∈ ym_window X K → pNat X ∧ pNat K → (pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K))" lc_window)
 								'(k "Q ∧ a ∈ ym_window X K → ((pNat A ∧ pNat G) ∧ (pNat X ∧ pNat K)) ∧ ((pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K)))" (by taut b n)))
 							(append nats
-								(append (list (list 't1 (lt "a" "(pAdd X K)" (in-A "next")) 'lc_lt_le) (list 't2 (le "G" "X" "a") 'lc_le))
+								(append (list (list 't1 (lt "a" "(pAdd X K)" (in-A "blocks")) 'lc_lt_le) (list 't2 (le "G" "X" "a") 'lc_le))
 									(append
 										(foldr append '()
 											(maps
@@ -127,19 +127,19 @@
 														(list s (cat "Q ∧ a ∈ ym_window X K → ¬ paLT X " (in-A (car m)) " ∧ ¬ paLT " (in-A (cadr m)) " (pAdd X K) → ¬ paLT a " (in-A (car m)) " ∧ paLT a " (in-A (cadr m))) (list 'by 'taut 'k p q (sym "n_" (car m)) (sym "n_" (cadr m))))))
 												middles (numbered "s" middles) (numbered "p" middles) (numbered "q" middles)))
 										(list
-											(list 'e (cat "Q → a ∈ ym_window X K → a ∈ " set) (append '(by taut m k h t1 t2 n_next) (numbered "s" middles)))
+											(list 'e (cat "Q → a ∈ ym_window X K → a ∈ " set) (append '(by taut m k h t1 t2 n_blocks) (numbered "s" middles)))
 											'(!! yk_sub a e)))))))
 					# a range behind the arena and below G
 					(apply lemma
 						(append
 							(list (thm "high") 'local '((A G F T class)) (cat "((pNat A ∧ pNat F) ∧ pNat " arena-end ") ∧ (¬ paLT F " arena-end " ∧ ¬ paLT G T) → " (avoids middles "F" "T" "G")))
-							(append (map nat-field (cons "next" (map cadr middles)))
+							(append (map nat-field (cons "blocks" (map cadr middles)))
 								(append
 									(foldr append '()
 										(maps
 											(λ (f a b c) (list (off-le a f "size") (list b (le (in-A f) arena-end "F") 'lc_le)
 													(list c (cat "((pNat A ∧ pNat F) ∧ pNat " arena-end ") ∧ ¬ paLT F " arena-end " → ¬ paLT F " (in-A f)) (list 'by 'taut a b (sym "n_" f)))))
-											(cons "next" (map cadr middles)) (numbered "a" (cons 0 middles)) (numbered "b" (cons 0 middles)) (numbered "c" (cons 0 middles))))
+											(cons "blocks" (map cadr middles)) (numbered "a" (cons 0 middles)) (numbered "b" (cons 0 middles)) (numbered "c" (cons 0 middles))))
 									(list (append '(by taut) (numbered "c" (cons 0 middles)))))))))
 				# the ranges of the arena, by numbers
 				(map
@@ -149,14 +149,14 @@
 						(apply lemma
 							(append
 								(list (thm (car r)) 'local '((A G class)) (cat "(pNat A ∧ pNat G) ∧ ¬ paLT G " arena-end " → " (avoids middles (in-A f) (in-A t) "G"))
-									(off-le 'x1 "next" f) (off-le 'x2 t "size") (nat-field "size") (nat-field t) (list 'x5 (le (in-A t) arena-end "G") 'lc_le))
+									(off-le 'x1 "blocks" f) (off-le 'x2 t "size") (nat-field "size") (nat-field t) (list 'x5 (le (in-A t) arena-end "G") 'lc_le))
 								(append (maps (λ (m y) (if (<= (number t) (number (car m))) (off-le y t (car m)) (off-le y (cadr m) f))) middles (numbered "y" middles))
 									(list (append (list 'by 'taut 'x1 'x2 'n_size (sym "n_" t) 'x5) (numbered "y" middles)))))))
 					ranges)))
 		(define (set-text middles) (cat "{a | pNat a → " (body middles) "}"))
 		(define idle '(("pos" "out_end") ("order" "places")))
 		(define loose '(("change" "changes_end") ("pos" "out_end") ("order" "known")))
-		(define quiet '(("fields" "next" "change") ("out" "out" "pos") ("order" "out_end" "order") ("count" "entry_count" "next_entry")))
+		(define quiet '(("fields" "blocks" "change") ("out" "out" "pos") ("order" "out_end" "order") ("count" "entry_count" "next_entry")))
 		(def F lc_idle ((A G class) (dummy a set)) class (set-text idle))
 		(def F lc_loose ((A G class) (dummy a set)) class (set-text loose))
 		(define tables '(("change" "change" "changes_end") ("places" "places" "known")))
