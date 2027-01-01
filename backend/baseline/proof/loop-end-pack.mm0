@@ -1,0 +1,7 @@
+import "loop-end-transport.mm0";
+
+--| The file and entry use the same layout, label tree and block count as the rows
+theorem lce_pack (W E L Z: class) {ls: set}:
+  $ (elf_file E ∧ is_set L) ∧
+    (((yb_layout W L ∧ sx_isNat Z) ∧ (sx_isLabels ls ∧ abs_lb ls)) ∧
+      (rbe_rows W E L ls Z ∧ rbe_entry W E L)) → rawFile W E $;
