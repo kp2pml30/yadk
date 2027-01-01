@@ -184,10 +184,10 @@
 					(append (map (λ (j) (list (d j) (cat here " = " (n k) " → ¬ " here " = " (n j)) (list 'lc_not_number (bkM-ne k j)))) '(20 21 22 14 15 127 19))
 						(list (list 'ks (small (cat "Q → " kinds-goal)) '(!! lc_kinds q c src o i0 rd np b)) (append '(by taut ks at) (map d '(20 21 22 14 15 127 19))))))))
 		(define (const-here m r k g p d)
-			(cat "((sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((" (word-at r 24) " = natv y ∧ " (word-at r 8) " = natv n) ∧ " (word-at r 56) " = natv v)) ∧ ((yb_bits (natv n) (natv v) ∧ " k " = yb_let (natv y) (yb_const (natv n) (natv v)) h) ∧ (lc_body O W Y F V N h (yb_set " g
+			(cat "((sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((" (word-at r 24) " = natv y ∧ " (word-at r 8) " = natv n) ∧ (" (word-at r 56) " = natv v ∧ " (word-at r 16) " = mz))) ∧ ((yb_bits (natv n) (natv v) ∧ " k " = yb_let (natv y) (yb_const (natv n) (natv v)) h) ∧ (lc_body O W Y F V N h (yb_set " g
 				" (natv y) (yb_bv (natv n))) u " d " ∧ u = pAdd " p " #64))"))
 		(def F lc_const_here ((M R O W Y F V N K G P D class) (dummy y n v h u set)) wff
-			"∃ y ∃ n ∃ v ∃ h ∃ u (((sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = natv y ∧ yw_get M (pAdd R u8) = natv n) ∧ yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) = natv v)) ∧ ((yb_bits (natv n) (natv v) ∧ K = yb_let (natv y) (yb_const (natv n) (natv v)) h) ∧ (lc_body O W Y F V N h (yb_set G (natv y) (yb_bv (natv n))) u D ∧ u = pAdd P u40)))")
+			"∃ y ∃ n ∃ v ∃ h ∃ u (((sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = natv y ∧ yw_get M (pAdd R u8) = natv n) ∧ (yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) = natv v ∧ yw_get M (pAdd R u10) = mz))) ∧ ((yb_bits (natv n) (natv v) ∧ K = yb_let (natv y) (yb_const (natv n) (natv v)) h) ∧ (lc_body O W Y F V N h (yb_set G (natv y) (yb_bv (natv n))) u D ∧ u = pAdd P u40)))")
 		(define R0 "(pAdd In p)")
 		(define nats-2 "((pNat nj ∧ pNat nn) ∧ pNat na) ∧ ((pNat nb ∧ pNat nc) ∧ (pNat nd ∧ pNat nv))")
 		(define Q1 (cat "(Q ∧ (" let-body "))"))
@@ -217,7 +217,7 @@
 								'(b7 "natv n = nn → (t = yb_bv nn ↔ t = yb_bv (natv n))" (by congr (opsSym Lid)))
 								'(b8 "x = natv y ∧ f = yb_const (natv n) (natv v) → (k = yb_let x f h ↔ k = yb_let (natv y) (yb_const (natv n) (natv v)) h)" (by congr))
 								'(b9 "x = natv y ∧ t = yb_bv (natv n) → (lc_body O W Y F V N h (yb_set g x t) u d ↔ lc_body O W Y F V N h (yb_set g (natv y) (yb_bv (natv n))) u d)" (by congr))
-								(list 'p1 (cat Q3 " → (sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((" (word-at R0 24) " = natv y ∧ " (word-at R0 8) " = natv n) ∧ " (word-at R0 56) " = natv v)") '(by taut w b1 b2 b3))
+								(list 'p1 (cat Q3 " → (sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((" (word-at R0 24) " = natv y ∧ " (word-at R0 8) " = natv n) ∧ (" (word-at R0 56) " = natv v ∧ " (word-at R0 16) " = mz))") '(by taut w b1 b2 b3))
 								(list 'p2 (cat Q3 " → x = natv y ∧ ((f = yb_const (natv n) (natv v) ∧ yb_bits (natv n) (natv v)) ∧ t = yb_bv (natv n))") '(by taut w b4 b5 b6 b7))
 								(list 'p3 (cat Q3 " → " (const-here "M" R0 "k" "g" "p" "d")) '(by taut p1 p2 b8 b9 w))
 								(list 'p4 (cat Q3 " → lc_const_here M (pAdd In p) O W Y F V N k g p d") '(Lsyl (!! iex y) (Lsyl (!! iex n) (Lsyl (!! iex v) (Lsyl (!! iex h) (Lsyl (!! iex u) p3))))))
