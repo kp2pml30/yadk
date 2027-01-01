@@ -1,0 +1,5 @@
+import "elf-finish-reads.mm0";
+import "start-front.mm0";
+
+--| The final stdin read leaves stdout empty regardless of its data argument
+theorem ef_input_out (M In N H: class): $ ys_input mz M In N H → ef_out H mz $;
