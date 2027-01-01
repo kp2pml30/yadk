@@ -1,0 +1,9 @@
+import "raw-elf-octets.mm0";
+
+--| A matched octet read leaves both memory and history unchanged
+theorem rbe_readOctets (W N I P K Z D A C: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ rbe_Octets kind_read W I P K Z D A C) ∧ (pNat I ∧ pNat P)) ∧
+    (rbe_Clean m ∧ Z = bytes_slice m P K) → rbe_Segment W I m h (pAdd I K) m h $;
+theorem rbe_takeSegment (W N I S P K Z A C: class) (m h: set):
+  $ ((seq_of W N seq_univ ∧ (yq_part W I S ∧ ym_take P K Z A C S)) ∧ (pNat I ∧ pNat P)) ∧
+    (rbe_Clean m ∧ Z = bytes_slice m P K) → rbe_Segment W I m h (pAdd I K) m h $;
