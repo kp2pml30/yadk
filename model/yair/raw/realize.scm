@@ -29,7 +29,7 @@
 				(h #"ym_at P L (ym_ever g M) b s ∧ ym_fits g t w n f → yq_target s w n → ym_thread_at P L (ym_ever g M) g t b s" yg_target_thread)
 				(r #"yg_base g t M w n → ym_wf P (adjoin_class empty_class (pair t b)) M → imm_wf g → ym_thread_at P L (ym_ever g M) g t b s → ym_runs P L (adjoin_class empty_class (pair t b)) M g" yg_solo_runs)
 				(k #"ym_wf P (adjoin_class empty_class (pair t b)) M ∧ yq_target s w n ∧ ym_inv s ∧ yc_replay P L M b s w ∧ yg_base g t M w n → f = yg_number t n → ym_runs P L (adjoin_class empty_class (pair t b)) M g ∧ ym_thread_at P L (ym_ever g M) g t b s ∧ ym_fits g t w n f" (by taut a d c h r))
-				(z #"yg_base g t M w n → is_set (yg_number t n)" (Lsyl yg_number_set yg_base_nat))
+				(z #"yg_base g t M w n → is_set (yg_number t n)" (Lsyl yg_number_isset yg_base_nat))
 				(exp (Lmpd (anwr z) (!! eximd f k)))))
 		(theorem F yc_realize ((P L M class) (t b s w n set) (bound g f set))
 			#"ym_wf P (adjoin_class empty_class (pair t b)) M → yq_target s w n → ym_inv s → yc_shape w n → yc_canonical M w n → yc_replay P L M b s w → ∃ g ∃ f (ym_runs P L (adjoin_class empty_class (pair t b)) M g ∧ ym_thread_at P L (ym_ever g M) g t b s ∧ ym_fits g t w n f)"

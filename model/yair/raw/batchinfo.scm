@@ -86,7 +86,7 @@
 				(i #"yg_base G t M W N → a ∈ ex_init G → yc_initial M (yc_right a) (yc_val (yg_action M W a))" (syl6 (Lsyl anr anlr) yg_base_init_action))
 				(c #"ex_loc G a = yc_right a ∧ ex_val G a = yc_val (yg_action M W a) → (yc_initial M (ex_loc G a) (ex_val G a) ↔ yc_initial M (yc_right a) (yc_val (yg_action M W a)))" (by congr))
 				(by taut l v i c)))
-		(theorem F yg_first ((P T M L X class) (bound v set)) #"ym_wf P T M → yc_initial M L X → ∃ v (X = v ∧ yq_first M L v)"
+		(theorem F yc_first_state ((P T M L X class) (bound v set)) #"ym_wf P T M → yc_initial M L X → ∃ v (X = v ∧ yq_first M L v)"
 			(proof
 				(s #"ym_wf P T M ∧ yc_initial M L X → is_set X" (imp yc_initial_set))
 				(c #"x = X → (yc_initial M L x ↔ yc_initial M L X)" (by congr))
@@ -98,7 +98,7 @@
 		(theorem F yg_base_init ((G M W N P T class) (t set)) #"yg_base G t M W N → ym_wf P T M → ym_init G M"
 			(proof
 				(i #"yg_base G t M W N → a ∈ ex_init G → yc_initial M (ex_loc G a) (ex_val G a)" yg_base_init_value)
-				(f #"ym_wf P T M → yc_initial M (ex_loc G a) (ex_val G a) → ∃ v (ex_val G a = v ∧ yq_first M (ex_loc G a) v)" (!! yg_first v))
+				(f #"ym_wf P T M → yc_initial M (ex_loc G a) (ex_val G a) → ∃ v (ex_val G a = v ∧ yq_first M (ex_loc G a) v)" (!! yc_first_state v))
 				(h #"yg_base G t M W N ∧ ym_wf P T M → a ∈ ex_init G → ∃ v (ex_val G a = v ∧ yq_first M (ex_loc G a) v)" (by taut i f))
 				(r #"∀ a (a ∈ ex_init G → ∃ v (ex_val G a = v ∧ yq_first M (ex_loc G a) v)) → ym_init G M" Lid)
 				(exp (Lsyl r (!! iald a h)))))

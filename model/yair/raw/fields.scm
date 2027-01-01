@@ -9,32 +9,32 @@
 		(define F (unit "model/yair/raw/fields"))
 		(import-unit F model/yair/raw/backing:F)
 		# The whole field V goes in at number N
-		(def F local yg_put ((H N V class)) class #"union_class H (cross_class (single_class N) V)")
+		(def F local yg_putn ((H N V class)) class #"union_class H (cross_class (single_class N) V)")
 		(theorem F yg_put_at ((H N V I class) (x set))
-			#"pNat I → (x ∈ field (yg_put H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))"
+			#"pNat I → (x ∈ field (yg_putn H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))"
 			(proof
 				(u #"related (union_class H (cross_class (single_class N) V)) i x ↔ related H i x ∨ related (cross_class (single_class N) V) i x" related_union)
 				(c #"related (cross_class (single_class N) V) i x ↔ i ∈ single_class N ∧ x ∈ V" related_cross)
 				(s #"i ∈ single_class N ↔ i = N" in_single)
-				(a #"x ∈ field (yg_put H N V) i ↔ related (union_class H (cross_class (single_class N) V)) i x" in_field)
+				(a #"x ∈ field (yg_putn H N V) i ↔ related (union_class H (cross_class (single_class N) V)) i x" in_field)
 				(b #"x ∈ field H i ↔ related H i x" in_field)
-				(d #"i = I → ((x ∈ field (yg_put H N V) i ↔ x ∈ field H i ∨ (i = N ∧ x ∈ V)) ↔ (x ∈ field (yg_put H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V)))" (by congr))
-				(h #"i = I → (x ∈ field (yg_put H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))" (by taut u c s a b d))
+				(d #"i = I → ((x ∈ field (yg_putn H N V) i ↔ x ∈ field H i ∨ (i = N ∧ x ∈ V)) ↔ (x ∈ field (yg_putn H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V)))" (by congr))
+				(h #"i = I → (x ∈ field (yg_putn H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))" (by taut u c s a b d))
 				(Lsyl (!! eex i h) (!! eximi i anr))))
-		(theorem F yg_put_other ((H N V I class)) #"pNat I ∧ ¬ I = N → field (yg_put H N V) I = field H I"
+		(theorem F yg_put_other ((H N V I class)) #"pNat I ∧ ¬ I = N → field (yg_putn H N V) I = field H I"
 			(proof
-				(f #"pNat I → (x ∈ field (yg_put H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))" yg_put_at)
-				(h #"pNat I ∧ ¬ I = N → (x ∈ field (yg_put H N V) I ↔ x ∈ field H I)" (by taut f))
+				(f #"pNat I → (x ∈ field (yg_putn H N V) I ↔ x ∈ field H I ∨ (I = N ∧ x ∈ V))" yg_put_at)
+				(h #"pNat I ∧ ¬ I = N → (x ∈ field (yg_putn H N V) I ↔ x ∈ field H I)" (by taut f))
 				(!! eq_of_mem x h)))
-		(theorem F yg_put_here ((H N V class)) #"pNat N ∧ field H N = empty_class → field (yg_put H N V) N = V"
+		(theorem F yg_put_here ((H N V class)) #"pNat N ∧ field H N = empty_class → field (yg_putn H N V) N = V"
 			(proof
-				(f #"pNat N → (x ∈ field (yg_put H N V) N ↔ x ∈ field H N ∨ (N = N ∧ x ∈ V))" yg_put_at)
+				(f #"pNat N → (x ∈ field (yg_putn H N V) N ↔ x ∈ field H N ∨ (N = N ∧ x ∈ V))" yg_put_at)
 				(c #"field H N = empty_class → (x ∈ field H N ↔ x ∈ empty_class)" (by congr))
 				(z #"¬ x ∈ empty_class" in_empty)
 				(e #"N = N" mEqId)
-				(h #"pNat N ∧ field H N = empty_class → (x ∈ field (yg_put H N V) N ↔ x ∈ V)" (by taut f c z e))
+				(h #"pNat N ∧ field H N = empty_class → (x ∈ field (yg_putn H N V) N ↔ x ∈ V)" (by taut f c z e))
 				(!! eq_of_mem x h)))
-		(theorem F yg_put_set ((G wff) (H N V class) (p #"G → is_set H") (v #"G → is_set V")) #"G → is_set (yg_put H N V)"
+		(theorem F yg_put_set ((G wff) (H N V class) (p #"G → is_set H") (v #"G → is_set V")) #"G → is_set (yg_putn H N V)"
 			(proof
 				(a #"i ∈ adjoin_class V N ↔ i ∈ V ∨ i = N" in_adjoin)
 				(b #"x ∈ adjoin_class V N ↔ x ∈ V ∨ x = N" in_adjoin)
@@ -46,7 +46,7 @@
 		# At length N, the field I is still empty if it is yet to come
 		(def F local yg_new ((H N I class)) wff #"pNat N ∧ (pNat I ∧ ¬ paLT I N → field H I = empty_class)")
 		(theorem F yg_start ((I class)) #"yg_new empty_class mz I" '(iani pZeroNat (La1i field_empty)))
-		(theorem F yg_skip ((H N I V class) (p #"yg_new H N I")) #"yg_new (yg_put H N V) (ms N) I"
+		(theorem F yg_skip ((H N I V class) (p #"yg_new H N I")) #"yg_new (yg_putn H N V) (ms N) I"
 			(proof
 				(n #"pNat N" (ax_mp p anl))
 				(s #"pNat (ms N)" (ax_mp n pSuccNat))
@@ -55,19 +55,19 @@
 				(d #"I = N → (paLT N I ↔ paLT N N)" ordLtCongR)
 				(z #"¬ paLT N N" (ax_mp n ordIrrefl))
 				(k #"pNat I ∧ ¬ paLT I N → field H I = empty_class" (ax_mp p anr))
-				(f #"pNat I ∧ ¬ I = N → field (yg_put H N V) I = field H I" yg_put_other)
-				(t #"field (yg_put H N V) I = field H I → field H I = empty_class → field (yg_put H N V) I = empty_class" Teqtr)
-				(h #"pNat I ∧ ¬ paLT I (ms N) → field (yg_put H N V) I = empty_class" (by taut n b l d z k f t))
+				(f #"pNat I ∧ ¬ I = N → field (yg_putn H N V) I = field H I" yg_put_other)
+				(t #"field (yg_putn H N V) I = field H I → field H I = empty_class → field (yg_putn H N V) I = empty_class" Teqtr)
+				(h #"pNat I ∧ ¬ paLT I (ms N) → field (yg_putn H N V) I = empty_class" (by taut n b l d z k f t))
 				(iani s h)))
 		(theorem F yg_empty ((H N class) (p #"yg_new H N N")) #"field H N = empty_class"
 			'(ax_mp (iani (ax_mp p anl) (ax_mp (ax_mp p anl) ordIrrefl)) (ax_mp p anr)))
 		# Once written, I keeps its value D
 		(def F local yg_saved ((H N I D class)) wff #"(pNat N ∧ pNat I ∧ paLT I N) ∧ field H I = D")
-		(theorem F yg_save ((H N V class) (p #"yg_new H N N")) #"yg_saved (yg_put H N V) (ms N) N V"
+		(theorem F yg_save ((H N V class) (p #"yg_new H N N")) #"yg_saved (yg_putn H N V) (ms N) N V"
 			(proof
 				(n #"pNat N" (ax_mp p anl))
 				(iani (iani (iani (ax_mp n pSuccNat) n) (ax_mp n ordLtSuccSelf)) (ax_mp (iani n (yg_empty p)) yg_put_here))))
-		(theorem F yg_keep ((H N I D V class) (p #"yg_saved H N I D")) #"yg_saved (yg_put H N V) (ms N) I D"
+		(theorem F yg_keep ((H N I D V class) (p #"yg_saved H N I D")) #"yg_saved (yg_putn H N V) (ms N) I D"
 			(proof
 				(n #"pNat N" (ax_mp p an3l))
 				(i #"pNat I" (ax_mp p anllr))
@@ -76,7 +76,7 @@
 				(c #"I = N → (paLT I I ↔ paLT I N)" ordLtCongR)
 				(z #"¬ paLT I I" (ax_mp i ordIrrefl))
 				(d #"¬ I = N" (by taut c l z))
-				(f #"field (yg_put H N V) I = field H I" (ax_mp (iani i d) yg_put_other))
+				(f #"field (yg_putn H N V) I = field H I" (ax_mp (iani i d) yg_put_other))
 				(iani (iani (iani (ax_mp n pSuccNat) i) t) (mEqTr f (ax_mp p anr)))))
 		(theorem F yg_get ((H N I D class) (p #"yg_saved H N I D")) #"field H I = D" '(ax_mp p anr))
 		# The numbers and the order are those of exec and imm; field 15 stays empty
@@ -84,9 +84,9 @@
 		(define (pack n)
 			(if (= n 0) "empty_class"
 				(let ((i (- n 1)))
-					(string-append "(yg_put " (pack i) " " (fold (λ (s j) (string-append "(ms " s ")")) "mz" (iota 0 1 i)) " " (symbol->string (list-ref columns i)) ")"))))
+					(string-append "(yg_putn " (pack i) " " (fold (λ (s j) (string-append "(ms " s ")")) "mz" (iota 0 1 i)) " " (symbol->string (list-ref columns i)) ")"))))
 		(def F local yg_pack ((E T K L O V P R M U X D A C B class)) class (pack 15))
-		(define F (congr-lemmas F '((yg_put 3 #false) (yg_pack 15 #false))))
+		(define F (congr-lemmas F '((yg_putn 3 #false) (yg_pack 15 #false))))
 		(define (projection i)
 			(let ((before (fold (λ (p j) `(yg_skip ,p)) 'yg_start (iota 0 1 i))))
 				(if (= i 15) `(yg_empty ,before)

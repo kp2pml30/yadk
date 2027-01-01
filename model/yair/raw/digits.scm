@@ -56,7 +56,7 @@
 				(g #"pNat B ∧ pNat A ∧ pNat D → ∃ q (pNat q ∧ word_div X (word_pow B I) q ∧ paRem q B D) → yp_digit B (pAdd (pMul (pMul A B) (word_pow B I)) X) I D" (!! opsElim q (exp f)))
 				(a #"yp_digit B X I D → pNat D ∧ paLT D B ∧ ∃ q (pNat q ∧ word_div X (word_pow B I) q ∧ paRem q B D)" Lid)
 				(by taut g a)))
-		(theorem F yp_place ((G wff) (B I J D K class) (nb #"G → pNat B") (ni #"G → pNat I") (nj #"G → pNat J") (nd #"G → pNat D") (e #"G → pAdd (ms I) J = K"))
+		(theorem F yp_digits_place ((G wff) (B I J D K class) (nb #"G → pNat B") (ni #"G → pNat I") (nj #"G → pNat J") (nd #"G → pNat D") (e #"G → pAdd (ms I) J = K"))
 			#"G → pMul D (word_pow B K) = pMul (pMul (pMul D (word_pow B J)) B) (word_pow B I)"
 			(proof
 				(w #"G → word_pow B K = pMul (word_pow B (ms I)) (word_pow B J)" (mEqTrd (Lsyl word_powIdx (opsSym e)) (Lmpd nj (sylc word_powAdd nb (Lsyl pSuccNat ni)))))
@@ -66,7 +66,7 @@
 		(theorem F yp_earlier ((B K X D E class) (i set))
 			#"pNat B ∧ pNat D → word_below K i → yp_digit B X i E → yp_digit B (pAdd (pMul D (word_pow B K)) X) i E"
 			(proof
-				(p #"pNat B ∧ pNat D ∧ finiteNat i ∧ (finiteNat j ∧ pAdd (ms i) j = K) → pMul D (word_pow B K) = pMul (pMul (pMul D (word_pow B j)) B) (word_pow B i)" (yp_place an3l (Lsyl indNatCv anlr) (Lsyl indNatCv anrl) anllr anrr))
+				(p #"pNat B ∧ pNat D ∧ finiteNat i ∧ (finiteNat j ∧ pAdd (ms i) j = K) → pMul D (word_pow B K) = pMul (pMul (pMul D (word_pow B j)) B) (word_pow B i)" (yp_digits_place an3l (Lsyl indNatCv anlr) (Lsyl indNatCv anrl) anllr anrr))
 				(c #"pMul D (word_pow B K) = pMul (pMul (pMul D (word_pow B j)) B) (word_pow B i) → (yp_digit B (pAdd (pMul D (word_pow B K)) X) i E ↔ yp_digit B (pAdd (pMul (pMul (pMul D (word_pow B j)) B) (word_pow B i)) X) i E)" (by congr))
 				(n #"pNat D → pNat (pMul D (word_pow B j))" (sylc pMulNat Lid (La1i word_powNat)))
 				(a #"pNat B ∧ pNat (pMul D (word_pow B j)) → yp_digit B X i E → yp_digit B (pAdd (pMul (pMul (pMul D (word_pow B j)) B) (word_pow B i)) X) i E" yp_digit_add)

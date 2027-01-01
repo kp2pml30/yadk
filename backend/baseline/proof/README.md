@@ -93,6 +93,7 @@ what `yv_tables` says. The `.mm0` are written by `../tests/safe.sh` too
 | `start-arena` | `ys_arena`: the tables `order`, `gen` and `places` there, in words of memory |
 | `start-tables` | From `ys_arena`, for the proofs on registers: `rl_order_ok`, and `rl_places M A sx_noPlace`, i.e. no name has a place |
 | `start-registers` | `ys_ready_registers`: both hold in a state of `ys_first`. It imports the walks and the units on registers, whose names must differ |
+| `joined` | Only imports: the units on the compiler and `raw-elf-final`, on its output, in 1. A name that both sides declare shows up here |
 | `start-memory` | For the blocks in front of `compile`: `ys_reads`, the events of the reads and the octets they gave in all, which each `read` of the loop makes longer; and a word of a new area is 0 |
 | `start-way` | **`ys_to_next`: from `compile` with `ys_given` the compiler comes to the 1st `next` in a state of `ys_first`, or exits with 1.** `ys_first` is `ys_ready`: all of `start-next`, and `ys_arena` |
 | `start-whole` | `ys_ready_goes`: such a state is one that `yh_keeps_all` starts from |

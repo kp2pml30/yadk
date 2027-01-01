@@ -39,7 +39,7 @@
 				(u #"∀ i ∀ a ∀ c (bytes_at (yg_number t N) i a → bytes_at (yg_number t N) i c → a =s c)" (!! ax_gen i (!! ax_gen a (!! ax_gen c yg_number_unique))))
 				(e #"pNat N ∧ ∀ q (q ∈_class yg_number t N → ∃ i ∃ a zOp i a q) ∧ ∀ i (word_below N i → ∃ a bytes_at (yg_number t N) i a) ∧ ∀ i ∀ a (bytes_at (yg_number t N) i a → word_below N i ∧ a ∈_class V) ∧ ∀ i ∀ a ∀ c (bytes_at (yg_number t N) i a → bytes_at (yg_number t N) i c → a =s c) → seq_of (yg_number t N) N V" Lid)
 				(by taut s o r u e)))
-		(theorem F yg_number_set ((t set) (N class)) #"pNat N → is_set (yg_number t N)"
+		(theorem F yg_number_isset ((t set) (N class)) #"pNat N → is_set (yg_number t N)"
 			(proof
 				(a1 #"a ∈ seq_univ" (mpbir set_mem seq_univAt))
 				(r #"∀ i ∀ a (word_below N i ∧ a = pair t i → a ∈ seq_univ)" (!! ax_gen i (!! ax_gen a (La1i a1))))
