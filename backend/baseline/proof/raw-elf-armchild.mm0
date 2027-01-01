@@ -1,0 +1,11 @@
+import "raw-elf-child.mm0";
+
+--| The selected arm keeps memory and history but adds the flag dependencies to control
+theorem rbe_armChild (W E L Ls Z P S D I X: class) (s c e k p: set) {u g d t n b m h R K: set}:
+  $ ((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node b S D I ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Raw W L s g d c t n k m h)) ∧
+    ((e = mz ∧ (related (ym_step W L m) s u ∧ u = ym_state g d (union_class c (ym_deps d (natv X))) e t n b)) ∧
+     ((xSet I ∧ (abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D g))) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧
+        (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat p ∧ p = x_addr I))))) →
+    abl_go (x_len E) (rbe_Cut W E L Ls Z h) p R K $;
