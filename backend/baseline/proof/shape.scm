@@ -2,7 +2,8 @@
 #
 # In the tables here an expression is a number, a symbol for an address or a count of the run, x1 x2 ... for a parameter, a string for the offset of a field,
 # (@ STRING ...) for the word of the arena at the sum of these offsets, (word E) for that at any address, or (+ E ...), (- E E) or (* N E). A fact is (<= E E), (< E E), (= E E), (div N E),
-# (kind E E), (op E), (names E E), (when E FACT) or (unless E FACT); see facts.scm. (lt E E) and (eq E E) are 1 or 0, (trunc N E) and (lshr N E) the ops
+# (kind E E), (op E), (names E E), (when E FACT) or (unless E FACT); see facts.scm. (lt E E) and (eq E E) are 1 or 0, (sub E E), (trunc N E) and (lshr N E) the ops.
+# start-shape.scm has (is E E), (table FIELD SIZE N) and (rows) besides
 #
 # In a block of a procedure, `octets` and `changes` are what its caller still needs behind the return
 (define-library (backend baseline proof shape)
@@ -10,7 +11,7 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof terms) mm0-name)
 		(only (backend baseline proof code) compiler-tables))
-	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields the-tables the-pointers)
+	(export shape-of by-hand-in? believed completes not-walked run-facts core-facts fixed-fields the-tables the-pointers expression all-facts)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -19,8 +20,8 @@
 		# --The tables
 		# the run has the input from In to Stop, the arena at A, and in 1 piece the table of Count blocks, the open branches, the changes and the output, from Out to End
 		(define run
-			(ilist '(<= 4096 A) '(<= (+ A "blc_size_arena") Blocks) '(<= 1 Count) '(<= (+ Blocks (* 8 Count)) Opens) '(<= Opens Opens-end) '(<= Opens-end Out) '(<= (+ Out 192) End)
-				(list '<= 'End top) '(<= 4096 In) '(<= (+ In 64) Stop) (list '<= 'Stop top) (list '<= 'Stop (list '+ 'In (expt 2 32))) '()))
+			(ilist '(<= (+ A "blc_size_arena") Blocks) '(<= 1 Count) '(<= (+ Blocks (* 8 Count)) Opens) '(<= Opens Opens-end) '(<= Opens-end Out) '(<= (+ Out 192) End)
+				(list '<= 'End top) '(<= (+ In 64) Stop) (list '<= 'Stop top) (list '<= 'Stop (list '+ 'In (expt 2 32))) '()))
 		# the fields that have 1 value
 		(define fixed
 			'(("stop" . Stop) ("top" . (+ A "stack")) ("item" . (+ A "current")) ("rank" . 0) ("lowest" . 0) ("ops" . 37) ("final" . 37) ("shift" . 0) ("heap" . 0) ("stage" . 0)
@@ -29,7 +30,7 @@
 		# and of the others
 		(define moving
 			'((<= (+ In 64) (@ "next")) (<= (@ "next") Stop) (<= Opens (@ "open")) (<= (@ "open") Opens-end) (div 160 (- (@ "open") Opens)) (<= Opens-end (@ "change")) (<= (@ "change") Out)
-				(div 24 (- (@ "change") Opens-end)) (<= (+ Out 192) (@ "pos")) (<= (@ "pos") End) (<= (@ "head") 11)
+				(div 24 (- (@ "change") Opens-end)) (<= (+ Out 186) (@ "pos")) (<= (@ "pos") End) (<= (@ "head") 11)
 				(<= (@ "held-x") 4095) (<= (@ "held-y") 4095) (<= (@ "held-z") 4095) (<= (@ "entry-count") 512)
 				# a test waits only in a body
 				(unless (@ "body") (= (@ "held") 0))))
@@ -183,6 +184,7 @@
 						((-) (sum- (expression (cadr e)) (expression (caddr e))))
 						((*) (sum* (expression (caddr e)) (cadr e)))
 						((lt eq) (the-atom (list (car e) #false (expression (cadr e)) (expression (caddr e)))))
+						((sub) (the-atom (list 'sub 64 (expression (cadr e)) (expression (caddr e)))))
 						((trunc lshr) (the-atom (list (car e) (cadr e) (expression (caddr e)))))
 						(else (error "shape: no expression " e))))))
 		# the facts that F says
@@ -193,7 +195,9 @@
 				((<) (list (list 'le (sum- (sum- (of 2) (of 1)) (sum 1)))))
 				((=) (list (list 'le (sum- (of 2) (of 1))) (list 'le (sum- (of 1) (of 2)))))
 				((div) (list (list 'div (cadr f) (of 2))))
-				((kind names) (list (list (car f) (of 1) (of 2))))
+				((kind names is) (list (list (car f) (of 1) (of 2))))
+				((table) (list (list 'table (offset (cadr f)) (+ (offset (cadr f)) (caddr f)) (cadddr f))))
+				((rows) (list f))
 				((op) (list (list 'op (of 1))))
 				((when unless) (map (λ (g) (list (car f) (of 1) g)) (facts-of (caddr f))))
 				(else (error "shape: no fact " f))))
@@ -577,12 +581,12 @@
 				(all (λ (a) (let ((n (offset-in-arena (cdr a)))) (if n (all (λ (r) (or (<= (+ n 8) (car r)) (<= (cdr r) n))) (get stored p '())) (eq? 'input (part-of '() (cdr a)))))) (words-of g)))
 			# (P OFFSET (BLOCK ...) ((RETURN FACT ...) ...)) for each procedure: the frame with the block to return to, and what holds there and P doesn't touch, as nothing at P has it
 			(define (called facts)
-				(ff-fold
-					(λ (r p body)
-						(define cs (filter (λ (c) (eq? p (cadddr c))) calls))
-						(define returns (foldr (λ (c r) (if (assq (caddr c) r) r (cons (cons (caddr c) (filter (λ (g) (and (not (budget-of (bare g))) (null? (parameters-of g)) (kept-by? p g))) (get facts (caddr c) '()))) r))) '() cs))
-						(cons (list p (cadar cs) body returns) r))
-					'() procedures))
+				(define (row p)
+					(define cs (filter (λ (c) (eq? p (cadddr c))) calls))
+					(define returns (foldr (λ (c r) (if (assq (caddr c) r) r (cons (cons (caddr c) (filter (λ (g) (and (not (budget-of (bare g))) (null? (parameters-of g)) (kept-by? p g))) (get facts (caddr c) '()))) r))) '() cs))
+					(list p (cadar cs) (get procedures p #false) returns))
+				# by name, as the order of symbols in `procedures` is another one in each program
+				(map row (sort (λ (p q) (string<? (symbol->string p) (symbol->string q))) (ff-fold (λ (r p _) (cons p r)) '() procedures))))
 			(define preds
 				(let ((add (λ (ff to from) (if (memq from (get ff to '())) ff (put ff to (cons from (get ff to '())))))))
 					(fold

@@ -4,7 +4,8 @@
 #
 # KIND is #(PREFIX CLASSES I PREMISE GIVEN END SAME), see `kind-of-state`: PREMISE makes the formula, or #false, for the name of a block, the block, a list of its arguments and a memory;
 # GIVEN is the proof of a hypothesis of the theorem of the block NAME, or #false for those that all blocks have, where FROM gives what holds at its start; END is the proof of an end;
-# SAME proves `B = C ∧ (X = Y ∧ M = N) → (PREMISE ↔ PREMISE)`. By a theorem, as `by congr` takes variables for the dummies of definitions, and a block has few to spare
+# SAME proves `B = C ∧ (X = Y ∧ M = N) → (PREMISE ↔ PREMISE)`. By a theorem, as `by congr` takes variables for the dummies of definitions, and a block has few to spare.
+# A KIND for which not each exit will do has EXITS DOES EXIT behind these: the class of the exits, what is `yr_does` with it, and the proof of an exit by its status
 (define-library (backend baseline proof closed)
 	(import (owl toplevel)
 		(only (core form) def-text)
@@ -13,6 +14,7 @@
 		(only (backend baseline proof walk) term->text)
 		(only (backend baseline proof safe) theorem-of replaced raw-number)
 		(only (backend baseline proof formulas) ghost-words run-names state-term)
+		(only (backend baseline proof start-shape) start-base)
 		(backend baseline proof states))
 	(export goes-theorems state-end joined-goes class-of-tree state-class keeps-theorem kind-of-state run-text end-parts set-of-block set-of-list set-proof
 		picked list-proof member-proof list-terms block-of)
@@ -59,6 +61,10 @@
 			(define e (end-parts x))
 			(ilist (name-with "yr_at_" (vector-ref e 1)) (set-proof (vector-ref e 3)) (set-proof (vector-ref e 4)) '(anr)))
 		(define kind-of-state (vector "yr" '(J) (ilist 'yr_R 'L 'J run-names) (λ (name b args mem) #false) (λ (h name from) #false) state-end #false))
+		(define (exits? kind) (> (vector-length kind) 7))
+		(define (exits-of kind) (if (exits? kind) (vector-ref kind 7) all))
+		(define (does-of kind) (list (if (exits? kind) (vector-ref kind 8) 'yr_does) 'P 'L (vector-ref kind 2) 'q 't 'y 'v 'w))
+		(define (exit-of kind status) (if (exits? kind) ((vector-ref kind 9) status) (list 'yg_end (bkM-nat status))))
 		# what is said of a state (q, (y, (v, w))) by theorems with these binders
 		(define (goes-binders kind) (list (append '(P L) (append (vector-ref kind 1) (append run-names '(class)))) '(q t y v w set)))
 		(define goes-state (ilist 'L (append run-names '((cv q) (pair (cv y) (pair (cv v) (cv w)))))))
@@ -80,16 +86,18 @@
 			(define premise (premise-of (name-of b) (block-name b) E '(cv vm))) # of the state itself
 			(define premise-any (premise-of (name-of b) '(cv q) '(cv y) '(cv v)))
 			(define R (let ((r (list 'wa ok links))) (if premise (list 'wa r premise) r)))
-			(define body (list (name-with "blb_" (name-of b))))
-			(define values (append (list (cons 'E E) (cons 'I I) (cons 'F all) (cons 'Q R)) set-of))
+			(define base (start-base (name-of b))) # what the code calls it
+			(define exits (exits-of kind))
+			(define body (list (name-with "blb_" base)))
+			(define values (append (list (cons 'E E) (cons 'I I) (cons 'F exits) (cons 'Q R)) set-of))
 			(define xs (parameters-of b))
 			(define parts (map as-sets (parts-of b)))
 			(define eq (list 'wceq '(pair (cv y) (pair (cv v) (cv w))) (as-sets (state-pair b))))
-			(define does (list 'yr_does 'P 'L I 'q 't 'y 'v 'w))
+			(define does (does-of kind))
 			(define wanted (if premise (list 'wi premise-any does) does))
 			(define at-block (list 'wceq '(cv q) (block-name b)))
 			(define goal (list 'wi at-block wanted))
-			(define goes (list 'yi_body 'P 'L I all '(cv y) '(cv t) '(cv v) '(cv w)))
+			(define goes (list 'yi_body 'P 'L I exits '(cv y) '(cv t) '(cv v) '(cv w)))
 			(define has-block (list 'wcel (list 'pr '(cv q) '(pr (yb_types (cv y)) (cv t))) 'P))
 			(define (step name x proof) (list name (text x) proof))
 			# from Q, what `yr_ok_B` says that WANTED? takes
@@ -102,7 +110,7 @@
 				(cons name
 					(cond
 						((eq? 'has (car h)) #false)
-						((not (equal? (cadr x) R)) (step name x (if (equal? (caddr (caddr x)) all) (list 'yg_end (bkM-nat (raw-number (cadr (cadr (caddr x)))))) (end-of x (name-of b)))))
+						((not (equal? (cadr x) R)) (step name x (if (equal? (caddr (caddr x)) exits) (exit-of kind (raw-number (cadr (cadr (caddr x))))) (end-of x (name-of b)))))
 						((given (car h) (name-of b) from-start) => (λ (proof) (step name x proof)))
 						((eq? (car of) 'yi_env) (step name x (list 'yg_env (list-proof xs))))
 						((eq? (car of) 'yz_is) (step name x (list 'yg_is (member-proof (raw-number (caddr of))) (list 'by 'taut 'o))))
@@ -126,11 +134,11 @@
 						(append (filter self (map cdr hyps))
 							(append
 								(list
-									(step 'body (list 'wi R (list 'yi_body 'P 'L I all E body '(cv vm) '(cv vh))) (ilist '!! (cadr d) (append (vector-ref parsed 2) (map (λ (h) (if (cdr h) (car h) 'has)) hyps))))
+									(step 'body (list 'wi R (list 'yi_body 'P 'L I exits E body '(cv vm) '(cv vh))) (ilist '!! (cadr d) (append (vector-ref parsed 2) (map (λ (h) (if (cdr h) (car h) 'has)) hyps))))
 									(step 'types (list 'wi R (list 'wceq (list 'yb_types E) (types-of b)))
 										(types-proof xs (list 'Lsyl 'yn_number (list 'yz_nat (from-start (λ (t) (equal? t (list 'yb_bits (num 64) 'A))))))))
 									(step 'use (list 'wi (list 'wa eq R) (list 'wi '(yi_env P) (list 'wi at-block (list 'wi has-block goes))))
-										(list 'yg_use (list 'ax_mp 'has (name-with "blb_at_" (name-of b))) (types-set-proof xs) 'ym_pair_set (types-set-proof xs) 'types 'body)))
+										(list 'yg_use (list 'ax_mp 'has (name-with "blb_at_" base)) (types-set-proof xs) 'ym_pair_set (types-set-proof xs) 'types 'body)))
 								(append
 									(if (not premise) '()
 										(list
@@ -234,10 +242,10 @@
 			(define base (str "(" (symbol->string D) run-text ")"))
 			(define (all-in cs) (foldr (λ (c r) (if r (str "(inter_class " c " " r ")") c)) #false cs))
 			(define source (all-in (cons base (map car conditions))))
-			(define does (text (list 'yr_does 'P 'L I 'q 't 'y 'v 'w)))
+			(define does (text (does-of kind)))
 			(define tree (text (cons top goes-state)))
-			(define goes (text (list 'yi_body 'P 'L I all '(cv y) '(cv t) '(cv v) '(cv w))))
-			(define statement (str "yk_safe P L " source " (" (text I) ") yg_all"))
+			(define goes (text (list 'yi_body 'P 'L I (exits-of kind) '(cv y) '(cv t) '(cv v) '(cv w))))
+			(define statement (str "yk_safe P L " source " (" (text I) ") " (text (exits-of kind))))
 			(define block "pr q (pr (yb_types y) t) ∈ P")
 			(define parts # that a state of the source is in each class: steps, whose names are at the front
 				(let loop ((cs conditions) (whole source) (first base) (i 1) (steps '()))
@@ -266,6 +274,6 @@
 		(define (joined-goes kind top groups)
 			(define I (vector-ref kind 2))
 			(define premise ((vector-ref kind 3) #false '(cv q) '(cv y) '(cv v)))
-			(define does (list 'yr_does 'P 'L I 'q 't 'y 'v 'w))
+			(define does (does-of kind))
 			(joined-up (name-with (vector-ref kind 0) "_goes") (append (goes-binders kind) '((has "blb_has P"))) '(has) goes-state (if premise (str "(" (text premise) ") → " (text does)) (text does)) top groups))
 ))

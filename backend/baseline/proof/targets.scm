@@ -11,7 +11,7 @@
 		(only (backend baseline proof record-forms) row-blocks)
 		(prefix (only (backend baseline proof calls) F) backend/baseline/proof/calls:)
 		(prefix (only (backend baseline proof code) F) backend/baseline/proof/code:))
-	(export F mm0)
+	(export F mm0 target)
 	(begin
 		(define F (unit "backend/baseline/proof/targets"))
 		(import-unit F backend/baseline/proof/calls:F)
