@@ -1,0 +1,15 @@
+# The roots and call returns need facts from lc_layer. Direct edges carry their own parameter facts.
+(define-library (backend baseline proof loop-uc-known)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof loop-known) known-theorems)
+		(only (backend baseline proof loop-uc-paths) uc-roots uc-returns)
+		(prefix (only (backend baseline proof loop-known) F) backend/baseline/proof/loop-known:)
+		(prefix (only (backend baseline proof loop-uc-steps) F) backend/baseline/proof/loop-uc-steps:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-uc-known"))
+		(import-unit F backend/baseline/proof/loop-known:F)
+		(import-unit F backend/baseline/proof/loop-uc-steps:F)
+		(define F (add-decls F (known-theorems (append uc-roots uc-returns))))))
