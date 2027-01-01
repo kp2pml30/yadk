@@ -18,7 +18,7 @@
 		(only (backend baseline proof loop-gone) laid-text state-hyps fit-facts)
 		(only (backend baseline proof loop-grow) label-facts)
 		(prefix (only (backend baseline proof loop-calls) F) backend/baseline/proof/loop-calls:))
-	(export F)
+	(export F f pos puts len gone front piece some-piece ran fit code frames nats base at-end start-hyps short-hyps part)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-ran"))
 		(import-unit F backend/baseline/proof/loop-calls:F)
