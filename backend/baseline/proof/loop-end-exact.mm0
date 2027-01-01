@@ -1,0 +1,9 @@
+import "loop-end-graph.mm0";
+import "loop-end-grow.mm0";
+import "loop-end-cut.mm0";
+
+--| The full trie gives exactly the valid labels and their table addresses
+theorem lce_exact (Q: wff) (M C L Z: class) (b v: set)
+  (prefix: $ Q → lce_prefix M C L (natv Z) $)
+  (bits: $ Q → word_below (natv Z) b → yb_bits u40 (ll_entry M C b) $):
+  $ Q → (pair b v ∈ lc_labels L Z ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $;
