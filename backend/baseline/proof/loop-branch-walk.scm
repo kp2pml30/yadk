@@ -40,7 +40,7 @@
 		(define program (list '(has "blb_has P") keeps-All '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(sh "is_set Tr") (list 'la (cat "lc_layer All L A" run-text)) '(b "Q → yb_bits u40 A")))
 		(define classes '(P L Exit All Ends Tr A In Stop C Z U J H End Source D K B X0 I))
 		# at `first-arm`, with the code G
-		(define (to-arm g r) (cat "(" (known "m8") " ∧ (" (ran "m8" g "#32" r) " ∧ " (arm "m8") " ∈ All))"))
+		(define (to-arm g r) (cat "(" (known "m8") " ∧ (" (ran "m8" g "#32" r) " ∧ (yv_at_first_arm m8 A" run-text " A #132 mz ∧ " (arm "m8") " ∈ All)))"))
 		(define (end g r) (list 'to (cat "Q ∧ " (to-arm g r) " → " (arm "m8") " ∈ " goal)))
 		(define (at-m r) (list '(su "is_set M") '(m "Q → yi_memory M") (list 's (cat "Q → " (state "M"))) (list 'rn (cat "Q → " r))))
 		(define sixteen (list 'tn "pNat #16 ∧ ¬ paLT #4096 #16" (list 'iani (bkM-nat 16) (not-below 4096 16))))
@@ -90,7 +90,7 @@
 								(list (path 'anl 'anr 'anl) (path 'anl 'anr) (path 'anl 'anr 'anr 'anl) (path 'anl 'anr 'anr 'anr 'anl) (path 'anr 'anr 'anr 'anr 'anl)
 									(of 'lc_starts_test (of 'tr by1)) (of (of 'anr 'lc_gives_test) (list 'iand (of 'tr by1) '(La1i sl))) (of (of 'lc_type_test 'tn) (of 'tr by1))
 									(of 'lc_same_test (list 'iand (of (of 'lc_type_test 'tn) (of 'tr (of by1 'anl))) '(iand anr (La1i sl)))) (of 'lc_short_test (list 'iand (of 'tr by1) '(La1i sl)))))))))
-						(list 't8 (cat E1 " ∧ " (arm "m8") " ∈ All → " (arm "m8") " ∈ " goal) (of 'to (list 'iand (of by1 'anl) (list 'iand (list 'iand (path 'anl 'anr 'anl 'anl) (path 'anl 'anr 'anl)) '(iand (Lsyl wr anl) anr)))))
+						(list 't8 (cat E1 " ∧ " (arm "m8") " ∈ All → " (arm "m8") " ∈ " goal) (of 'to (list 'iand (of by1 'anl) (list 'iand (list 'iand (path 'anl 'anr 'anl 'anl) (path 'anl 'anr 'anl)) (list 'iand '(Lsyl wr anl) (list 'iand (path 'anl 'anr 'anr 'anl) 'anr))))))
 						(list 'n8 (cat E1 " → " (arm "m8") " ∈ " goal) '(Lsyl (ob_to_if ym_pair_set) (exp t8)))
 						'(!! yu_sink_branch_49 m8 has keeps links (La1i (iani su sh)) kn n8)))))
 

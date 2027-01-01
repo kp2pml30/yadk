@@ -1,0 +1,9 @@
+import "loop-past.mm0";
+
+--| `lc_aged` where the changes go up to `S`
+def lc_aged_to (M A J S G: class) (.x .e: set): wff = $ ∀ x (word_below u1000 x → ¬ paLT G (yw_lshr u40 u10 (yw_get M (yp_place_of A x)))) ∧
+  ∀ e (lc_change J S e → ¬ paLT G (yw_lshr u40 u10 (yw_get M (pAdd e blf_change_what)))) $;
+--| `undo` took the changes of `M` from `S` down to `G` back, which gave `N`: each place had at a time up to `G` what it had there in `M`, and no word is of a later generation than one of `M`
+def lc_undone (M N A J S G: class) (.t .x .k .v .g: set): wff = $
+  ∀ t ∀ x ∀ k ∀ v ((word_below u1000 x ∧ (yl_div blc_size_change J t ∧ ¬ paLT G t)) ∧ lc_was N t G (yp_place_of A x) k v → lc_was M t S (yp_place_of A x) k v) ∧
+  ∀ g (lc_aged_to M A J S g → lc_aged_to N A J G g) $;

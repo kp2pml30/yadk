@@ -1,6 +1,6 @@
 # What a write of a row leaves of earlier times: each place still had what it had, and no word gets a later generation than that of now
 #
-#   lc_past                    what such writes leave: lc_past_idle where neither places nor changes are written, lc_past_then for 2 writes
+#   lc_past                    what such writes leave: lc_past_idle where neither places nor changes are written, lc_past_then for 2 writes, lc_past_alike for any write that leaves the places and the changes
 #   lc_assigned_*              the same for what `assign` writes, as the contracts say it
 (define-library (backend baseline proof loop-past)
 	(import (owl toplevel)
@@ -86,51 +86,64 @@
 		(define was-P (cat "Q ∧ " behind))
 		(define gen-P (cat "Q ∧ (¬ paLT g " gen " ∧ lc_aged M A J g)"))
 		(define bound '(bound p a t x k v g e f r set))
-		(define lay-steps
+		(define changes-at (cat "Q → (pNat A ∧ pNat J) ∧ (pNat " G " ∧ (yl_div #24 J " G " ∧ ¬ paLT " G " J))"))
+		(define where-steps
 			(list (list 'o (cat "lc_lay M A C U J Z K → " lay-parts) 'Lid)
 				(list 'od (cat "lc_lay M A C U J Z K → ¬ paLT J " arena-end " ∧ (¬ paLT J C ∧ ¬ paLT " G " " arena-end ")") '(by taut od1))
-				(list 'dv (cat "yl_div blc_size_change J " G " → yl_div #24 J " G) 'Lid) '(dt "yl_div blc_size_change J t → yl_div #24 J t" Lid)
-				(list 'ir (cat "pNat " G " → ¬ paLT " G " " G) 'ordIrrefl)
-				'(wb "word_below u1000 x → pNat x ∧ paLT x u1000" lc_below_nat)
-				(list 'ng (cat "Q → (pNat A ∧ pNat J) ∧ (pNat " G " ∧ (yl_div #24 J " G " ∧ ¬ paLT " G " J))") '(by taut lay o dv))
+				(list 'dv (cat "yl_div blc_size_change J " G " → yl_div #24 J " G) 'Lid) (list 'ir (cat "pNat " G " → ¬ paLT " G " " G) 'ordIrrefl)
+				(list 'ng changes-at '(by taut lay o dv))
+				(list 'rj (cat "Q → (pNat J ∧ pNat " G ") ∧ ((¬ paLT J " arena-end " ∧ ¬ paLT J C) ∧ ¬ paLT " G " " G ")") '(by taut lay o od ir))))
+		(define time-steps # from `ng`
+			(list '(dt "yl_div blc_size_change J t → yl_div #24 J t" Lid) '(wb "word_below u1000 x → pNat x ∧ paLT x u1000" lc_below_nat)
 				(list 'cq (cat was-P " → (pNat J ∧ yl_div #24 J t) ∧ (yl_div #24 J " G " ∧ ¬ paLT " G " t)") '(by taut ng dt))
 				(list 'js "Q → yl_div #24 J J" '(lc_div_self (by taut ng))) (list 'jq (cat "Q → (pNat J ∧ yl_div #24 J J) ∧ (yl_div #24 J " G " ∧ ¬ paLT " G " J)") '(by taut ng js))
-				(list 'rj (cat "Q → (pNat J ∧ pNat " G ") ∧ ((¬ paLT J " arena-end " ∧ ¬ paLT J C) ∧ ¬ paLT " G " " G ")") '(by taut lay o od ir))
-				(list 'au (cat "lc_aged M A J g → " (aged "M")) 'Lid) (list 'ax (cat "∀ x " (aged-place "M") " → " (aged-place "M")) '(!! eal x)) (list 'ae (cat "∀ e " (aged-change "M") " → " (aged-change "M")) '(!! eal e))
+				(list 'au(cat "lc_aged M A J g → " (aged "M")) 'Lid) (list 'ax (cat "∀ x " (aged-place "M") " → " (aged-place "M")) '(!! eal x)) (list 'ae (cat "∀ e " (aged-change "M") " → " (aged-change "M")) '(!! eal e))
 				(list 'bk (cat (at "N" (place "x")) " = " (at "M" (place "x")) " → (paLT g " (born "N" (place "x")) " ↔ paLT g " (born "M" (place "x")) ")") '(by congr))
 				(list 'bw (cat (at "N" (what "e")) " = " (at "M" (what "e")) " → (paLT g " (born "N" (what "e")) " ↔ paLT g " (born "M" (what "e")) ")") '(by congr))))
+		(define lay-steps (append where-steps time-steps))
 		(define (order-step) (list 'od1 (cat "lc_lay M A C U J Z K → ((pNat " arena-end " ∧ pNat (pAdd C (pMul (natv Z) u8))) ∧ pNat (lc_record_at U K)) ∧ ((¬ paLT (pAdd C (pMul (natv Z) u8)) C ∧ ¬ paLT (lc_record_at U K) U) ∧ ((¬ paLT U C ∧ ¬ paLT U " arena-end ") ∧ ((¬ paLT J " arena-end " ∧ ¬ paLT J C) ∧ ((¬ paLT " G " (pAdd C (pMul (natv Z) u8)) ∧ ¬ paLT " G " (lc_record_at U K)) ∧ (¬ paLT " G " " arena-end " ∧ ¬ paLT " G " C)))))") 'lc_lay_order))
 		(define finish # from the steps b1 (the changes don't shrink), w1 (places), g5 (generations)
 			(list
 				(list 'w2 (cat "Q ∧ yp_open M A → ∀ t ∀ x ∀ k ∀ v " past-places) '(!! iald t (!! iald x (!! iald k (!! iald v w1)))))
 				(list 'z (cat "Q → " past-parts) '(iand b1 (iand (exp w2) (!! iald g (exp g5)))))
 				'z))
+		# no matter what was written: the changes stay, and the places too
+		(define past-alike
+			(apply lemma
+				(append
+					(list 'lc_past_alike 'local
+						(list '(Q wff) '(M N A J class) '(bound t x k v g e f r set) (list 'ng changes-at) (list 'al (cat "Q → yv_alike M N J " G)) '(pl "Q → yv_alike M N (pAdd A blf_places) (pAdd A blf_known)") (list 'cn (cat "Q → yp_field N A blf_change = " G)))
+						"Q → lc_past M N A J" (list 'ir (cat "pNat " G " → ¬ paLT " G " " G) 'ordIrrefl))
+					(append time-steps
+						(append
+							(list
+								(list 'ci (cat "yp_field N A blf_change = " G " → (paLT (yp_field N A blf_change) " G " ↔ paLT " G " " G ")") '(by congr)) (list 'b1 (cat "Q → ¬ paLT (yp_field N A blf_change) " G) '(by taut cn ci ir ng))
+								(list 'px (cat "Q ∧ word_below u1000 x → " (at "N" (place "x")) " = " (at "M" (place "x")) " ∧ " (at "N" (next (place "x"))) " = " (at "M" (next (place "x")))) '(lc_place_keeps (by taut ng wb) (yz_lift pl)))
+								(list 'wk (cat "(" was-P ") → lc_was N t " G " " (place "x") " k v → lc_was M t " G " " (place "x") " k v") '(!! lc_was_kept e f cq (yz_lift al) (by taut ng) (by taut px)))
+								(list 'wc (cat "yp_field N A blf_change = " G " → (" (was "N" "N") " ↔ lc_was N t " G " " (place "x") " k v)") '(by congr))
+								(list 'w1 (cat "Q ∧ yp_open M A → " past-places) '(by taut wk wc cn))
+								(list 'g1 (cat gen-P " → " (aged-place "N")) '(by taut au ax bk px))
+								(list 'os (cat "Q → lc_change J " G " e → " (at "N" "e") " = " (at "M" "e") " ∧ (" (at "N" (what "e")) " = " (at "M" (what "e")) " ∧ " (at "N" "(pAdd e blf_change_value)") " = " (at "M" "(pAdd e blf_change_value)") ")") '(lc_old_same jq al))
+								(list 'cc (cat "yp_field N A blf_change = " G " → (lc_change J (yp_field N A blf_change) e ↔ lc_change J " G " e)") '(by congr))
+								(list 'g2 (cat gen-P " → " (aged-change "N")) '(by taut au ae bw os cc cn))
+								(list 'g4 (cat gen-P " → " (aged "N")) '(iand (!! iald x g1) (!! iald e g2))) (list 'g5 (cat gen-P " → lc_aged N A J g") 'g4))
+							finish)))))
 		# SET are the writes, and KEPT how the theorems are called that say what stays; those on the changes and on the arena want HIGH and LOW of it too
 		(define (past-of name classes set kept more high low)
 			(define (keeps s xs) (ilist '!! (string->symbol (cat "lc_" kept "_keeps" s)) 'p 'a 'lay 'mm 's xs))
 					(apply lemma
 						(append (list name 'local (append (list '(Q wff) (append '(M N A C U J Z K) (append classes '(class))) bound '(lay "Q → lc_lay M A C U J Z K") '(mm "Q → yi_memory M ∧ yi_memory N") (list 's (cat "Q → ya_same_but M N " set))) more) "Q → lc_past M N A J" (order-step))
-							(append lay-steps
-								(append
-									(list
-										(nat-field "change") '(cf "pNat A → ¬ paLT (pAdd A blf_changes_end) (pAdd (pAdd A blf_change) u8)" lc_change_field) '(cr "pNat (pAdd A blf_change) → ¬ paLT (pAdd A blf_change) (pAdd A blf_change)" ordIrrefl)
-										(list 'cn (cat "Q → yp_field N A blf_change = " G) (list 'yv_alike_at (keeps "_change" low) '(yv_inside_is (by taut ng n_change) (by taut ng n_change cr) (by taut ng cf))))
-										(list 'ci (cat "yp_field N A blf_change = " G " → (paLT (yp_field N A blf_change) " G " ↔ paLT " G " " G ")") '(by congr)) (list 'b1 (cat "Q → ¬ paLT (yp_field N A blf_change) " G) '(by taut cn ci ir ng))
-										(list 'al (cat "Q → yv_alike M N J " G) (keeps "" (cons 'rj high))) (list 'pl "Q → yv_alike M N (pAdd A blf_places) (pAdd A blf_known)" (keeps "_places" low))
-										(list 'px (cat "Q ∧ word_below u1000 x → " (at "N" (place "x")) " = " (at "M" (place "x")) " ∧ " (at "N" (next (place "x"))) " = " (at "M" (next (place "x")))) '(lc_place_keeps (by taut ng wb) (yz_lift pl)))
-										(list 'wk (cat "(" was-P ") → lc_was N t " G " " (place "x") " k v → lc_was M t " G " " (place "x") " k v") '(!! lc_was_kept e f cq (yz_lift al) (by taut ng) (by taut px)))
-										(list 'wc (cat "yp_field N A blf_change = " G " → (" (was "N" "N") " ↔ lc_was N t " G " " (place "x") " k v)") '(by congr))
-										(list 'w1 (cat "Q ∧ yp_open M A → " past-places) '(by taut wk wc cn))
-										(list 'g1 (cat gen-P " → " (aged-place "N")) '(by taut au ax bk px))
-										(list 'os (cat "Q → lc_change J " G " e → " (at "N" "e") " = " (at "M" "e") " ∧ (" (at "N" (what "e")) " = " (at "M" (what "e")) " ∧ " (at "N" "(pAdd e blf_change_value)") " = " (at "M" "(pAdd e blf_change_value)") ")") '(lc_old_same jq al))
-										(list 'cc (cat "yp_field N A blf_change = " G " → (lc_change J (yp_field N A blf_change) e ↔ lc_change J " G " e)") '(by congr))
-										(list 'g2 (cat gen-P " → " (aged-change "N")) '(by taut au ae bw os cc cn))
-										(list 'g4 (cat gen-P " → " (aged "N")) '(iand (!! iald x g1) (!! iald e g2))) (list 'g5 (cat gen-P " → lc_aged N A J g") 'g4))
-									finish)))))
+							(append where-steps
+								(list
+									(nat-field "change") '(cf "pNat A → ¬ paLT (pAdd A blf_changes_end) (pAdd (pAdd A blf_change) u8)" lc_change_field) '(cr "pNat (pAdd A blf_change) → ¬ paLT (pAdd A blf_change) (pAdd A blf_change)" ordIrrefl)
+									(list 'cn (cat "Q → yp_field N A blf_change = " G) (list 'yv_alike_at (keeps "_change" low) '(yv_inside_is (by taut ng n_change) (by taut ng n_change cr) (by taut ng cf))))
+									(list 'al (cat "Q → yv_alike M N J " G) (keeps "" (cons 'rj high))) (list 'pl "Q → yv_alike M N (pAdd A blf_places) (pAdd A blf_known)" (keeps "_places" low))
+									'(!! lc_past_alike t x k v g e f r ng al pl cn))))))
 		(define idle-set (cat "(lc_idle A " G ")"))
 		(define F
 			(add-decls F
 				(list
+					past-alike
 					(past-of 'lc_past_idle '() idle-set "idle" '() '() '())
 					# an entry too
 					(past-of 'lc_past_named '(E) (cat "(union_class (ym_window E u8) " idle-set ")") "named" '((en "Q → pNat E ∧ (¬ paLT E C ∧ ¬ paLT J (pAdd E u8))"))
