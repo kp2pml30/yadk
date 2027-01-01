@@ -1,0 +1,15 @@
+import "loop-end-program.mm0";
+import "loop-end-known.mm0";
+import "loop-end-cut.mm0";
+
+--| The entry of a label determines just one address
+theorem lce_function (Q: wff) (M A H B C Z S L: class) {b v w: set}
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → ∀ b ∀ v ∀ w (pr b v ∈ L → pr b w ∈ L → v = w) $;
+
+--| Equal addresses identify the label, hence the payload
+theorem lce_alias (Q: wff) (O Y W T M C Z D I K L: class) {b c v x y: set}
+  (program: $ Q → br_program O Y W (natv Z) T $) (known: $ Q → lc_known W M C Z D I K $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → ∀ b ∀ c ∀ v ∀ x ∀ y (pr b v ∈ L → pr c v ∈ L → pr b x ∈ W → pr c y ∈ W → x = y) $;

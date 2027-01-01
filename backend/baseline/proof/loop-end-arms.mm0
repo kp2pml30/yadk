@@ -1,0 +1,6 @@
+import "loop-open.mm0";
+import "loop-end-sites.mm0";
+
+--| With no waiting branches, no second arm needs code
+theorem lce_arms (W M H U Z V N E Ls: class):
+  $ lc_waiting V N ∧ N = mz → lc_arms_code W M H U Z V E Ls $;

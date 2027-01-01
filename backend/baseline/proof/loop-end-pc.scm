@@ -1,0 +1,40 @@
+(define-library (backend baseline proof loop-end-pc)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof loop-end-positive) F) backend/baseline/proof/loop-end-positive:)
+		(prefix (only (backend baseline proof loop-state) F) backend/baseline/proof/loop-state:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-end-pc"))
+		(import-unit F backend/baseline/proof/loop-end-positive:F)
+		(import-unit F backend/baseline/proof/loop-state:F)
+
+		(theorem F pub lce_first ((O W Y F Z A C U J M V N S D P I K class))
+			#"lc_rest O W Y F Z A C U J M V N S D P I K → lc_first M A C D P I K" '(Lsyl anrr anrr))
+		(theorem F lce_first_set ((M A C D P I K class))
+			#"lc_first M A C D P I K ∧ pr mz mz ∈ D → ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2)))"
+			(proof
+				(f #"lc_first M A C D P I K → ((K = mz ∧ D = empty_class) ∧ ((P = u40 ∧ I = blc_head_size) ∧ yp_field M A blf_blocks_seen = mz)) ∨ (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2))))" Lid)
+				(c #"D = empty_class → (pr mz mz ∈ D ↔ pr mz mz ∈ empty_class)" (by congr))
+				(n #"¬ pr mz mz ∈ empty_class" not_in_empty)
+				(by taut f c n)))
+		(theorem F lce_at_zero ((Q wff) (M C Count L X class) (bound b v set)
+				(positive #"Q → paLT mz Count") (at #"Q → ll_set (ll_entry M C mz) X")
+				(graph #"Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below Count b ∧ ll_set (ll_entry M C b) v)"))
+			#"Q → pr mz X ∈ L"
+			(proof
+				(n #"Q → pNat X" (anld at))
+				(g #"Q → (pr z x ∈ L ↔ word_below Count z ∧ ll_set (ll_entry M C z) x)" (by inst graph z x))
+				(w #"paLT mz Count ∧ (finiteNat z ∧ z = mz) → word_below Count z" lce_zero_valid)
+				(s #"z = mz ∧ x = X → (ll_set (ll_entry M C z) x ↔ ll_set (ll_entry M C mz) X)" (by congr))
+				(c #"z = mz ∧ x = X → (pr z x ∈ L ↔ pr mz X ∈ L)" (by congr))
+				(h #"(Q ∧ (finiteNat z ∧ z = mz)) ∧ (finiteNat x ∧ x = X) → pr mz X ∈ L" (by taut positive at g w s c))
+				(!! opsUseNat z (La1i pZeroNat) (!! opsUseNat x (anwl n) h))))
+		(theorem F pub lce_pc ((Q wff) (M A C D P I K Count L class) (bound r b v set)
+				(first #"Q → lc_first M A C D P I K") (positive #"Q → paLT mz Count")
+				(all #"Q → ∀ r (pr r mz ∈ D ↔ word_below Count r)")
+				(graph #"Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below Count b ∧ ll_set (ll_entry M C b) v)"))
+			#"Q → pr mz (pAdd elf_entry (Tb0 (Tb1 u2))) ∈ L"
+			'(!! lce_at_zero b v positive (Lsyl lce_first_set (iand first (Lsyl (!! lce_zero_mark r) (iand positive all)))) graph))
+	))

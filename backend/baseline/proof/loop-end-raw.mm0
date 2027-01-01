@@ -1,0 +1,17 @@
+import "loop-end-patched.mm0";
+import "loop-end-assemble.mm0";
+
+--| A short patch makes a ready file for the same program as the input
+theorem lce_raw_patch (Q: wff) (L O W Y Z In Stop H B Source A C U J M End R: class)
+  (F V N S D P I: set) {r ls b v: set}
+  (m: $ is_set M $)
+  (between: $ Q → lc_between O W Y F Z In A H B C U J M V N S D P I $)
+  (sink: $ Q → yr_ok_sink_finish L M A In Stop C (natv Z) U J H End Source $)
+  (pos: $ Q → yp_field M A blf_pos = pAdd H I $) (none: $ Q → N = mz $)
+  (all: $ Q → ∀ r (pr r mz ∈ D ↔ word_below (natv Z) r) $)
+  (short: $ Q → paLT (yw_sub u40 (yp_field M A blf_pos) H) blc_most $)
+  (patch: $ Q → ef_patch M R H (yw_sub u40 (yp_field M A blf_pos) H) $)
+  (run: $ Q → lc_run O W Y F Z In Stop H B Source $)
+  (program: $ Q → br_program O Y W (natv Z) mz $):
+  $ Q → ef_ready M R H (yw_sub u40 (yp_field M A blf_pos) H) ∧
+    rawFile W (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H)) $;

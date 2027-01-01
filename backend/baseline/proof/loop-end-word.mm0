@@ -1,0 +1,17 @@
+import "loop-end-program.mm0";
+import "loop-end-total.mm0";
+import "loop-end-entries.mm0";
+
+--| Every address in the graph fits in a machine word
+theorem lce_address_word (Q: wff) (W M C Z D I L: class) {b v: set}
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → pr b v ∈ L → word_below word_mod64 v $;
+
+--| Every block of the program has such a word
+theorem lce_words (Q: wff) (O Y W T M C Z D I L: class) {b x v: set}
+  (program: $ Q → br_program O Y W (natv Z) T $)
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (all: $ Q → ∀ b (pr b mz ∈ D ↔ word_below (natv Z) b) $)
+  (graph: $ Q → ∀ b ∀ v (pr b v ∈ L ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v) $):
+  $ Q → ∀ b ∀ x (pr b x ∈ W → ∃ v (pr b v ∈ L ∧ word_below word_mod64 v)) $;

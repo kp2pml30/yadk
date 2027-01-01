@@ -1,0 +1,7 @@
+import "elf-finish-layout.mm0";
+
+--| The sink has a positive block count, so full coverage marks block zero
+theorem lce_positive (L M A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source → paLT mz Count $;
+theorem lce_zero_mark (Count D: class) {b: set}:
+  $ paLT mz Count ∧ ∀ b (pr b mz ∈ D ↔ word_below Count b) → pr mz mz ∈ D $;

@@ -1,0 +1,5 @@
+import "loop-end-rules.mm0";
+import "raw-elf.mm0";
+
+theorem lce_transport (W E F L T Ls Z N: class):
+  $ E = F ∧ (L = T ∧ Z = N) → (rbe_rows W E L Ls Z ↔ rbe_rows W F T Ls N) $;

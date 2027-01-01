@@ -1,0 +1,18 @@
+import "loop-end-layout.mm0";
+import "loop-end-fitting.mm0";
+import "loop-end-pc.mm0";
+import "loop-end-entry.mm0";
+import "loop-end-pack.mm0";
+
+--| One fitting label tree witnesses the layout, rows and entry
+theorem lce_assemble (Q: wff) (O Y W T M A H B C U Z S V N D P I E: class) {r ls b v: set}
+  (program: $ Q → br_program O Y W (natv Z) T $) (nat: $ Q → sx_isNat Z $)
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (all: $ Q → ∀ r (pr r mz ∈ D ↔ word_below (natv Z) r) $)
+  (open: $ Q → lc_open W M A H B C U Z S V D empty_class $) (none: $ Q → lc_waiting V N ∧ N = mz $)
+  (first: $ Q → lc_first M A C D P I mz $) (positive: $ Q → paLT mz (natv Z) $)
+  (es: $ Q → is_set E $) (elf: $ Q → elf_file E ∧ abp_kPro E elf_entry $)
+  (shared: $ Q → ∃ ls (lc_file M A H B C Z S E ls ∧ (is_set (lc_layout ls Z) ∧
+    ∀ b ∀ v (pair b v ∈ lc_labels ls Z ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v))) $):
+  $ Q → rawFile W E $;
