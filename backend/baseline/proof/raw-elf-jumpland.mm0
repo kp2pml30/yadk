@@ -1,0 +1,14 @@
+import "raw-elf-actual.mm0";
+import "raw-elf-ioland.mm0";
+import "raw-elf-pos.mm0";
+
+--| The jump lands at the entry with the shuffled arguments and the same history
+theorem rbe_jumpLand (G: wff) (W E L Ls Z V H: class) (u g d c t n j m h i p w q b: set) {o: set}
+  (hu: $ G → g = H ∧ rbe_Raw W L u g d c t n j m h $)
+  (hv: $ G → rbe_sig V (yb_types H) $)
+  (hj: $ G → rbe_Code W E L Ls Z j (bl_enter V) (ab_params V (sx_B1 sx_Z)) i ∧ w = x_addr i $)
+  (hw: $ G → abl_set (x_len E) E Ls sx_Nil b ∧
+    (abl_now (x_len E) E Ls (sx_arg1 (bl_enter V)) H m q b ∧ abl_widths (ab_params V (sx_B1 sx_Z)) H) $)
+  (hm: $ G → pr (elf_state p q b) (pr mz (elf_state w q b)) ∈ elf_regStep (x_len E) ∧
+    ∀ o (pr (elf_state p q b) o ∈ elf_regStep (x_len E) → o = pr mz (elf_state w q b)) $):
+  $ G → elf_state p q b ∈ rbe_Cut W E L Ls Z h $;
