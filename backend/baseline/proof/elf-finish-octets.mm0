@@ -1,0 +1,17 @@
+import "octets.mm0";
+import "state.mm0";
+import "../../amd64-bootstrap/proof/sx/oat.mm0";
+
+--| A complete word of the file, including a word whose value is zero
+theorem ef_file_word (Q: wff) (M P N I W: class)
+  (m: $ Q → yi_memory M $) (a: $ Q → ya_area M P N $)
+  (i: $ Q → pNat I $) (u: $ Q → ¬ paLT N (pAdd I u8) $)
+  (g: $ Q → yw_get M (pAdd P I) = W $): $ Q → ya_word M (pAdd P I) u8 W $;
+
+--| The low K octets suffice even if the whole word does not fit in the file
+theorem ef_file_byte (Q: wff) (M P N I K W J V: class)
+  (m: $ Q → yi_memory M $) (a: $ Q → ya_area M P N $)
+  (i: $ Q → pNat I $) (k: $ Q → pNat K $) (u: $ Q → ¬ paLT N (pAdd I K) $)
+  (l: $ Q → yw_low M (pAdd P I) K W $) (j: $ Q → pNat J $) (b: $ Q → paLT J K $)
+  (v: $ Q → pNat V ∧ paLT V word_mod8 $) (h: $ Q → pr J V ∈ mem_raw_le u8 W $):
+  $ Q → abs_ob (bytes_slice M P N) (pAdd I J) V $;
