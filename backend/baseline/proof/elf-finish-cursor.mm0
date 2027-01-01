@@ -1,0 +1,25 @@
+import "elf-finish-exits.mm0";
+import "elf-finish-request.mm0";
+import "regs-calls.mm0";
+
+--| Drain changes only the cursor and the history
+def ef_cursor (X N H I T: class): wff = $ (pNat I ∧ ¬ paLT N I) ∧ ef_writes X N H I T $;
+def ef_loop (B H A Out N: class) (.q .z .i .h: set): class = $
+  relationClass q z (q = bln_drain ∧ ∃ i ∃ h
+    (z = pair (rl_3 i A N) (pair B h) ∧ ef_cursor (bytes_slice B Out N) N H i h)) $;
+def ef_sent (B Out N I R T: class): class = $
+  pr (linux_amd64_writeEvent u1 (bytes_slice B (yw_add u40 Out I) (yw_sub u40 N I)) R) T $;
+theorem ef_loop_at (B H A Out N: class) (q z: set) {i h: set}:
+  $ pair q z ∈ ef_loop B H A Out N ↔ q = bln_drain ∧ ∃ i ∃ h
+    (z = pair (rl_3 i A N) (pair B h) ∧ ef_cursor (bytes_slice B Out N) N H i h) $;
+theorem ef_loop_zero (B H A Out N: class):
+  $ pNat N ∧ is_set H → pair bln_drain (pair (rl_3 mz A N) (pair B H)) ∈ ef_loop B H A Out N $;
+theorem ef_loop_next (B H A Out N I R T: class):
+  $ ((ya_area B Out N ∧ paLT N blc_most) ∧ ef_cursor (bytes_slice B Out N) N H I T) ∧ (is_set T ∧ ef_advance N I R) →
+    pair bln_drain (pair (rl_3 (yw_add u40 I R) A N) (pair B (ef_sent B Out N I R T))) ∈ ef_loop B H A Out N $;
+theorem ef_loop_done (M H Out N: class) (m i h: set):
+  $ (ef_ready M m Out N ∧ ef_cursor (bytes_slice m Out N) N H i h) ∧ ¬ paLT i N →
+    pair mz (pair m h) ∈ ef_exits M H Out N $;
+theorem ef_loop_failed (M H Out N: class) (m i h r: set):
+  $ ((ef_ready M m Out N ∧ ya_area m Out N) ∧ ef_cursor (bytes_slice m Out N) N H i h) ∧
+    (paLT i N ∧ (r = mz ∨ linux_amd64_error r)) → pair u2 (pair m (ef_sent m Out N i r h)) ∈ ef_exits M H Out N $;
