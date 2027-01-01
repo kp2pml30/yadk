@@ -1,0 +1,10 @@
+import "raw-elf-constdecode.mm0";
+
+theorem rbe_mmapTag (F: class):
+  $ sx_isBOp F → sx_head F = sym_bMmap →
+    sx_isNat (sx_arg1 F) ∧ F = sx_bMmap (sx_arg1 F) $;
+theorem rbe_decodeMmap (E Ls Z P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ sx_head F = sym_bMmap)) →
+    sx_isNat (sx_arg1 F) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bMmap (sx_arg1 F)) (sxd_op (sx_bMmap (sx_arg1 F))) B J ∧
+      ab_fits_op (sx_bMmap (sx_arg1 F)) Z D = sx_True) $;
