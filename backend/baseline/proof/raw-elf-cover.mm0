@@ -1,0 +1,14 @@
+import "raw-elf-raw.mm0";
+
+def rbe_Covered (Z M: class) (.o .v .e .d .a .c: set): wff = $
+  ∀ o ∀ v ∀ e ∀ d ∀ a ∀ c (Z = ym_action (pair kind_write (pair ym_space (pair o (pair v e)))) d a c → v ⊆ ym_domain M) $;
+--| Every space write in the half-open window has its payload mapped at the end
+def rbe_Cover (W I J M: class) (.x .z: set): wff = $
+  ∀ x ∀ z ((pNat x ∧ ¬ paLT x I ∧ paLT x J) ∧ bytes_at W x z → rbe_Covered z M) $;
+theorem rbe_coverAt (W I J M: class) (x z: set):
+  $ rbe_Cover W I J M → (pNat x ∧ ¬ paLT x I ∧ paLT x J) ∧ bytes_at W x z → rbe_Covered z M $;
+theorem rbe_coverEmpty (W I M: class): $ rbe_Cover W I I M $;
+theorem rbe_coverOne (W N M: class) (i z: set):
+  $ (seq_of W N seq_univ ∧ bytes_at W i z) ∧ rbe_Covered z M → rbe_Cover W i (ms i) M $;
+theorem rbe_coverChain (W I J K U V: class):
+  $ (rbe_Cover W I J U ∧ ym_domain U ⊆ ym_domain V) ∧ rbe_Cover W J K V → rbe_Cover W I K V $;
