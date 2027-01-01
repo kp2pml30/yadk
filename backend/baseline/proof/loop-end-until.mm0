@@ -1,0 +1,13 @@
+import "contracts.mm0";
+import "start-keeps.mm0";
+
+--| A closed loop inside `I` needs no continuation at `J`
+theorem lce_part_until (P L W I F E J: class):
+  $ (W ⊆ I ∧ F ⊆ E) ∧ yk_part P L W W F → W ⊆ yk_until P L I E J $;
+
+--| One block taking just the arena, with all its states in `I`
+theorem lce_one_block (Q: wff) (P L I E J B K M H A: class) (links: $ yw_links P L $)
+  (m: $ is_set M $) (h: $ is_set H $) (b: $ is_set B $) (k: $ is_set K $) (inside: $ yp_in B ⊆ I $)
+  (at: $ pr B (pr (sxd_from1 (sxd_cons (yb_bv u40) mz)) K) ∈ P $)
+  (body: $ Q → yi_body P L (yk_until P L I E J) E (yp_1 A) K M H $):
+  $ Q → yp_at B (yp_1 A) M H ∈ yk_until P L I E J $;
