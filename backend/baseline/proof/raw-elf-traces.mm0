@@ -1,0 +1,14 @@
+import "raw-elf-run.mm0";
+import "raw-elf-converse.mm0";
+
+--| The zero-step run of any start supplies the empty history
+theorem rbe_emptyTrace (E: class) {v: set}:
+  $ (∃ v v ∈ elf_start E) → mz ∈ elf_regTraces E $;
+theorem rbe_traceReached (W E L Ls Z: class) (z h: set) {a: set}:
+  $ (rbe_Closed W E L Ls Z ∧ (z = mz ∧ ∀ a (a ∈ elf_start E → rbe_Inv W E L Ls Z a z))) ∧
+    h ∈_class elf_regTraces E → rbe_Reached W L h $;
+theorem rbe_inclusion (W E Ls Z: class) (l z: set) {a h: set}:
+  $ (ym_wf W (adjoin_class empty_class (pair u1 mz)) empty_class ∧ yb_layout W l ∧
+     ¬ ym_ub W (adjoin_class empty_class (pair u1 mz)) empty_class) ∧
+    (rbe_Closed W E l Ls Z ∧ (z = mz ∧ ∀ a (a ∈ elf_start E → rbe_Inv W E l Ls Z a z))) →
+    ∀ h (h ∈_class elf_regTraces E → h ∈_class ym_traces W (adjoin_class empty_class (pair u1 mz)) empty_class) $;
