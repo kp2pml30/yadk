@@ -14,7 +14,7 @@
 		(prefix (only (backend baseline proof labels-end) F) backend/baseline/proof/labels-end:)
 		(prefix (only (backend baseline proof log) F) backend/baseline/proof/log:)
 		(prefix (only (backend baseline proof regs-contracts) F) backend/baseline/proof/regs-contracts:))
-	(export F in-A arena-end number off-le nat-field le avoids e8)
+	(export F in-A arena-end number off-le nat-field le lt avoids body e8 idle loose quiet tables)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-loose"))
 		(import-unit F backend/baseline/proof/labels-end:F)
@@ -156,5 +156,6 @@
 		(define quiet '(("blocks" "blocks" "change") ("out" "out" "pos") ("order" "out_end" "order") ("count" "entry_count" "next_entry")))
 		(def F lc_idle ((A G class) (dummy a set)) class (set-text idle))
 		(def F lc_loose ((A G class) (dummy a set)) class (set-text loose))
-		(define F (add-decls F (append (kit "idle" idle (append quiet '(("change" "change" "changes_end") ("places" "places" "known")))) (kit "loose" loose quiet))))
+		(define tables '(("change" "change" "changes_end") ("places" "places" "known")))
+		(define F (add-decls F (append (kit "idle" idle (append quiet tables)) (kit "loose" loose quiet))))
 		))
