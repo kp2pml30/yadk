@@ -1,0 +1,12 @@
+import "../../../model/yair/raw/actions.mm0";
+
+--| The offsets belong to the full successor log, not a slice
+def rbe_Path (W I M H J V R: class) (.q .z: set): wff = $
+  ∃ q ∃ z (q = pair I (pair M H) ∧ z = pair J (pair V R) ∧ reaches (yq_acts W) q z) $;
+theorem rbe_pathAt (W I M H J V R: class) {q z: set}:
+  $ rbe_Path W I M H J V R → ∃ q ∃ z (q = pair I (pair M H) ∧ z = pair J (pair V R) ∧ reaches (yq_acts W) q z) $;
+theorem rbe_pathEmpty (W I M H: class): $ rbe_Path W I M H I M H $;
+theorem rbe_pathOne (W: class) (i a m h v r: set):
+  $ bytes_at W i a ∧ yq_act a m h v r → rbe_Path W i m h (ms i) v r $;
+theorem rbe_pathChain (W I M H J V R K X Y: class):
+  $ rbe_Path W I M H J V R ∧ rbe_Path W J V R K X Y → rbe_Path W I M H K X Y $;
