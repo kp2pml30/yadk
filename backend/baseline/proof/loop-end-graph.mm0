@@ -1,0 +1,9 @@
+import "loop-state.mm0";
+
+--| The graph relates a label to the address decoded from its quad
+theorem lce_graph (L Z: class) (b v: set) {j: set}:
+  $ sx_isLabels L → (pair b v ∈ lc_labels L Z ↔
+    ∃ j ((sx_isNat j ∧ paLT (natv j) (natv Z)) ∧ (b = natv j ∧ v = natv (bl_address (ab_quad_at L j))))) $;
+
+theorem lce_labels_set (L Z: class): $ sx_isLabels L → is_set (lc_labels L Z) $;
+theorem lce_layout_set (L Z: class): $ sx_isLabels L → is_set (lc_layout L Z) $;
