@@ -1,0 +1,9 @@
+import "elf-finish-prefix.mm0";
+
+--| Every reached cursor accounts for exactly the corresponding stdout prefix
+theorem ef_trace (X N H A I: class) (t: set):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ (ef_out H A ∧ x_seq A)) ∧ ef_writes X N H I t →
+    (pNat I ∧ ¬ paLT N I) ∧ ef_out t (io_cat A (seq_take X I)) $;
+theorem ef_trace_all (X N H A: class) (t: set):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ (ef_out H A ∧ x_seq A)) ∧ ef_writes X N H N t →
+    ef_out t (io_cat A X) $;
