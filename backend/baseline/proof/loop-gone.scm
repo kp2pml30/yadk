@@ -1,7 +1,7 @@
 # The way of a row through the memory, as 1 relation that is closed under steps
 #
 #   lc_gone_then               2 ways one after the other
-#   lc_gone_quiet              windows that no part of the state is in
+#   lc_gone_grown              windows that no part of the state is in, and output behind `pos`; lc_gone_quiet if `pos` stays
 #   lc_gone_assign             `assign`
 #   lc_can                     what the contracts want of the areas
 #   lc_marks                   what the log has of the branches, at each state of `K`
@@ -49,6 +49,18 @@
 						'(y "Q → (lc_calm M O A C U Z K ∧ lc_past M O A J) ∧ (ll_state O A H B C (natv Z) X ∧ ll_less O (yp_field O A blf_pos) X M (yp_field M A blf_pos) S H B C (natv Z))"
 							(iand (iand q p) (iand (Lsyl (Lsyl anl anr) w1) (ll_less_then (Lsyl (Lsyl anr anr) h1) (Lsyl (Lsyl anr anr) w1)))))
 						'(z "Q → lc_gone M O A C U J Z K H B S X" y) 'z)
+					(lemma 'lc_gone_grown 'local
+						(list '(Q wff) '(M N A C U J Z K H B S W class) '(bound p a t x k v g e f r j set) '(lay "Q → lc_lay M A C U J Z K") '(mm "Q → yi_memory M ∧ yi_memory N") '(s "Q → ya_same_but M N W")
+							(list 'i (cat "Q → W ⊆ lc_idle A " (f "M" "change"))) '(ar "Q → ya_area M A blc_size_arena") (list 'sp (cat "Q → ll_spared A C (natv Z) H " (f "M" "pos") " W")) (list 'nn (cat "Q → pNat " (f "N" "pos"))) (list 'up (cat "Q → ¬ paLT " (f "N" "pos") " " (f "M" "pos")))
+							(list 'nr (cat "Q → ll_near H " (f "N" "pos"))) '(st "Q → ll_state M A H B C (natv Z) S"))
+						"Q → lc_gone M N A C U J Z K H B S S"
+						'(b "Q → pNat A" (Lsyl yp_base ar)) (list 's1 (cat "Q → ya_same_but M N (lc_idle A " (f "M" "change") ")") '(ya_same_wider i s)) (list 's2 (cat "Q → ya_same_but M N (lc_loose A " (f "M" "change") ")") '(ya_same_wider (!! lc_idle_loose a b) s1))
+						'(c "Q → lc_calm M N A C U Z K" (!! lc_calm_loose p a j v lay mm s2)) '(q "Q → lc_past M N A J" (!! lc_past_idle p a t x k v g e f r lay mm s1))
+						'(su "ll_state M A H B C (natv Z) S → (is_set S ∧ ll_ground M A H B C (natv Z)) ∧ (ll_near H (yp_field M A blf_pos) ∧ ll_inv M H (yp_field M A blf_pos) C (natv Z) S (natv Z))" Lid)
+						'(g0 "Q → ya_area M A blc_size_arena ∧ ll_ground M A H B C (natv Z)" (by taut ar st su))
+						'(l "Q → ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z)" (ll_still mm g0 s sp nn up st nr))
+						'(y "Q → (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z))" (iand (iand c q) l))
+						'(z "Q → lc_gone M N A C U J Z K H B S S" y) 'z)
 					(lemma 'lc_gone_quiet 'local
 						(list '(Q wff) '(M N A C U J Z K H B S W class) '(bound p a t x k v g e f r j set) '(lay "Q → lc_lay M A C U J Z K") '(mm "Q → yi_memory M ∧ yi_memory N") '(s "Q → ya_same_but M N W")
 							(list 'i (cat "Q → W ⊆ lc_idle A " (f "M" "change"))) '(ar "Q → ya_area M A blc_size_arena") (list 'sp (cat "Q → ll_spared A C (natv Z) H " (f "M" "pos") " W")) (list 'ps (cat "Q → " (f "N" "pos") " = " (f "M" "pos")))
@@ -62,9 +74,8 @@
 						'(np "Q → pNat (yp_field M A blf_pos)" (by taut mm g0 ft))
 						'(c1 "yp_field N A blf_pos = yp_field M A blf_pos → (pNat (yp_field N A blf_pos) ↔ pNat (yp_field M A blf_pos))" (by congr)) '(c2 "yp_field N A blf_pos = yp_field M A blf_pos → (paLT (yp_field N A blf_pos) (yp_field M A blf_pos) ↔ paLT (yp_field M A blf_pos) (yp_field M A blf_pos))" (by congr))
 						'(c3 "yp_field N A blf_pos = yp_field M A blf_pos → (ll_near H (yp_field N A blf_pos) ↔ ll_near H (yp_field M A blf_pos))" (by congr)) '(ir "pNat (yp_field M A blf_pos) → ¬ paLT (yp_field M A blf_pos) (yp_field M A blf_pos)" ordIrrefl)
-						'(l "Q → ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z)" (ll_still mm g0 s sp (by taut np ps c1) (by taut np ps c2 ir) st (by taut st su ps c3)))
-						'(y "Q → (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z))" (iand (iand c q) l))
-						'(z "Q → lc_gone M N A C U J Z K H B S S" y) 'z)
+						(list 'nn (cat "Q → pNat " (f "N" "pos")) '(by taut np ps c1)) (list 'up (cat "Q → ¬ paLT " (f "N" "pos") " " (f "M" "pos")) '(by taut np ps c2 ir)) (list 'nr (cat "Q → ll_near H " (f "N" "pos")) '(by taut st su ps c3))
+						'(!! lc_gone_grown p a t x k v g e f r j lay mm s i ar sp nn up nr st))
 					(lemma 'lc_apart_low 'local '((P K R L class)) (cat apart-text " → ya_apart P K R L") '(by taut (ya_apart P K R L)))
 					(lemma 'lc_add_none 'local '((P E class)) "(pNat E ∧ pNat P) ∧ ¬ paLT E P → ¬ paLT E (pAdd P mz)" '(by lia :cert ((0 1))))
 					(lemma 'lc_can 'local (append '((Q wff) (M A In Stop C Z U J H End Source class)) (append (state-hyps "M") (list (list 'r (cat "Q → ¬ paLT H " room))))) "Q → rl_can M A mz #24"

@@ -26,7 +26,7 @@
 		(define (f m x) (cat "(yp_field " m " A blf_" x ")"))
 		(define (next m) (cat "pair bln_next (pair (yp_1 A) (pair " m " Tr))"))
 		(define goal "lc_to P L All Exit Ends")
-		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16))
+		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17))
 		(define classes '(P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M class))
 		# what the compiler is, and the run up to here
 		(define given
@@ -128,6 +128,6 @@
 					(lemma 'lc_const 'pub
 						(append (list '(Q wff) classes '(bound z1 z3 q set)) (append given (append at-op (list '(iv "Q → lc_next O W Y F Z In A H B C U J M") '(bo "Q → yp_field M A blf_body = u1") to))))
 						(cat "Q → " (next "M") " ∈ " goal)
-						(append '(!! lc_const_all v0 c0 e0 d0 p0 i9 g0 r0 x0 y0 w0 a0 h0 u0 k0 s0 n0 t0 j0 q m0 z1 y2 z3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16) (append (map car given) '(hm hd iv bo to))))
+						(append '(!! lc_const_all v0 c0 e0 d0 p0 i9 g0 r0 x0 y0 w0 a0 h0 u0 k0 s0 n0 t0 j0 q m0 z1 y2 z3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16 y17) (append (map car given) '(hm hd iv bo to))))
 					)))
 		))

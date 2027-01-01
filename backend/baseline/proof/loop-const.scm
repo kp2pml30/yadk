@@ -41,7 +41,7 @@
 					(lemma 'lc_types_list 'local '((G X class) (bound n t s set)) "lc_types G X → sx_isList sxt_Bind X"
 						'(u "lc_types G X → sx_isList sxt_Bind X ∧ ∀ n ∀ t (sx_isNat n ∧ pr (natv n) t ∈ G → t = yb_bv (natv (ab_width X n)) ∨ (∃ s t = yb_code s ∧ natv (ab_width X n) = mz))" Lid) '(Lsyl anl u))
 					(lemma 'lc_const_done 'local
-						(append '((O W Y F V A In Stop C Z U J H End Source B M D E T class) (bound v c e d p i g r x y w a h u j set) (Q (wff v c e d p i g r x y w a h u)) (bound z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 set))
+						(append '((O W Y F V A In Stop C Z U J H End Source B M D E T class) (bound v c e d p i g r x y w a h u j set) (Q (wff v c e d p i g r x y w a h u)) (bound z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 o set))
 							(append (state-hyps "M")
 								(list '(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End") '(bl "Q → pr z1 z3 ∈ W → word_below (natv Z) z1") '(st "Q → lc_state O W Y F Z In A H B C U J M v c e d p i u1") '(hm "Q → yp_field M A blf_held = mz")
 									'(go "Q → lc_gone M D A C U J Z c H B e e") (list 'px (cat "Q → " (same "pos" "D" "M"))) (list 'nx (cat "Q → " (f "D" "next") " = pAdd In u")) '(md "Q → yi_memory D") (list 'sd (cat "Q → yv_state D A" run-text)) (list 'rm (cat "Q → ¬ paLT H (pAdd " (f "D" "change") " #24)"))
@@ -80,7 +80,7 @@
 						'(rk "Q → rbe_Regs (bl_set r y (sx_pConst a))" (Lsyl lc_regs_const (iand rr (iand (Lsyl anl tn) (Lsyl (Lsyl anr anr) tn)))))
 						(list 'z (cat K " → lc_next O W Y F Z In A H B C U J E")
 							(append '(!! lc_let_after y h v c e d u j) (append zs
-								(list '(yz_lift m) '(yz_lift b) '(yz_lift s) '(yz_lift mk) '(yz_lift bl) '(yz_lift st) '(yz_lift hm) '(yz_lift g3) '(yz_lift ne) '(mEqTrd (yz_lift pe) (Lsyl c1 anr)) '(yz_lift pl) 'iy '(yz_lift op) 'cd
+								(list 'o '(yz_lift m) '(yz_lift b) '(yz_lift s) '(yz_lift mk) '(yz_lift bl) '(yz_lift st) '(yz_lift hm) '(yz_lift g3) '(yz_lift ne) '(mEqTrd (yz_lift pe) (Lsyl c1 anr)) '(yz_lift pl) 'iy '(yz_lift op) 'cd
 									'(yz_lift (iand (iand rr (Lsyl lx ty)) ys)) '(La1i oe) '(La1i ae) '(La1i te) '(yz_lift (yz_lift fo)) '(yz_lift f0) '(yz_lift g0) '(yz_lift bd) '(yz_lift t2) '(yz_lift (iand rg rk)) '(La1i (ax_mp set_is_set yn_set_set))
 									'(yz_lift (Lsyl r2 (Lsyl r1 rg))) '(yz_lift (Lsyl sl (Lsyl l2 t2)))))))
 						'(!! lc_use j (La1i set_is_set) z))

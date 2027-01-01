@@ -71,7 +71,7 @@
 				(list 'op (cat "Q → lc_open W M A H B C U Z e v d (single_class " let-node ")")) '(bd "Q → lc_body O W Y F v c h (yb_set g (natv y) (yb_bv (natv w))) u d") '(uq "Q → u = pAdd p #64") '(ty "Q → lc_types g x")))
 		(define program (list '(has "blb_has P") '(keeps "yk_part P L All All yk_all") '(links "Q → yw_links P L") '(sh "is_set Tr") (list 'l (cat "lc_layer All L A" run-text))))
 		(define (goes-on e) (list 'to (cat "Q ∧ ((yi_memory " e " ∧ " (state e) ") ∧ (lc_next O W Y F Z In A H B C U J " e " ∧ " (next e) " ∈ All)) → " (next e) " ∈ " goal)))
-		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16))
+		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17))
 		(define marks '(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End"))
 		(define placed "rl_place_word D A T")
 		# at the row, in N
@@ -127,7 +127,7 @@
 							# at the call
 							(list 'ro (cat "Q → ¬ paLT H (pAdd " (f "N" "change") " #24)") '(lc_room_const mn b sn fn))
 							(list 'rd (cat "Q → (lc_gone M D A C U J Z c H B e e ∧ rl_regs D A r) ∧ ((" (same "pos" "D" "M") " ∧ (" (same "next" "D" "N") " ∧ " (same "gen" "D" "N") ")) ∧ ¬ paLT H (pAdd " (f "D" "change") " #24))")
-								(append '(!! lc_ready_assign_frame) (append zs '(m b s wy sn md sw ro om nc tl rl))))
+								(append '(!! lc_ready_assign_frame z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16) (append '() '(m b s wy sn md sw ro om nc tl rl))))
 							'(go "Q → lc_gone M D A C U J Z c H B e e" (Lsyl (Lsyl anl anl) rd)) '(re "Q → rl_regs D A r" (Lsyl (Lsyl anr anl) rd)) (list 'px (cat "Q → " (same "pos" "D" "M")) '(Lsyl (Lsyl anl (Lsyl anl anr)) rd)) (list 'rm (cat "Q → ¬ paLT H (pAdd " (f "D" "change") " #24)") '(Lsyl (Lsyl anr anr) rd))
 							(list 'nx (cat "Q → " (f "D" "next") " = pAdd In u") '(mEqTrd (Lsyl (Lsyl anl (Lsyl anr (Lsyl anl anr))) rd) nn)) (list 'ge (cat "Q → " (same "gen" "D" "N")) '(Lsyl (Lsyl anr (Lsyl anr (Lsyl anl anr))) rd))
 							'(ar "Q → ya_area D A blc_size_arena" (lw_arena sd b)) (list 'gb (cat "Q → yb_bits u40 " (f "D" "gen")) (list 'yz_word_bits (list 'yz_get 'md (field-area 'gen 'ar 'nb))))
