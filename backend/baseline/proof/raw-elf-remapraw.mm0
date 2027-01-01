@@ -2,8 +2,8 @@ import "raw-elf-zerofill.mm0";
 import "raw-elf-accessraw.mm0";
 
 --| The chosen success edge keeps the history and adds the pair even for an empty fill
-theorem rbe_rawRemap (P L: class) (q g d c t i l m h u f b w j n y z s r k v: set):
-  $ ((rbe_Raw P L q g d c t i l m h ∧ related (ym_step P L m) q u ∧ u = ym_state f b c mz w j l) ∧
+theorem rbe_rawRemap (P L: class) (q g d c t i p m h u f b w j l n y z s r k v: set):
+  $ ((rbe_Raw P L q g d c t i p m h ∧ related (ym_step P L m) q u ∧ u = ym_state f b c mz w j l) ∧
     (w = bytes_cat t i (bytes_cat (ym_two (ym_space_load y (ym_deps d n) c) (ym_space_store z (ym_deps d n) c)) u2 s) ∧
      j = pAdd i (pAdd u2 k))) ∧
     (((y = ym_domain m ∧ z = union_class y (ym_window r k)) ∧ (pNat r ∧ pNat k ∧ ¬ paLT u800000000000 (pAdd r k))) ∧

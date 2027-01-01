@@ -13,8 +13,8 @@
 		(theorem F rbe_remapEnd ((W I M H J V R K class))
 			#"J = pAdd I (pAdd u2 K) ∧ V = seq_write M R (seq_rep mz K) K → (rbe_Segment W I M H J V H ↔ rbe_Segment W I M H (pAdd I (pAdd u2 K)) (seq_write M R (seq_rep mz K) K) H)"
 			(proof (by congr)))
-		(theorem F pub rbe_rawRemap ((P L class) (q g d c t i l m h u f b w j n y z s r k v set))
-			#"((rbe_Raw P L q g d c t i l m h ∧ related (ym_step P L m) q u ∧ u = ym_state f b c mz w j l) ∧ (w = bytes_cat t i (bytes_cat (ym_two (ym_space_load y (ym_deps d n) c) (ym_space_store z (ym_deps d n) c)) u2 s) ∧ j = pAdd i (pAdd u2 k))) ∧ (((y = ym_domain m ∧ z = union_class y (ym_window r k)) ∧ (pNat r ∧ pNat k ∧ ¬ paLT u800000000000 (pAdd r k))) ∧ (ym_fill r k (seq_rep mz k) (ym_new i u1) c s ∧ v = seq_write m r (seq_rep mz k) k)) → rbe_Raw P L u f b c w j l v h"
+		(theorem F pub rbe_rawRemap ((P L class) (q g d c t i p m h u f b w j l n y z s r k v set))
+			#"((rbe_Raw P L q g d c t i p m h ∧ related (ym_step P L m) q u ∧ u = ym_state f b c mz w j l) ∧ (w = bytes_cat t i (bytes_cat (ym_two (ym_space_load y (ym_deps d n) c) (ym_space_store z (ym_deps d n) c)) u2 s) ∧ j = pAdd i (pAdd u2 k))) ∧ (((y = ym_domain m ∧ z = union_class y (ym_window r k)) ∧ (pNat r ∧ pNat k ∧ ¬ paLT u800000000000 (pAdd r k))) ∧ (ym_fill r k (seq_rep mz k) (ym_new i u1) c s ∧ v = seq_write m r (seq_rep mz k) k)) → rbe_Raw P L u f b c w j l v h"
 			(let* ((raw '(Lsyl anll anll))
 					(part '(Lsyl rbe_rawPart (iand anll (anld anlr))))
 					(log `(iand (Lsyl anll ,part) (anrd ,part)))
