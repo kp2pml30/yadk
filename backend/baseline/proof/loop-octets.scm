@@ -28,7 +28,7 @@
 		(define labels-low "∀ u ∀ q (pair u q ∈ lc_labels l Z → paLT q elf_codeEnd)")
 		(define file-parts
 			(cat "((x_seq e ∧ (¬ paLT (pAdd H (x_len e)) (yp_field N A blf_pos) ∧ paLT (x_addr (x_len e)) elf_codeEnd)) ∧ ((sx_isLabels l ∧ abs_lb l) ∧ " labels-low ")) ∧ ∃ x ∃ t " inside))
-		(define puts-of (cat "(" file " → (sx_isList abs_ins G ∧ rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J)"))
+		(define puts-of (cat "(" file " → (rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J)"))
 		(def F lc_puts ((N R A H B C Z I G J class) (dummy e l set)) wff (cat "∀ e ∀ l " puts-of))
 
 		(define address "(natv (bl_address (ab_quad_at l X)))")
@@ -36,7 +36,7 @@
 		# no site is between E and T
 		(define (spared e t) (cat "(pNat a ∧ (¬ paLT a " e " ∧ paLT a " t ")) → ¬ a ∈ ll_holes R"))
 		(define given (cat "((sx_isLabels l ∧ abs_lb l) ∧ " labels-low ") ∧ " inside))
-		(define has (cat "(sx_isList abs_ins G ∧ rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J"))
+		(define has (cat "(rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J"))
 		# a place for the octets `O` at `I`, with none of the sites
 		(define (room o more)
 			(list (list 'rg (cat "Q → pNat (yp_field N A blf_pos) ∧ ¬ paLT (yp_field N A blf_pos) (pAdd (pAdd H I) " more ")"))
@@ -214,10 +214,10 @@
 						(list 'd (cat "lc_puts N R A H B C Z I G J → ∀ e ∀ l " puts-of) 'Lid) '(Lsyl (Lsyl (!! eal l) (!! eal e)) d))
 						(lemma 'lc_puts_all 'local
 							(list '(Q wff) '(N R A H B C Z I G J class) '(bound e l u q x t i b a set) '(n "Q → pNat H ∧ pNat I") '(lo "Q → ¬ paLT I blf_elf_code_align")
-								(list 'ox (cat "Q ∧ (" given ") → (sx_isList abs_ins G ∧ rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J")))
+								(list 'ox (cat "Q ∧ (" given ") → (rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J")))
 							"Q → lc_puts N R A H B C Z I G J"
 							(list 'f1 (cat "Q ∧ (" given ") → lc_loaded e H x") '(Lsyl (Lsyl (Lsyl anl anl) anr) anr)) '(n1 "Q → pNat H ∧ pNat I" n)
-							(list 'r1 (cat "Q ∧ (" given ") → rl_octets empty_class x (pAdd H I) " octets) '(Lsyl (Lsyl anr anl) ox))
+							(list 'r1 (cat "Q ∧ (" given ") → rl_octets empty_class x (pAdd H I) " octets) '(Lsyl anl ox))
 							(list 's (cat "Q ∧ (" given ") → rl_octets empty_class e I " octets) '(!! lc_octets_loaded i b a f1 (yz_lift n) (yz_lift lo) r1))
 							(list 's1 (cat inside " → ((sx_isLabels l ∧ abs_lb l) ∧ " labels-low ") → Q → " has) '(by taut ox s)) (list 's2 (cat "∃ t " inside " → ((sx_isLabels l ∧ abs_lb l) ∧ " labels-low ") → Q → " has) '(!! eex t s1))
 							(list 's3 (cat "∃ x ∃ t " inside " → ((sx_isLabels l ∧ abs_lb l) ∧ " labels-low ") → Q → " has) '(!! eex x s2)) (list 'd (cat file " → " file-parts) 'Lid)
@@ -225,20 +225,20 @@
 
 						(apply lemma (ilist 'lc_puts_plain 'local
 							(append (list '(Q wff) '(N R A H B C Z I G J O class) '(bound e l u q x t i b a set) '(n "Q → pNat H ∧ pNat I") '(lo "Q → ¬ paLT I blf_elf_code_align") (list 'ln (cat "Q → pAdd I " (len "O") " = J"))
-								(list 'g (cat "Q ∧ (sx_isLabels l ∧ abs_lb l) → sx_isList abs_ins G ∧ " octets " = O"))) (room "O" (len "O")))
+								(list 'g (cat "Q ∧ (sx_isLabels l ∧ abs_lb l) → " octets " = O"))) (room "O" (len "O")))
 							"Q → lc_puts N R A H B C Z I G J"
 							(append (fit-steps "O")
 								(list (list 'l1 (cat "Q → ¬ paLT (pAdd H I) H ∧ ¬ paLT (yp_field N A blf_pos) (pAdd (pAdd H I) " (len "O") ")") '(by taut n a2 rg))
 									(list 'h1 (cat "(Q ∧ (" given ")) ∧ (pNat a ∧ (¬ paLT a (pAdd H I) ∧ paLT a (pAdd (pAdd H I) " (len "O") "))) → ¬ a ∈ ll_holes R") '(Lsyl sp (iand (Lsyl anl anl) anr)))
 									(list 'r (cat "Q ∧ (" given ") → rl_octets empty_class x (pAdd H I) O") '(!! lc_octets_fit i b a f0 (yz_lift o) (yz_lift n2) (yz_lift l1) h1))
 									(list 'c (cat octets " = O → (rl_octets empty_class x (pAdd H I) " octets " ↔ rl_octets empty_class x (pAdd H I) O) ∧ (pAdd I " (len octets) " = J ↔ pAdd I " (len "O") " = J)") 'lc_octets_as)
-									(list 'ox (cat "Q ∧ (" given ") → (sx_isList abs_ins G ∧ rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J") '(by taut r c g ln))
+									(list 'ox (cat "Q ∧ (" given ") → (rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J") '(by taut r c g ln))
 									'(!! lc_puts_all e l u q x t i b a n lo ox)))))
 						(let ((site (cat "(pAdd (pAdd H I) " (len "O") ")")) (both (cat "(list_append O " four ")")) (n4 (len four)))
 							(apply lemma (ilist 'lc_puts_label 'local
 								(append (list '(Q wff) '(N R A H B C Z I G J O X class) '(bound e l u q x t i b a v m p set) '(n "Q → pNat H ∧ pNat I") '(lo "Q → ¬ paLT I blf_elf_code_align") (list 'ln (cat "Q → pAdd I (pAdd " (len "O") " u4) = J"))
 									'(nx "Q → sx_isNat X ∧ paLT (natv X) (natv Z)") (list 'st (cat "Q → pair " site " (pair (natv X) mz) ∈ R"))
-									(list 'g (cat "Q ∧ (sx_isLabels l ∧ abs_lb l) → sx_isList abs_ins G ∧ " octets " = " both))) (room "O" (cat "(pAdd " (len "O") " u4)")))
+									(list 'g (cat "Q ∧ (sx_isLabels l ∧ abs_lb l) → " octets " = " both))) (room "O" (cat "(pAdd " (len "O") " u4)")))
 								"Q → lc_puts N R A H B C Z I G J"
 								(append (fit-steps "O")
 									(list '(ol "rl_octets empty_class N (pAdd H I) O → pNat (pAdd H I) ∧ sx_isList abs_byte O" rl_octets_list) (list 'so "sx_isList abs_byte O → sx_isList sxt_Nat O ∧ bytes_seq (sxd_bytes O) (natv (list_len O))" 'abs_octSeq) (list 'sn (cat "bytes_seq (sxd_bytes O) " (len "O") " → pNat " (len "O")) 'bytes_nat)
@@ -262,10 +262,10 @@
 										(list 'v6 (cat "(" (len both) " = pAdd " (len "O") " " n4 " ∧ " n4 " = u4) ∧ pAdd I (pAdd " (len "O") " u4) = J → pAdd I " (len both) " = J") '(mEqTrd (Lsyl Taddeq2 (mEqTrd (Lsyl anl anl) (Lsyl Taddeq2 (Lsyl anr anl)))) anr))
 										(list 'v7 (cat "Q ∧ (" given ") → pAdd I " (len both) " = J") '(by taut o1 nx v1 v2 v3 v4 v5 v6 ln))
 										(list 'c (cat octets " = " both " → (rl_octets empty_class x (pAdd H I) " octets " ↔ rl_octets empty_class x (pAdd H I) " both ") ∧ (pAdd I " (len octets) " = J ↔ pAdd I " (len both) " = J)") 'lc_octets_as)
-										(list 'ox (cat "Q ∧ (" given ") → (sx_isList abs_ins G ∧ rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J") '(by taut r w3 w4 v7 c g))
+										(list 'ox (cat "Q ∧ (" given ") → (rl_octets empty_class x (pAdd H I) " octets ") ∧ pAdd I " (len octets) " = J") '(by taut r w3 w4 v7 c g))
 										'(!! lc_puts_all e l u q x t i b a n lo ox))))))
 					(let ((o (λ (g) (cat "(ab_puts " g " l sx_Nil)"))))
-						(define (has g i j) (cat "(sx_isList abs_ins " g " ∧ rl_octets empty_class e " i " " (o g) ") ∧ pAdd " i " " (len (o g)) " = " j))
+						(define (has g i j) (cat "rl_octets empty_class e " i " " (o g) " ∧ pAdd " i " " (len (o g)) " = " j))
 						(define whole (cat "(list_append " (o "G") " " (o "T") ")"))
 						(define nats (cat "((pNat I ∧ pNat " (len (o "G")) ") ∧ pNat " (len (o "T")) ")"))
 						(define (sizes name g i)
@@ -274,7 +274,7 @@
 						(define (named l) (map (λ (s) (cons (string->symbol (car s)) (cdr s))) l))
 						(apply lemma (ilist 'lc_puts_then 'local
 							(list '(Q wff) '(N R A H B C Z I G K T V J class) '(bound e l u q x t p set) '(a "Q → lc_puts N R A H B C Z I G K") '(b "Q → lc_puts N R A H B C Z K T J")
-								(list 'fr (cat "sx_isLabels l → sx_isList abs_ins G ∧ sx_isList abs_ins T → sx_isList abs_ins V ∧ " (o "V") " = " whole)))
+								(list 'fr (cat "Q ∧ sx_isLabels l → " (o "V") " = " whole)))
 							"Q → lc_puts N R A H B C Z I V J"
 							(append (named (sizes "g" "G" "I")) (append (named (sizes "t" "T" "K"))
 								(list (list 'a1 (cat "lc_puts N R A H B C Z I G K → (" file " → " (has "G" "I" "K") ")") '(!! lc_puts_at e l)) (list 'b1 (cat "lc_puts N R A H B C Z K T J → (" file " → " (has "T" "K" "J") ")") '(!! lc_puts_at e l))
@@ -290,13 +290,13 @@
 									(list 'z (cat "Q ∧ " file " → " (has "V" "I" "J")) '(by taut k r d1 fr c))
 									(list 'y (cat "Q → ∀ e ∀ l (" file " → " (has "V" "I" "J") ")") '(!! iald e (!! iald l (exp z)))) '(w "Q → lc_puts N R A H B C Z I V J" y) 'w))))))
 					(lemma 'lc_puts_over 'local '((Q wff) (N R M S A H B C Z I G J class) (bound e l p q set) (a "Q → lc_less N R M S A H B C Z") (b "Q → lc_puts M S A H B C Z I G J")) "Q → lc_puts N R A H B C Z I G J"
-						(list 'a1 (cat "lc_less N R M S A H B C Z → " file " → " (file-of "M" "S")) 'lc_less_at) (list 'b1 (cat "lc_puts M S A H B C Z I G J → (" (file-of "M" "S") " → (sx_isList abs_ins G ∧ rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J)") '(!! lc_puts_at e l))
+						(list 'a1 (cat "lc_less N R M S A H B C Z → " file " → " (file-of "M" "S")) 'lc_less_at) (list 'b1 (cat "lc_puts M S A H B C Z I G J → (" (file-of "M" "S") " → (rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J)") '(!! lc_puts_at e l))
 						(list 'z (cat "Q → " puts-of) '(by taut a b a1 b1)) (list 'y (cat "Q → ∀ e ∀ l " puts-of) '(!! iald e (!! iald l z))) '(w "Q → lc_puts N R A H B C Z I G J" y) 'w)
-					(lemma 'lc_puts_code 'local '((Q wff) (N R A H B C Z I G J class) (bound e l p q j b a u x t set) (k "Q → lc_puts N R A H B C Z I G J") (n "Q → pNat H ∧ pNat J") (px "Q → yp_field N A blf_pos = pAdd H J")) "Q → lc_code N R A H B C Z I G J"
+					(lemma 'lc_puts_code 'local '((Q wff) (N R A H B C Z I G J class) (bound e l p q j b a u x t set) (k "Q → lc_puts N R A H B C Z I G J") (n "Q → pNat H ∧ pNat J") (px "Q → yp_field N A blf_pos = pAdd H J") (gi "Q → sx_isList abs_ins G")) "Q → lc_code N R A H B C Z I G J"
 						(list 'k1 (cat "lc_puts N R A H B C Z I G J → " puts-of) '(!! lc_puts_at e l)) (list 'd (cat file " → " file-parts) 'Lid) '(ln "x_seq e → pNat (x_len e)" lc_len_nat)
 						'(c "yp_field N A blf_pos = pAdd H J → (paLT (pAdd H (x_len e)) (yp_field N A blf_pos) ↔ paLT (pAdd H (x_len e)) (pAdd H J))" (by congr)) '(l1 "((pNat H ∧ pNat J) ∧ pNat (x_len e)) ∧ ¬ paLT (pAdd H (x_len e)) (pAdd H J) → ¬ paLT (x_len e) J" lc_low_len)
 						(list 'd1 (cat file " → x_seq e ∧ (¬ paLT (pAdd H (x_len e)) (yp_field N A blf_pos) ∧ paLT (x_addr (x_len e)) elf_codeEnd)") '(Lsyl (Lsyl anl anl) d))
-						(list 'g (cat "Q ∧ " file " → ((x_seq e ∧ pNat J) ∧ paLT (x_addr (x_len e)) elf_codeEnd) ∧ ¬ paLT (x_len e) J") '(by taut n px c d1 ln l1)) (list 'g1 (cat "Q ∧ " file " → (sx_isList abs_ins G ∧ rl_octets empty_class e I " octets ") ∧ pAdd I " (len octets) " = J") '(by taut k k1))
+						(list 'g (cat "Q ∧ " file " → ((x_seq e ∧ pNat J) ∧ paLT (x_addr (x_len e)) elf_codeEnd) ∧ ¬ paLT (x_len e) J") '(by taut n px c d1 ln l1)) (list 'g1 (cat "Q ∧ " file " → (sx_isList abs_ins G ∧ rl_octets empty_class e I  " octets ") ∧ pAdd I " (len octets) " = J") '(by taut k k1 gi))
 						(list 'z (cat "Q ∧ " file " → rbe_Chunk e l I G J") '(Lsyl (!! lc_chunk j b a) (iand g g1))) (list 'y (cat "Q → ∀ e ∀ l (" file " → rbe_Chunk e l I G J)") '(!! iald e (!! iald l (exp z)))) '(w "Q → lc_code N R A H B C Z I G J" y) 'w)
 					)))
 		))
