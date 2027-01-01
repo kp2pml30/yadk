@@ -8,7 +8,7 @@
 		(only (backend baseline proof formulas) add-decls)
 		(prefix (only (backend baseline proof read) F) backend/baseline/proof/read:)
 		(prefix (only (backend baseline proof loop-ops) F) backend/baseline/proof/loop-ops:))
-	(export F)
+	(export F record-words)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-words"))
 		(import-unit F backend/baseline/proof/read:F)
