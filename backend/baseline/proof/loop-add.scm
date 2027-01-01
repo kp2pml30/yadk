@@ -22,7 +22,7 @@
 		(only (backend baseline proof loop-sum) names-text row-hyps ran-classes tail-bounds tail-code specs known goal at)
 		(only (backend baseline proof loop-body) state-text open-text)
 		(prefix (only (backend baseline proof loop-body) F) backend/baseline/proof/loop-body:))
-	(export F)
+	(export F bl inn known-of next next-facts parts-of-state program reading-hyps rename rows run-classes state to zs)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-add"))
 		(import-unit F backend/baseline/proof/loop-body:F)

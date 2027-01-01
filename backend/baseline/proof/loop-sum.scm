@@ -27,7 +27,7 @@
 		(prefix (only (backend baseline proof loop-marks) F) backend/baseline/proof/loop-marks:)
 		(prefix (only (backend baseline proof loop-codes) F) backend/baseline/proof/loop-codes:)
 		(prefix (only (backend baseline proof loop-const-walk) F) backend/baseline/proof/loop-const-walk:))
-	(export F item names-text row-hyps ran-classes walk-bounds tail-bounds tail-code specs freed known goal at)
+	(export F item names-text row-hyps ran-classes walk-bounds tail-bounds tail-code specs freed known known-at known-by goal at hidden room-theorem frame-theorem)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-sum"))
 		(import-unit F backend/baseline/proof/loop-marks:F)
