@@ -1,0 +1,19 @@
+import "words.mm0";
+
+--| A short write records the whole remaining buffer, not just the octets accepted
+def ef_suffix (X N I: class): class = $ bytes_slice X I (yw_sub u40 N I) $;
+def ef_advance (N I R: class): wff = $
+  (pNat I ∧ paLT I N) ∧ (pNat R ∧ (paLT mz R ∧ ¬ paLT (yw_sub u40 N I) R)) $;
+def ef_write_edge (X N V W I T R: class): wff = $
+  V = pr I T ∧ (ef_advance N I R ∧ W = pr (pAdd I R) (pr (linux_amd64_writeEvent u1 (ef_suffix X N I) R) T)) $;
+def ef_steps (X N: class) (.v .w .i .h .r: set): class = $
+  relationClass v w (∃ i ∃ h ∃ r ef_write_edge X N v w i h r) $;
+def ef_writes (X N H I T: class) (.a .b: set): wff = $
+  ∃ a ∃ b ((a = pr mz H ∧ b = pr I T) ∧ reaches (ef_steps X N) a b) $;
+
+theorem ef_steps_at (X N: class) (v w: set) {i h r: set}:
+  $ related (ef_steps X N) v w ↔ ∃ i ∃ h ∃ r ef_write_edge X N v w i h r $;
+theorem ef_writes_none (X N H: class): $ ef_writes X N H mz H $;
+theorem ef_writes_more (X N H I T R: class):
+  $ (ef_writes X N H I T ∧ is_set T) ∧ ef_advance N I R →
+    ef_writes X N H (pAdd I R) (pr (linux_amd64_writeEvent u1 (ef_suffix X N I) R) T) $;
