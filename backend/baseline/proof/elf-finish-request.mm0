@@ -1,0 +1,16 @@
+import "elf-finish-advance.mm0";
+import "elf-finish-slices.mm0";
+import "elf-finish-octets.mm0";
+
+--| The address and the bytes requested by drain, including the empty suffix
+theorem ef_request (B Out N I: class):
+  $ (ya_area B Out N ∧ paLT N blc_most) ∧ (pNat I ∧ ¬ paLT N I) →
+    yw_add u40 Out I = pAdd Out I ∧
+    (ya_area B (yw_add u40 Out I) (yw_sub u40 N I) ∧
+     bytes_slice B (yw_add u40 Out I) (yw_sub u40 N I) = ef_suffix (bytes_slice B Out N) N I) $;
+
+--| Only a nonzero count below the sign bit continues the loop
+theorem ef_reply (N I R: class):
+  $ ((pNat N ∧ paLT N blc_most) ∧ (pNat I ∧ paLT I N)) ∧ yi_result (yw_sub u40 N I) R →
+    (¬ paLT R u8000000000000000 → linux_amd64_error R) ∧
+    (paLT R u8000000000000000 ∧ ¬ R = mz → ef_advance N I R) $;
