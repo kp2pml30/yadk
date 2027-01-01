@@ -14,7 +14,7 @@
 		(only (backend baseline proof loop-kinds) small at-sets is here word-at words-theorems let-theorem kinds-classes small-reading let-body is-nat lift nats-2 Q1 Q2 R0)
 		(prefix (only (backend amd64-baseline proof opstate) F) backend/amd64-baseline/proof/opstate:)
 		(prefix (only (backend baseline proof loop-slots) F) backend/baseline/proof/loop-slots:))
-	(export F binaries at-binary)
+	(export F binaries at-binary at-binary-in)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-binary"))
 		(import-unit F backend/baseline/proof/loop-slots:F)
@@ -29,9 +29,10 @@
 		# --The record: of M at In and p, the names y, a, b and the width w, and h behind it
 		(define bv "(yb_bv (natv w))")
 		(define (op-of o) (cat "(yb_" (name-of o) " (natv a) (natv b))"))
-		(define (at-binary o)
+		(define (at-binary-in o arms) # with the open arms and their number
 			(cat "(((sx_isNat y ∧ sx_isNat w) ∧ (sx_isNat a ∧ sx_isNat b)) ∧ (((" (word-at R0 24) " = natv y ∧ " (word-at R0 8) " = natv w) ∧ (" (word-at R0 32) " = natv a ∧ " (word-at R0 40) " = natv b)) ∧ " (word-at R0 16) " = mz)) ∧ "
-				"(((pr (natv a) " bv " ∈ g ∧ pr (natv b) " bv " ∈ g) ∧ k = yb_let (natv y) " (op-of o) " h) ∧ (lc_body O W Y F V N h (yb_set g (natv y) " bv ") u d ∧ (u = pAdd p #64 ∧ ¬ paLT Stop (pAdd " R0 " #64))))"))
+				"(((pr (natv a) " bv " ∈ g ∧ pr (natv b) " bv " ∈ g) ∧ k = yb_let (natv y) " (op-of o) " h) ∧ (lc_body O W Y F " arms " h (yb_set g (natv y) " bv ") u d ∧ (u = pAdd p #64 ∧ ¬ paLT Stop (pAdd " R0 " #64))))"))
+		(define (at-binary o) (at-binary-in o "V N"))
 		(define (facts-of o) (cat "(((f = yb_" (name-of o) " nb nc ∧ nn = z6) ∧ ((pr nb (yb_bv z6) ∈ g ∧ pr nc (yb_bv z6) ∈ g) ∧ (x = na ∧ t = yb_bv z6))))"))
 		(define z20 '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17 z18 z19 z20))
 		(define (words o) (car (words-theorems (name-of o) (car o) (sym "lc_reads_" (name-of o)) (cat "∃ z6 " (facts-of o)))))
