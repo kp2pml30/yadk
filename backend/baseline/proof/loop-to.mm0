@@ -17,5 +17,12 @@ theorem lc_to_call (P L K E J I: class): $ yk_part P L K K yk_all → yk_until P
 theorem lc_to_block (Q: wff) (P L K E J B A M H S T: class) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (ht: $ is_set T $)
   (keeps: $ yk_part P L K K yk_all $) (at: $ pr B (pr S T) ∈ P $) (links: $ Q → yw_links P L $) (sets: $ Q → is_set M ∧ is_set H $)
   (body: $ Q → yi_body P L (lc_to P L K E J) E A T M H $): $ Q → pair B (pair A (pair M H)) ∈ lc_to P L K E J $;
---| The end of all: each block at which `J` holds goes on, and from what `K` and `J` say together the program comes to `J` again
-theorem lc_to_part (P L K E J: class): $ yk_part P L K K yk_all → yk_part P L (inter_class K J) (lc_to P L K E J) E → yk_part P L (inter_class K J) (yk_until P L yk_all E J) E $;
+--| The state at a block, where its walk goes to `I`
+theorem lc_state_by (P L I E B A M H S T: class) (x: set) (hb: $ is_set B $) (ha: $ is_set A $) (hs: $ is_set S $) (ht: $ is_set T $):
+  $ is_set M ∧ is_set H → (yw_links P L ∧ pr B (pr S T) ∈ P) ∧ yi_body P L I E A T M H → x = pair B (pair A (pair M H)) → yk_state P L I E x $;
+--| Without `lc_to`. With `J` for `W` this is the premise of `yk_program`: each block at which `J` holds goes on, and comes to `J` again
+theorem lc_to_part (P L K W E J: class): $ yk_part P L K K yk_all → yk_part P L (inter_class K W) (lc_to P L K E J) E → yk_part P L (inter_class K W) (yk_until P L yk_all E J) E $;
+--| A loop, whatever it does and without an end that is sure: from the states `W` of its head the program goes to `W` again or to what is done already
+theorem lc_to_loop (P L K E J W: class): $ yk_part P L K K yk_all → yk_part P L (inter_class K W) (lc_to P L K E (union_class W (lc_to P L K E J))) E → W ⊆ lc_to P L K E J $;
+theorem lc_loop_again (P L K E W V: class): $ W ⊆ lc_to P L K E (union_class W V) $;
+theorem lc_loop_done (P L K E W V: class): $ V ⊆ lc_to P L K E (union_class W V) $;
