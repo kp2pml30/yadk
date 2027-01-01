@@ -1,0 +1,13 @@
+import "loop-end-rows.mm0";
+import "loop-end-transport.mm0";
+
+--| The labels and rows use the same tree of the fitting file
+theorem lce_file_labels (M A H B C Z S E Ls: class):
+  $ lc_file M A H B C Z S E Ls → sx_isLabels Ls ∧ abs_lb Ls $;
+theorem lce_fitting (Q: wff) (O Y W T M A H B C U Z S V N D I K E: class) {b ls: set}
+  (program: $ Q → br_program O Y W (natv Z) T $)
+  (known: $ Q → lc_known W M C Z D I K $)
+  (all: $ Q → ∀ b (pr b mz ∈ D ↔ word_below (natv Z) b) $)
+  (open: $ Q → lc_open W M A H B C U Z S V D empty_class $)
+  (none: $ Q → lc_waiting V N ∧ N = mz $) (es: $ Q → is_set E $):
+  $ Q → lc_file M A H B C Z S E ls → rbe_rows W E (lc_layout ls Z) ls Z $;
