@@ -1,0 +1,7 @@
+import "raw-elf-cutinv.mm0";
+
+--| A reached end is already a cut; only live heads need a proof
+theorem rbe_closeLive (G: wff) (W E L Ls Z: class) {s g d c t n k m h S D I a R K: set}
+  (go: $ G ∧ rbe_Live W E L Ls Z s g d c t n k m h S D I a R K →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $):
+  $ G → rbe_Closed W E L Ls Z $;
