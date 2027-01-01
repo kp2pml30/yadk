@@ -43,37 +43,50 @@
 			(cat "lc_lay M A C U J Z K → ((pNat " arena-end " ∧ pNat " entries-end ") ∧ pNat " records-end ") ∧ ((¬ paLT " entries-end " C ∧ ¬ paLT " records-end " U) ∧ ((¬ paLT U C ∧ ¬ paLT U " arena-end ") ∧ ((¬ paLT J " arena-end " ∧ ¬ paLT J C) ∧ ((¬ paLT " G " " entries-end " ∧ ¬ paLT " G " " records-end ") ∧ (¬ paLT " G " " arena-end " ∧ ¬ paLT " G " C)))))"))
 		(define ordered (list 'od order-text 'lc_lay_order))
 		(define (keep-binders . more) (list '(Q wff) (append '(M N A C U J Z K) (append more '(class)))'(bound p a set) '(l "Q → lc_lay M A C U J Z K") '(mm "Q → yi_memory M ∧ yi_memory N")))
-		(define (kept name set ranges)
-			(define same (list 's (cat "Q → ya_same_but M N (lc_" name " A " G ")")))
+		# AS is for the names of the theorems. With WINDOW? the 8 octets at E may be written too, which are an entry
+		(define (kept as name set ranges window?)
+			(define lc-set (cat "(lc_" name " A " G ")"))
+			(define same (list 's (cat "Q → ya_same_but M N " (if window? (cat "(union_class (ym_window E u8) " lc-set ")") lc-set))))
+			(define classes (if window? '(E) '()))
+			(define (window-at x) (if window? (list (list 'w (cat "Q → pNat E ∧ ¬ paLT " x))) '()))
+			# from the steps i, h1 and W, that E is beside the range
+			(define (alike-by w)
+				(if window?
+					(list '!! 'lc_alike_out 'p '(Lsyl anr i) 'mm 's 'pc 'xy (list 'ya_out_and (list 'lc_window_out '(iand (Lsyl anl w) (Lsyl anr i)) w) (list '!! (sym "lc_" name "_beside") 'a 'i 'h1)))
+					(list '!! alikes 'p 'a 'i 'mm 's 'pc 'xy 'h1)))
 			(define parts (list ordered (list 'o (cat "lc_lay M A C U J Z K → " lay-parts) 'Lid) (list 'b (cat "lc_lay M A C U J Z K → (pNat A ∧ pNat " G ") ∧ ¬ paLT " G " " arena-end) '(by taut o od)) (nat-field "size")))
 			(define alikes (sym "lc_" name "_alike"))
 			(cons
 				(apply lemma
 					(append
-						(list (sym "lc_" name "_keeps") 'local (append (keep-binders 'X 'T) (list same (list 'r (cat "Q → (pNat X ∧ pNat T) ∧ ((¬ paLT X " arena-end " ∧ ¬ paLT X C) ∧ ¬ paLT " G " T)")))) (cat "Q → " (alike "X" "T")))
+						(list (sym "lc_" as "_keeps") 'local (append (apply keep-binders (append '(X T) classes)) (append (list same (list 'r (cat "Q → (pNat X ∧ pNat T) ∧ ((¬ paLT X " arena-end " ∧ ¬ paLT X C) ∧ ¬ paLT " G " T)"))) (window-at "X (pAdd E u8)"))) (cat "Q → " (alike "X" "T")))
 						(append parts
 							(list
 								(list 'h (cat "((pNat A ∧ pNat X) ∧ pNat " arena-end ") ∧ (¬ paLT X " arena-end " ∧ ¬ paLT " G " T) → " (avoids set "X" "T" G)) (sym "lc_" name "_high"))
 								(list 'h1 (cat "Q → " (avoids set "X" "T" G)) '(by taut l r b h n_size))
 								(list 'i (cat "Q → (pNat A ∧ pNat " G ") ∧ (pNat X ∧ pNat T)") '(by taut l b r))
 								(list 'pc (cat "Q → yv_piece M C " G) '(by taut l o)) (list 'xy (cat "Q → (pNat C ∧ pNat " G ") ∧ (¬ paLT X C ∧ ¬ paLT " G " T)") '(by taut l o r))
-								(list '!! alikes 'p 'a 'i 'mm 's 'pc 'xy 'h1)))))
+								(alike-by '(Lsyl orr (Lsyl anr w)))))))
 				(map
 					(λ (r)
 						(define f (in-A (cadr r)))
 						(define t (in-A (caddr r)))
 						(apply lemma
 							(append
-								(list (sym "lc_" name "_keeps_" (car r)) 'local (append (keep-binders) (list same)) (cat "Q → " (alike f t)))
+								(list (sym "lc_" as "_keeps_" (car r)) 'local (append (apply keep-binders classes) (cons same (window-at "E C"))) (cat "Q → " (alike f t)))
 								(append parts
-									(append (list (nat-field (cadr r)) (nat-field (caddr r)))
-										(list
+									(append
+										(list (nat-field (cadr r)) (nat-field (caddr r))
 											(list 'h (cat "(pNat A ∧ pNat " G ") ∧ ¬ paLT " G " " arena-end " → " (avoids set f t G)) (sym "lc_" name "_" (car r)))
 											(list 'h1 (cat "Q → " (avoids set f t G)) '(by taut l b h))
 											(list 'i (cat "Q → (pNat A ∧ pNat " G ") ∧ (pNat " f " ∧ pNat " t ")") (list 'by 'taut 'l 'b (sym "n_" (cadr r)) (sym "n_" (caddr r))))
 											(list 'w1 (cat "pNat A → ¬ paLT " f " A") (list 'lc_off_low (bkM-nat (number (cadr r))))) (off-le 'w2 (caddr r) "size")
-											(list 'pc (cat "Q → yv_piece M A " arena-end) '(by taut l o)) (list 'xy (cat "Q → (pNat A ∧ pNat " arena-end ") ∧ (¬ paLT " f " A ∧ ¬ paLT " arena-end " " t ")") '(by taut l b n_size w1 w2))
-											(list '!! alikes 'p 'a 'i 'mm 's 'pc 'xy 'h1)))))))
+											(list 'pc (cat "Q → yv_piece M A " arena-end) '(by taut l o)) (list 'xy (cat "Q → (pNat A ∧ pNat " arena-end ") ∧ (¬ paLT " f " A ∧ ¬ paLT " arena-end " " t ")") '(by taut l b n_size w1 w2)))
+										(append
+											(if window?
+												(list (list 'v1 (le t arena-end "C") 'lc_le) (list 'v2 (le t "C" "E") 'lc_le) (list 'v3 (cat "Q → ¬ paLT C " t) '(by taut l o i b n_size w2 v1)) (list 'v (cat "Q → ¬ paLT E " t) '(by taut l o i w v3 v2)))
+												'())
+											(list (alike-by '(Lsyl orl v)))))))))
 					ranges)))
 
 		(define entry "(pAdd C (pMul l u8))")
@@ -104,8 +117,8 @@
 							(list 'u9 (le arena-end "J" G) 'lc_le) (list 'ga (cat "lc_lay M A C U J Z K → ¬ paLT " G " " arena-end) '(by taut o n ja u9))
 							(list 'u10 (le "C" "J" G) 'lc_le) (list 'gc (cat "lc_lay M A C U J Z K → ¬ paLT " G " C") '(by taut o n jc u10))
 							'(by taut n uc ua ja jc ge gr ga gc)))
-					(append (kept "loose" loose quiet)
-						(append (kept "idle" idle (append quiet tables))
+					(append (append (kept "loose" "loose" loose quiet #false) (kept "named" "idle" idle (append quiet tables) #true))
+						(append (kept "idle" "idle" idle (append quiet tables) #false)
 							(list
 								(lemma 'lc_idle_loose 'local '((Q wff) (A G class) (bound a set) (n "Q → pNat A")) "Q → lc_idle A G ⊆ lc_loose A G"
 									(list 'm (cat "a ∈ lc_idle A G ↔ (pNat a → " (body idle) ")") '(by member)) (list 'k (cat "a ∈ lc_loose A G ↔ (pNat a → " (body loose) ")") '(by member))
@@ -141,6 +154,17 @@
 									'(a3 "Q → lc_seen M N C Z" (!! lc_seen_of j v (by taut l o) a1))
 									(list 'z (cat "Q → " (calm-parts "M" "N"))
 										'(iand (iand (iand (!! lc_loose_keeps_fields p a l mm s) (!! lc_loose_keeps_out p a l mm s)) (iand (!! lc_loose_keeps_order p a l mm s) (!! lc_loose_keeps_count p a l mm s))) (iand a3 a2)))
+									'z)
+								# 1 write that may be to an entry too, which gets no address
+								(lemma 'lc_calm_named 'local
+									(list '(Q wff) '(M N A C U J Z K E class) '(bound p a set) '(l "Q → lc_lay M A C U J Z K") '(mm "Q → yi_memory M ∧ yi_memory N") (list 's (cat "Q → ya_same_but M N (union_class (ym_window E u8) (lc_idle A " G "))"))
+										'(w "Q → pNat E ∧ (¬ paLT E C ∧ ¬ paLT U (pAdd E u8))") '(a3 "Q → lc_seen M N C Z"))
+									"Q → lc_calm M N A C U Z K"
+									ordered (list 'o (cat "lc_lay M A C U J Z K → " lay-parts) 'Lid) '(w1 "Q → pNat E ∧ ¬ paLT E C" (by taut w)) '(w2 "Q → pNat E ∧ ¬ paLT U (pAdd E u8)" (by taut w))
+									(list 'r2 (cat "Q → (pNat U ∧ pNat " records-end ") ∧ ((¬ paLT U " arena-end " ∧ ¬ paLT U C) ∧ ¬ paLT " G " " records-end ")") '(by taut l o od))
+									(list 'a2 (cat "Q → " (alike "U" records-end)) '(!! lc_named_keeps p a l mm s r2 w2))
+									(list 'z (cat "Q → " (calm-parts "M" "N"))
+										'(iand (iand (iand (!! lc_named_keeps_fields p a l mm s w1) (!! lc_named_keeps_out p a l mm s w1)) (iand (!! lc_named_keeps_order p a l mm s w1) (!! lc_named_keeps_count p a l mm s w1))) (iand a3 a2)))
 									'z)
 								(lemma 'lc_calm_then 'local '((Q wff) (M N O A C U Z K class) (bound l v set) (h "Q → lc_calm M N A C U Z K") (k "Q → lc_calm N O A C U Z K")) "Q → lc_calm M O A C U Z K"
 									(list 'x (cat "Q → " (calm-parts "M" "N")) 'h) (list 'y (cat "Q → " (calm-parts "N" "O")) 'k)

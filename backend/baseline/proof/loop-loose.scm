@@ -1,7 +1,7 @@
 # Two sets of addresses that the blocks of a row may write, and which words stay then
 #
 #   lc_idle, lc_loose          what any block may write, and what `assign` may write too
-#   lc_SET_in                  a window is in the set; lc_SET_alike: the words of a range stay, if it is none of the set's, as lc_SET_RANGE and lc_SET_high say
+#   lc_SET_in                  a window is in the set; lc_SET_alike: the words of a range stay, if it is none of the set's, as lc_SET_RANGE and lc_SET_high say; lc_SET_beside: it is beside the set
 (define-library (backend baseline proof loop-loose)
 	(import (owl toplevel)
 		(core file)
@@ -45,7 +45,23 @@
 					(lemma 'lc_add_up 'local '((A X class)) "pNat A ∧ pNat X → ¬ paLT (pAdd A X) A" '(by lia))
 					(lemma 'lc_off_low 'local '((A X class) (x "pNat X")) "pNat A → ¬ paLT (pAdd A X) A" '(a "pNat A ∧ pNat X → ¬ paLT (pAdd A X) A" lc_add_up) '(by taut a x))
 					(lemma 'lc_window 'local '((X K class) (a set)) "a ∈ ym_window X K → pNat X ∧ pNat K → (pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K))"
-						'(b "a ∈ ym_window X K → pNat X ∧ pNat K → ¬ paLT a X ∧ paLT a (pAdd X K)" ll_window) '(c "a ∈ ym_window X K → pNat X ∧ pNat K → pNat a" ll_window_nat) '(n "pNat X → pNat K → pNat (pAdd X K)" pAddNat) '(by taut b c n)))))
+						'(b "a ∈ ym_window X K → pNat X ∧ pNat K → ¬ paLT a X ∧ paLT a (pAdd X K)" ll_window) '(c "a ∈ ym_window X K → pNat X ∧ pNat K → pNat a" ll_window_nat) '(n "pNat X → pNat K → pNat (pAdd X K)" pAddNat) '(by taut b c n))
+					# a range that no write of S is in
+					(lemma 'lc_alike_out 'local
+						'((Q wff) (M N S F T X Y class) (bound p set) (n "Q → pNat F ∧ pNat T") (mm "Q → yi_memory M ∧ yi_memory N") (s "Q → ya_same_but M N S") (pc "Q → yv_piece M X Y")
+							(xy "Q → (pNat X ∧ pNat Y) ∧ (¬ paLT F X ∧ ¬ paLT Y T)") (o "(Q ∧ yv_inside p u8 F T) → ya_out S p u8"))
+						"Q → yv_alike M N F T" e8 '(d "yv_inside p u8 F T → pNat p ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))" Lid) '(r "pNat p → pNat (pAdd p u8)" (lc_add_nat e8))
+						'(np "(Q ∧ yv_inside p u8 F T) → ((pNat F ∧ pNat T) ∧ (pNat p ∧ pNat (pAdd p u8))) ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))" (by taut n d r))
+						(list 'b1 (le "X" "F" "p") 'lc_le) (list 'b2 (le "(pAdd p u8)" "T" "Y") 'lc_le)
+						'(lx "(Q ∧ yv_inside p u8 F T) → ¬ paLT p X" (by taut np xy b1)) '(uy "(Q ∧ yv_inside p u8 F T) → ¬ paLT Y (pAdd p u8)" (by taut np xy b2))
+						'(w "(Q ∧ yv_inside p u8 F T) → yw_get N p = yw_get M p" (rl_get_same (yz_lift mm) (yv_piece_by (La1i e8) (yz_lift pc) (Lsyl (Lsyl anl (Lsyl anr anl)) np) lx uy) (yz_lift s) o))
+						'(!! yv_alike_all p (exp w)))
+					(lemma 'lc_window_out 'local
+						(list '(Q wff) '(E F T class) '(p set) '(n "Q → pNat E ∧ (pNat F ∧ pNat T)") '(h "Q → ¬ paLT E T ∨ ¬ paLT F (pAdd E u8)")) "(Q ∧ yv_inside p u8 F T) → ya_apart E u8 p u8" e8
+						'(d "yv_inside p u8 F T → pNat p ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))" Lid) '(r "pNat p → pNat (pAdd p u8)" (lc_add_nat e8)) '(r2 "pNat E → pNat (pAdd E u8)" (lc_add_nat e8))
+						(list 'b1 (le "(pAdd p u8)" "T" "E") 'lc_le) (list 'b2 (le "(pAdd E u8)" "F" "p") 'lc_le)
+						'(x "(Q ∧ yv_inside p u8 F T) → (((pNat E ∧ pNat u8) ∧ (pNat p ∧ pNat u8)) ∧ (¬ paLT E (pAdd p u8) ∨ ¬ paLT p (pAdd E u8)))" (by taut n h d r r2 b1 b2 e8))
+						'(by taut x (ya_apart E u8 p u8))))))
 
 		# --A set: what is below `blocks`, in the ranges MIDDLES of the arena, and from G on
 		# the addresses from F up to T are not in it
@@ -85,16 +101,13 @@
 											'(!! ya_out_of a e)))))))
 					(apply lemma
 						(append
-							(list (thm "alike") 'local
-								(list '(Q wff) '(M N A G F T X Y class) '(bound p a set) '(n "Q → (pNat A ∧ pNat G) ∧ (pNat F ∧ pNat T)") '(mm "Q → yi_memory M ∧ yi_memory N") (list 's (cat "Q → ya_same_but M N " set)) '(pc "Q → yv_piece M X Y")
-									'(xy "Q → (pNat X ∧ pNat Y) ∧ (¬ paLT F X ∧ ¬ paLT Y T)") (list 'h (cat "Q → " (avoids middles "F" "T" "G"))))
-								"Q → yv_alike M N F T" e8 '(d "yv_inside p u8 F T → pNat p ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))" Lid) '(r "pNat p → pNat (pAdd p u8)" (lc_add_nat e8))
+							(list (thm "beside") 'local
+								(list '(Q wff) '(A G F T class) '(p set) '(bound a set) '(n "Q → (pNat A ∧ pNat G) ∧ (pNat F ∧ pNat T)") (list 'h (cat "Q → " (avoids middles "F" "T" "G"))))
+								(cat in-range "ya_out " set " p u8") e8 '(d "yv_inside p u8 F T → pNat p ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))" Lid) '(r "pNat p → pNat (pAdd p u8)" (lc_add_nat e8))
 								(list 'np (cat in-range "(((pNat A ∧ pNat G) ∧ (pNat F ∧ pNat T)) ∧ (pNat p ∧ pNat (pAdd p u8))) ∧ (¬ paLT p F ∧ ¬ paLT T (pAdd p u8))") '(by taut n d r)))
 							(append nats
 								(append
 									(list
-										(list 'b1 (le "X" "F" "p") 'lc_le) (list 'b2 (le "(pAdd p u8)" "T" "Y") 'lc_le)
-										(list 'lx (cat in-range "¬ paLT p X") '(by taut np xy b1)) (list 'uy (cat in-range "¬ paLT Y (pAdd p u8)") '(by taut np xy b2))
 										(list 't1 (le (in-A "blocks") "F" "p") 'lc_le) (list 't2 (le "(pAdd p u8)" "T" "G") 'lc_le)
 										(list 'z0 (cat in-range "¬ paLT p " (in-A "blocks") " ∧ ¬ paLT G (pAdd p u8)") '(by taut np h n_blocks t1 t2)))
 									(append
@@ -106,9 +119,11 @@
 												middles (numbered "z" middles) (numbered "o" middles) (numbered "q" middles)))
 										(list
 											(list 'av (cat in-range (avoids middles "p" "(pAdd p u8)" "G")) (list 'iand 'z0 (foldr (λ (z r) (if r (list 'iand z r) z)) #false (numbered "z" middles))))
-											(list 'w (cat in-range "yw_get N p = yw_get M p")
-												(list 'rl_get_same '(yz_lift mm) '(yv_piece_by (La1i e8) (yz_lift pc) (Lsyl (Lsyl anl (Lsyl anr anl)) np) lx uy) '(yz_lift s) (list '!! (thm "free") 'a '(iand (Lsyl (Lsyl anl (Lsyl anl anl)) np) (Lsyl (Lsyl anl (Lsyl anr anl)) np)) 'av)))
-											'(!! yv_alike_all p (exp w))))))))
+											(list '!! (thm "free") 'a '(iand (Lsyl (Lsyl anl (Lsyl anl anl)) np) (Lsyl (Lsyl anl (Lsyl anr anl)) np)) 'av)))))))
+					(lemma (thm "alike") 'local
+						(list '(Q wff) '(M N A G F T X Y class) '(bound p a set) '(n "Q → (pNat A ∧ pNat G) ∧ (pNat F ∧ pNat T)") '(mm "Q → yi_memory M ∧ yi_memory N") (list 's (cat "Q → ya_same_but M N " set)) '(pc "Q → yv_piece M X Y")
+							'(xy "Q → (pNat X ∧ pNat Y) ∧ (¬ paLT F X ∧ ¬ paLT Y T)") (list 'h (cat "Q → " (avoids middles "F" "T" "G"))))
+						"Q → yv_alike M N F T" (list '!! 'lc_alike_out 'p '(Lsyl anr n) 'mm 's 'pc 'xy (list '!! (thm "beside") 'a 'n 'h)))
 					(apply lemma
 						(append
 							(list (thm "in") 'local
