@@ -1,0 +1,22 @@
+(define-library (backend baseline proof raw-elf-arms)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-ih) F) backend/baseline/proof/raw-elf-ih:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-arms"))
+		(import-unit F backend/baseline/proof/raw-elf-ih:F)
+
+		(theorem F pub rbe_openBranch ((G A wff) (E Ls P K S D I class) (bound x i j set)
+				(hs #"G → rbe_branch E Ls P K S D I")
+				(h #"G ∧ ((K = yb_branch (natv x) i j ∧ rbe_name x) ∧ rbe_arms E Ls P S I (sx_bWord x) cpu_x84 i j S S D) → A"))
+			#"G → A" '(Lmpd hs @ !! opsElim x @ !! opsElim i @ !! opsElim j @ exp h))
+		(theorem F pub rbe_openArms ((G C wff) (E Ls P S I F O U V A B D class) (bound j k set)
+				(hs #"G → rbe_arms E Ls P S I F O U V A B D")
+				(h #"G ∧ ((rbe_Chunk E Ls I (bl_test S F) j ∧ pNat k) ∧ ((a64_at E (x_addr j) mz x_escape ∧ a64_at E (x_addr j) u1 O) ∧ rbe_Rel E (x_addr j) u2 (x_addr k)) ∧ (rbe_node U A D (pAdd j (Tb0 (Tb1 u1))) ∈ P ∧ rbe_node V B D k ∈ P)) → C"))
+			#"G → C" '(Lmpd hs @ !! opsElim j @ !! opsElim k @ exp h))
+		(theorem F pub rbe_armsCode ((W E L Ls Z P U V A B D J H class))
+			#"P ⊆ rbe_Good W E L Ls Z ∧ (rbe_node U A D J ∈ P ∧ rbe_node V B D H ∈ P) → rbe_Code W E L Ls Z U A D J ∧ rbe_Code W E L Ls Z V B D H"
+			'(iand (Lsyl rbe_ihCode (iand anl anrl)) (Lsyl rbe_ihCode (iand anl anrr))))
+	))
