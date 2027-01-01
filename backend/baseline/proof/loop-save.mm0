@@ -1,0 +1,6 @@
+import "loop-branch-walk.mm0";
+import "regs-each.mm0";
+
+--| The record at `T` has the slots below `I` of the registers in the ring, the first one for the head
+def lc_saved (M A T I: class) (.i .j: set): wff = $ ∀ i (pNat i ∧ paLT i I → ∃ j ((pNat j ∧ rl_turn (yp_field M A blf_head) i j) ∧
+  yw_get M (pAdd (pAdd T blf_branch_ring) (pMul i u8)) = yw_get M (pAdd (pAdd A blf_ring) (pMul j u8)))) $;
