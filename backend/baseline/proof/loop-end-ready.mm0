@@ -1,0 +1,11 @@
+import "loop-end-sizes.mm0";
+import "loop-end-head.mm0";
+
+--| The two lengths complete the header recovered from a fitting file
+theorem lce_elf (E K: class):
+  $ ((bytes_seq E K ∧ lc_head E) ∧ (¬ paLT K blc_head_size ∧ paLT K blc_most)) ∧
+    (x_elfQuad E (pAdd x_elf78 u20) = K ∧ x_elfQuad E (pAdd x_elf78 (pAdd u20 u8)) = K) →
+    elf_file E ∧ abp_kPro E elf_entry $;
+theorem lce_ready (M R H K: class):
+  $ (ef_patch M R H K ∧ (¬ paLT K blc_head_size ∧ paLT K blc_most)) ∧
+    (ya_area R H K ∧ lc_head (bytes_slice R H K)) → ef_ready M R H K $;
