@@ -1,0 +1,5 @@
+import "records.mm0";
+import "../../../logic/bytes/boundary.mm0";
+
+--| At EOF there is not even the first octet of a block header
+theorem lce_no_head (O Y P W B S K Q: class): $ bytes_seq O Y ∧ P = Y → ¬ br_head O P W B S K Q $;
