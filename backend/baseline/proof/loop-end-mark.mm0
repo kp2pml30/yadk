@@ -1,0 +1,9 @@
+import "open-kept.mm0";
+
+--| A block header determines the whole payload at its label
+theorem lce_head_at (O P W B S K R: class) (x: set):
+  $ br_head O P W B S K R → (pr B x ∈ W ↔ x = pr S K) $;
+
+--| Two payloads agree if their label was first marked by this header
+theorem lce_mark (O P W B S K R D: class) (b x y: set):
+  $ br_head O P W B S K R → pr b x ∈ W ∧ pr b y ∈ W → pr b mz ∈ yb_set D B mz → pr b mz ∈ D ∨ x = y $;
