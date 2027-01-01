@@ -82,11 +82,11 @@ def lc_record (M A T R: class) (.r .x: set): wff = $ ∃ r (
 def lc_records (M A U V: class) (.i .k .g .r .x .p .d: set): wff =
   $ ∀ i ∀ k ∀ g ∀ r ∀ x ∀ p ∀ d (pair i (lc_arm k g r x p d) ∈ V → lc_record M A (lc_record_at U i) r ∧ lc_types g x) $;
 --| No generation is above `last-block`, also none that `undo` brings back; and that has had 64 octets of the input for each
-def lc_gens (M A U J N P: class) (.x .e .i: set): wff = $
+def lc_aged (M A J G: class) (.x .e: set): wff = $ ∀ x (word_below u1000 x → ¬ paLT G (yw_lshr u40 u10 (yw_get M (yp_place_of A x)))) ∧
+  ∀ e (lc_change J (yp_field M A blf_change) e → ¬ paLT G (yw_lshr u40 u10 (yw_get M (pAdd e blf_change_what)))) $;
+def lc_gens (M A U J N P: class) (.i: set): wff = $
   (¬ paLT P (pMul blc_size_record (yp_field M A blf_last_block)) ∧ ¬ paLT (yp_field M A blf_last_block) (yp_field M A blf_gen)) ∧
-  (∀ x (word_below u1000 x → ¬ paLT (yp_field M A blf_last_block) (yw_lshr u40 u10 (yw_get M (yp_place_of A x)))) ∧
-    (∀ e (lc_change J (yp_field M A blf_change) e → ¬ paLT (yp_field M A blf_last_block) (yw_lshr u40 u10 (yw_get M (pAdd e blf_change_what)))) ∧
-      ∀ i (word_below N i → ¬ paLT (yp_field M A blf_last_block) (yw_get M (pAdd (lc_record_at U i) blf_branch_gen))))) $;
+  (lc_aged M A J (yp_field M A blf_last_block) ∧ ∀ i (word_below N i → ¬ paLT (yp_field M A blf_last_block) (yw_get M (pAdd (lc_record_at U i) blf_branch_gen)))) $;
 
 --| 5. Labels
 --| The sites that no block has are those of the open branches: `quad` of each, for its number behind the blocks
@@ -99,7 +99,7 @@ def lc_known (W M C Z D I K: class) (.l .m .v .x: set): wff = $
   ∀ l ∀ v (word_below (natv Z) l ∧ ll_set (ll_entry M C l) v → (¬ paLT (x_addr I) v ∧ (K = mz → paLT v (x_addr I))) ∧
     ∀ m (word_below (natv Z) m ∧ ll_set (ll_entry M C m) v → l = m)) $;
 --| The program starts at block 0, right behind the header
-def lc_first (M A C D P I: class): wff = $ (D = empty_class ∧ ((P = u40 ∧ I = blc_head_size) ∧ yp_field M A blf_blocks_seen = mz)) ∨
+def lc_first (M A C D P I K: class): wff = $ ((K = mz ∧ D = empty_class) ∧ ((P = u40 ∧ I = blc_head_size) ∧ yp_field M A blf_blocks_seen = mz)) ∨
   (pr mz mz ∈ D ∧ ll_set (ll_entry M C mz) (pAdd elf_entry (Tb0 (Tb1 u2)))) $;
 
 --| 6. The state
@@ -108,12 +108,14 @@ def lc_run (O W Y F Z G Stop H B Source: class) (.i .b .k .w .v .q: set): wff = 
   ((bytes_seq O Y ∧ ∃ q br_record O u40 (br_put mz mz mz mz mz mz mz) mz q) ∧
     ((sx_isNat Z ∧ ∀ w (w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below (natv Z) k))) ∧ ∀ k (pr k mz ∈ F ↔ word_below (natv Z) k))) ∧
   ((∀ i ∀ b (pr i b ∈ O → pr (pAdd G i) b ∈ Source) ∧ Stop = pAdd G Y) ∧ yw_add u40 H B = u400000) $;
---| All but the body that is open: `K` is 1 if there is one
-def lc_state (O W Y F Z G A H B C U J M V N S D P I K: class): wff = $
-  (((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧
-    ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ yp_field M A blf_entry_count = mz)) ∧
+--| All but the body that is open: `K` is 1 if there is one. First what has nothing to do with where the input and the output are
+def lc_rest (O W Y F Z A C U J M V N S D P I K: class): wff = $
+  ((yp_field M A blf_open = lc_record_at U N ∧ yp_field M A blf_body = K) ∧ (yp_field M A blf_entry_count = mz ∧ yp_field M A blf_longest = blc_most)) ∧
   (((lc_waiting V N ∧ lc_arms_read O W Y F V) ∧ (lc_records M A U V ∧ lc_gens M A U J N P)) ∧
-    ((ll_state M A H B C (natv Z) S ∧ lc_sites M U Z S N) ∧ (lc_known W M C Z D I K ∧ lc_first M A C D P I))) $;
+    (lc_sites M U Z S N ∧ (lc_known W M C Z D I K ∧ lc_first M A C D P I K))) $;
+def lc_state (O W Y F Z G A H B C U J M V N S D P I K: class): wff = $
+  ((pNat P ∧ yp_field M A blf_next = pAdd G P) ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧
+  (ll_state M A H B C (natv Z) S ∧ lc_rest O W Y F Z A C U J M V N S D P I K) $;
 --| No body is open
 def lc_between (O W Y F Z G A H B C U J M V N S D P I: class): wff = $ lc_state O W Y F Z G A H B C U J M V N S D P I mz ∧
   (yp_field M A blf_held = mz ∧ (lc_after O W Y F V N P D ∧ lc_open W M A H B C U Z S V D empty_class)) $;

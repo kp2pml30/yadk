@@ -170,6 +170,9 @@
 						'(iand (Lsyl (Lsyl anl d2) k) (yz_same_into (Lsyl (Lsyl anr d1) h) (Lsyl (Lsyl anr d2) k) i i))))))
 
 		# --From `enter` to `go`
+		(define (is-short mem) (list 'paLT (list 'yw_sub (num 64) (at mem (field "pos")) (at mem (field "out"))) (at mem (field "longest"))))
+		# what `enter` saw: the output is short, and no comparison waits, or the branch on it comes
+		(define (waits which mem op) (list 'wa (is-short mem) (if (eq? which 'go) (waits-not mem op) (not-zero (at mem held)))))
 		(define given '((has "blb_has P") (keeps "yk_part P L K K yk_all") (links "Q → yw_links P L") (refuses "lc_refuses E") (sets "Q → is_set M ∧ is_set H")))
 		(define classes (append '(P L K E J M H) (append run-names '(class))))
 		(define (givens-at ante facts memory)
@@ -194,10 +197,10 @@
 					((enter_133 enter_128 enter_123)
 						(by-theorem (known (cdr (assq name '((enter_133 . yu_enter_133) (enter_128 . yu_enter_128) (enter_123 . lw_held)))))
 							(cons (cons 'Q ante) (zip cons (names-at (block-of name)) args)) (givens-at ante (facts-at name 'M args) '(Lsyl anl k)) entered-leaf))
-					((go) (list 'Lsyl 'to_go (list 'iand (up-of ante) (list 'iand (let ((h (found ante (same (at 'M held) (num 0))))) (if h (list 'orld h) (list 'orrd (found ante (is-branch op-M))))) (gathered ante (rest-at 'go 'M '(A)) '())))))
-					((flush) (list 'Lsyl 'to_flush (list 'iand (up-of ante) (gathered ante (list 'wa (not-zero (at 'M held)) (rest-at 'flush 'M '(A))) '()))))
+					((go) (list 'Lsyl 'to_go (list 'iand (up-of ante)
+						(list 'iand (list 'iand (found ante (is-short 'M)) (let ((h (found ante (same (at 'M held) (num 0))))) (if h (list 'orld h) (list 'orrd (found ante (is-branch op-M)))))) (gathered ante (rest-at 'go 'M '(A)) '())))))
+					((flush) (list 'Lsyl 'to_flush (list 'iand (up-of ante) (gathered ante (list 'wa (waits 'flush 'M op-M) (rest-at 'flush 'M '(A))) '()))))
 					(else (error "loop-way: an end that isn't closed: " name)))))
-		(define (waits which mem op) (if (eq? which 'go) (waits-not mem op) (not-zero (at mem held))))
 		(define entered-ends
 			(map (λ (which) (list (name-with "to_" which) (list 'wi (list 'wa 'Q (list 'wa (waits which 'M op-M) (rest-at which 'M '(A)))) (list 'wcel (state-at which 'M '(A)) V)))) '(go flush)))
 		(define entered (vector 'lw_entered '() '() (append (map (λ (h) (list h #false)) '(has keeps links refuses sets k lt nz open)) entered-ends)))
@@ -267,7 +270,7 @@
 					(define which (block-in state2))
 					(list 'Lsyl (list '!! (name-with "lw_any_" which) 'n 'set_is_set (name-with "to_" which))
 						(list 'iand (list 'Lsyl up 'anl) (list 'iand (list 'Lsyl here 'anl)
-							(list 'iand (if (eq? which 'go) (list 'lw_or_same (list 'Lsyl is 'anl) '(Lsyl anl anr)) '(Lsyl anl anr)) '(Lsyl anr anr))))))))
+							(list 'iand (list 'iand '(Lsyl (Lsyl anl anl) anr) (if (eq? which 'go) (list 'lw_or_same (list 'Lsyl is 'anl) '(Lsyl (Lsyl anr anl) anr)) '(Lsyl (Lsyl anr anl) anr))) '(Lsyl anr anr))))))))
 		(define (end? h) (let ((s (symbol->string (car h)))) (and (> (string-length s) 3) (equal? (substring s 0 3) "to_"))))
 		(define copy (known 'lw_copy))
 		(define bits-A '(yb_bits (u40) A))
@@ -430,7 +433,9 @@
 																	(list 'iand '(Lsyl anl anl)
 																		(list 'iand
 																			(append '(lw_came_from (Lsyl (Lsyl w anl) anl) (Lsyl anl anr)) (cons (list 'Lsyl (shown-of (same next-place place-2)) 'anl) (map (λ (f) (list 'Lsyl (e-name f) 'anl)) record-fields)))
-																			(list 'iand (if (eq? which 'go) '(lw_or_same (Lsyl e0 anl) (Lsyl anl (Lsyl anr anr))) '(Lsyl anl (Lsyl anr anr))) '(Lsyl anr (Lsyl anr anr))))))))))))))))))))
+																			(list 'iand
+																				(list 'iand '(Lsyl (Lsyl anl anl) (Lsyl anr anr)) (if (eq? which 'go) '(lw_or_same (Lsyl e0 anl) (Lsyl (Lsyl anr anl) (Lsyl anr anr))) '(Lsyl (Lsyl anr anl) (Lsyl anr anr))))
+																				'(Lsyl anr (Lsyl anr anr))))))))))))))))))))
 		(define recorded (own 'lw_recorded '(n) '(has keeps links refuses sm sn sh l in w mm area k lt nz open) recorded-ends))
 
 		# --The body of `next`
