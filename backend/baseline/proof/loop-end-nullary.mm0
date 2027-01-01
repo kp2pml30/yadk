@@ -1,0 +1,7 @@
+import "raw-elf-rows.mm0";
+
+--| The signature covers every raw parameter, and the row for zero takes none
+theorem lce_sig_nil (U T: class): $ rbe_sig U T ∧ U = sx_Nil → T = mz $;
+theorem lce_nullary (W E L Ls Z: class) (d: set) {k: set}:
+  $ (yb_layout W L ∧ rbe_rows W E L Ls Z) ∧
+    (pr mz d ∈ W ∧ pr mz (pAdd elf_entry (Tb0 (Tb1 u2))) ∈ L) → ∃ k pr mz (pr mz k) ∈ W $;
