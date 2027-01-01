@@ -1,0 +1,18 @@
+import "loop-end-slice.mm0";
+import "loop-end-witnesses.mm0";
+
+theorem lce_graph_bound (Q: wff) (W M A H B C Z S D I L: class) {l v: set}
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (prefix: $ Q → lce_prefix M C L (natv Z) $):
+  $ Q → ∀ l ∀ v (pair l v ∈ lc_labels L Z → paLT v elf_codeEnd) $;
+
+--| The patched output and any full trie give a file at the old memory
+theorem lce_file (Q: wff) (W M A H B C Z S U N D I L R K: class) {l: set}
+  (mem: $ Q → is_set M ∧ yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (sites: $ Q → lc_sites M U Z S N $) (none: $ Q → N = mz $)
+  (known: $ Q → lc_known W M C Z D I mz $) (all: $ Q → ∀ l (pr l mz ∈ D ↔ word_below (natv Z) l) $)
+  (prefix: $ Q → lce_prefix M C L (natv Z) $)
+  (pos: $ Q → yp_field M A blf_pos = pAdd H K $) (size: $ Q → I = K ∧ paLT K blc_most $)
+  (patch: $ Q → ef_patch M R H K $) (area: $ Q → ya_area R H K $):
+  $ Q → lc_file M A H B C Z S (bytes_slice R H K) L $;
