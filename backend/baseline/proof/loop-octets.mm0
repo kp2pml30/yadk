@@ -1,0 +1,5 @@
+import "loop-let.mm0";
+
+--| Each file that fits has the octets of the instructions `G` from `I` to `J`
+def lc_puts (N R A H B C Z I G J: class) (.e .l: set): wff = $ ∀ e ∀ l (lc_file N A H B C Z R e l →
+  (sx_isList abs_ins G ∧ rl_octets empty_class e I (ab_puts G l sx_Nil)) ∧ pAdd I (natv (list_len (ab_puts G l sx_Nil))) = J) $;
