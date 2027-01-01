@@ -1,0 +1,17 @@
+import "raw-elf-selected.mm0";
+import "raw-elf-refinement.mm0";
+
+theorem rbe_induct (W E L Ls Z X: class) {r s g d c t n k m h S D I a R K: set}
+  (step: $ (r ⊆ rbe_Good W E L Ls Z ∧ (rbe_head E S D I ∧ rbe_cases W E L Ls Z r k S D I)) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Live W E L Ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $):
+  $ sx_ind (rbe_Rules W E L Ls Z) X → X ∈ rbe_Good W E L Ls Z $;
+
+--| Only the selected rule remains; its children belong to r, not the whole file
+theorem rbe_support (W E: set) {l ls Z r s g d c t n k m h S D I a R K: set}
+  (step: $ (r ⊆ rbe_Good W E l ls Z ∧ (rbe_head E S D I ∧ rbe_cases W E l ls Z r k S D I)) ∧
+    (rbe_Basis W E l ls Z ∧ rbe_Live W E l ls Z s g d c t n k m h S D I a R K) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E l ls Z h) a $):
+  $ ym_wf W (adjoin_class empty_class (pair u1 mz)) empty_class ∧
+    ¬ ym_ub W (adjoin_class empty_class (pair u1 mz)) empty_class ∧ rawFile W E →
+    refines (elf_regTraces E) (ym_traces W (adjoin_class empty_class (pair u1 mz)) empty_class) $;
