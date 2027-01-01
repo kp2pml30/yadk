@@ -1,0 +1,17 @@
+import "loop-end-arms.mm0";
+import "loop-end-program.mm0";
+import "loop-end-total.mm0";
+import "raw-elf-rows.mm0";
+
+--| The fitting file has the rows of all seen labels
+theorem lce_open_rows (W M A H B C U Z S V D N: class) {e l: set}:
+  $ lc_open W M A H B C U Z S V D empty_class ∧ (lc_waiting V N ∧ N = mz) →
+    lc_file M A H B C Z S e l → lc_rows W e l Z D $;
+
+--| Once all labels have been seen these are the rows of the program
+theorem lce_rows (Q: wff) (O Y W T M C Z D I K E Ls: class) {b: set}
+  (program: $ Q → br_program O Y W (natv Z) T $)
+  (known: $ Q → lc_known W M C Z D I K $)
+  (all: $ Q → ∀ b (pr b mz ∈ D ↔ word_below (natv Z) b) $)
+  (rows: $ Q → lc_rows W E Ls Z D $):
+  $ Q → rbe_rows W E (lc_layout Ls Z) Ls Z $;
