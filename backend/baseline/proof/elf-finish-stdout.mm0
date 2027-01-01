@@ -1,0 +1,19 @@
+import "elf-finish-trace.mm0";
+import "elf-finish-eof.mm0";
+
+--| Completing the writes appends X to any initial stdout
+theorem ef_stdout_append (X N: class) (h a t: set) {b: set}:
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ (io_out h a ∧ x_seq a)) ∧ ef_writes X N h N t →
+    ∃ b (io_out t b ∧ b = io_cat a X) $;
+
+--| From stdin alone, stdout is exactly X both before and after exit 0
+theorem ef_stdout (M In K H X N: class) (t: set) {b j d: set}:
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ys_input mz M In K H) ∧ ef_writes X N H N t →
+    (∃ b (io_out t b ∧ b = X)) ∧
+    ∃ j ∃ d ((j = pr (linux_amd64_exitEvent mz) t ∧ d = X) ∧ io_out j d) $;
+theorem ef_stdout_one (M In K H X N: class) (t e: set):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ys_input mz M In K H) ∧ ef_writes X N H N t →
+    io_out t e → e = X $;
+theorem ef_stdout_exit_one (M In K H X N: class) (t j e: set):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ys_input mz M In K H) ∧ ef_writes X N H N t →
+    j = pr (linux_amd64_exitEvent mz) t ∧ io_out j e → e = X $;
