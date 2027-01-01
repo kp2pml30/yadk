@@ -1,0 +1,14 @@
+import "loop-end-loaded.mm0";
+import "loop-end-fits.mm0";
+
+--| Name the two sets that witness the last conjunct of lc_file
+theorem lce_witnesses_of (Q: wff) (M H P B C Z S E X T: class) {x t: set}
+  (sets: $ Q → is_set X ∧ is_set T $) (load: $ Q → lc_loaded E H X $)
+  (fit: $ Q → ll_fits M H P B C Z S X T $):
+  $ Q → ∃ x ∃ t ((lc_loaded E H x ∧ t = T) ∧ ll_fits M H P B C Z S x t) $;
+
+theorem lce_witnesses (Q: wff) (M N H P K B C Z S L: class) {x t: set}
+  (sets: $ Q → is_set M ∧ sx_isLabels L $)
+  (pos: $ Q → (pNat H ∧ pNat K) ∧ P = pAdd H K $) (patch: $ Q → ef_patch M N H K $)
+  (fit: $ Q → ll_fits M H P B C (natv Z) S (lce_window M H P) (lc_labels L Z) $):
+  $ Q → ∃ x ∃ t ((lc_loaded (bytes_slice N H K) H x ∧ t = lc_labels L Z) ∧ ll_fits M H P B C (natv Z) S x t) $;
