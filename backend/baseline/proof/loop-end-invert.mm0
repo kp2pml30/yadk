@@ -1,0 +1,6 @@
+import "loop-read.mm0";
+import "loop-end-nohead.mm0";
+
+--| Only the empty blocks rule can have produced the derivation at EOF
+theorem lce_invert (O W Y: class) (P D F: set):
+  $ (bytes_seq O Y ∧ P = Y) ∧ lc_derives O W (br_is_blocks P D Y F) → D = F $;

@@ -1,0 +1,14 @@
+import "elf-finish-layout.mm0";
+
+--| The input and branch bases, and the arena reads of `next` and `finish`
+theorem lce_bases (L M A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ yr_ok_next L M A In Stop Blocks Count Opens Opens_end Out End Source → pNat In ∧ pNat Opens $;
+theorem lce_next_words (L M A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ yr_ok_next L M A In Stop Blocks Count Opens Opens_end Out End Source →
+    (ya_word M (pAdd A blf_top) u8 (pAdd A blf_stack) ∧ ya_off (pAdd A blf_stack) A blf_stack blf_blocks) ∧
+    (ya_word M (pAdd A blf_next) u8 (yp_field M A blf_next) ∧ ya_word M A u8 Stop) $;
+theorem lce_finish_words (L M A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ yr_ok_next L M A In Stop Blocks Count Opens Opens_end Out End Source →
+    ((ya_word M (pAdd A blf_body) u8 (yp_field M A blf_body) ∧ ya_word M (pAdd A blf_rank) u8 mz) ∧
+     (ya_word M (pAdd A blf_open) u8 (yp_field M A blf_open) ∧ ya_word M (pAdd A blf_opens) u8 Opens)) ∧
+    (ya_word M (pAdd A blf_blocks_seen) u8 (yp_field M A blf_blocks_seen) ∧ ya_word M (pAdd A blf_block_count) u8 Count) $;

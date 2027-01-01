@@ -1,0 +1,18 @@
+import "loop-end-next.mm0";
+import "loop-end-cover.mm0";
+
+--| At the last `next` between blocks, refusal or the sink with all labels seen
+theorem lce_guarded (Q: wff) (Prog L Exit Ends O W Y Z In Stop H B Source A C U J M Tr End: class)
+  (F V N S D P I: set) {k: set}
+  (has: $ blb_has Prog $) (links: $ yw_links Prog L ∧ yw_alone L $) (exit: $ ys_refused ⊆ Exit $)
+  (m: $ is_set M $) (tr: $ is_set Tr $)
+  (run: $ Q → lc_run O W Y F Z In Stop H B Source $)
+  (between: $ Q → lc_between O W Y F Z In A H B C U J M V N S D P I $)
+  (ok: $ Q → yr_ok_next L M A In Stop C (natv Z) U J H End Source $)
+  (rows: $ Q → yj_rows L Source A $) (tables: $ Q → yj_tables Source M A $)
+  (stop: $ Q → yp_field M A blf_next = Stop $)
+  (sink: $ (Q ∧ yr_ok_sink_finish L M A In Stop C (natv Z) U J H End Source) ∧
+    (((yp_field M A blf_entry_count = mz ∧ yp_field M A blf_pos = pAdd H I) ∧ yp_field M A blf_blocks_seen = natv Z) ∧
+      ((P = Y ∧ N = mz) ∧ (D = F ∧ ∀ k (pr k mz ∈ D ↔ word_below (natv Z) k)))) →
+    yp_at bln_sink_finish (yp_1 A) M Tr ∈ yk_until Prog L (ob_K A H End) Exit Ends $):
+  $ Q → yp_at bln_next (yp_1 A) M Tr ∈ yk_until Prog L (ob_K A H End) Exit Ends $;

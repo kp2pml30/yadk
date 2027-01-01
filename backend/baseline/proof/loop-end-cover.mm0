@@ -1,0 +1,10 @@
+import "loop-end-cursors.mm0";
+import "loop-end-invert.mm0";
+
+--| With no open arms, what is left runs all the way to the final block set
+theorem lce_after_zero (O W Y F V N P D: class):
+  $ lc_after O W Y F V N P D ∧ N = mz → lc_derives O W (br_is_blocks P D Y F) $;
+theorem lce_cover (Q: wff) (O W Y Z G Stop H B Source V N: class) (P D F: set) {k: set}
+  (run: $ Q → lc_run O W Y F Z G Stop H B Source $)
+  (after: $ Q → lc_after O W Y F V N P D $) (none: $ Q → N = mz $) (eof: $ Q → P = Y $):
+  $ Q → D = F ∧ ∀ k (pr k mz ∈ D ↔ word_below (natv Z) k) $;
