@@ -237,7 +237,7 @@
 						(let ((site (cat "(pAdd (pAdd H I) " (len "O") ")")) (both (cat "(list_append O " four ")")) (n4 (len four)))
 							(apply lemma (ilist 'lc_puts_label 'local
 								(append (list '(Q wff) '(N R A H B C Z I G J O X class) '(bound e l u q x t i b a v m p set) '(n "Q → pNat H ∧ pNat I") '(lo "Q → ¬ paLT I blf_elf_code_align") (list 'ln (cat "Q → pAdd I (pAdd " (len "O") " u4) = J"))
-									'(nx "Q → sx_isNat X ∧ paLT (natv X) (natv Z)") (list 'st (cat "Q → pair " site " (pair (natv X) mz) ∈ R"))
+									'(nx "Q → sx_isNat X ∧ paLT (natv X) (natv Z)") (list 'hs (cat "Q → ll_has N (yp_field N A blf_pos) R H B C (natv Z) " site " (natv X) mz"))
 									(list 'g (cat "Q ∧ (sx_isLabels l ∧ abs_lb l) → " octets " = " both))) (room "O" (cat "(pAdd " (len "O") " u4)")))
 								"Q → lc_puts N R A H B C Z I G J"
 								(append (fit-steps "O")
@@ -248,10 +248,10 @@
 										(list 'h1 (cat "(Q ∧ (" given ")) ∧ (pNat a ∧ (¬ paLT a (pAdd H I) ∧ paLT a (pAdd (pAdd H I) " (len "O") "))) → ¬ a ∈ ll_holes R") '(Lsyl sp (iand (Lsyl anl anl) anr)))
 										(list 'r (cat "Q ∧ (" given ") → rl_octets empty_class x (pAdd H I) O") '(!! lc_octets_fit i b a f0 (yz_lift o) (yz_lift n2) (yz_lift l1) h1))
 										# the site
-										(list 'y1 (cat "pNat (pAdd H I) → pNat " (len "O") " → pNat " site) 'pAddNat) (list 'y2 (cat "pNat " site " → is_set " site) 'yn_number) '(y3 "sx_isNat X → is_set (natv X)" (Lsyl yn_number natvNat)) (list 'y4 "pNat mz" (bkM-nat 0)) '(y5 "pNat mz → is_set mz" yn_number)
-										(list 'fs (cat "is_set " site " ∧ (is_set (natv X) ∧ is_set mz) → " fits " → pair " site " (pair (natv X) mz) ∈ R → ll_filled x B (natv Z) t " site " (natv X) mz") '(!! ll_fits_site_of b i a))
+										(list 'ha (cat "ll_has N (yp_field N A blf_pos) R H B C (natv Z) " site " (natv X) mz → ∀ m ∀ p (ll_fits N H (yp_field N A blf_pos) B C (natv Z) R m p → ll_filled m B (natv Z) p " site " (natv X) mz)") 'Lid)
+										(list 'fs (cat "ll_has N (yp_field N A blf_pos) R H B C (natv Z) " site " (natv X) mz → " fits " → ll_filled x B (natv Z) t " site " (natv X) mz") '(by inst ha x t))
 										(list 'tl (cat "t = lc_labels l Z → (ll_filled x B (natv Z) t " site " (natv X) mz ↔ ll_filled x B (natv Z) (lc_labels l Z) " site " (natv X) mz)") '(by congr))
-										(list 'w1 (cat "Q ∧ (" given ") → ll_filled x B (natv Z) (lc_labels l Z) " site " (natv X) mz") '(by taut o1 y1 y2 nx y3 y4 y5 fs st tl))
+										(list 'w1 (cat "Q ∧ (" given ") → ll_filled x B (natv Z) (lc_labels l Z) " site " (natv X) mz") '(by taut fs hs tl))
 										(list 'w2 (cat "(ll_filled x B (natv Z) (lc_labels l Z) " site " (natv X) mz ∧ ((sx_isNat X ∧ paLT (natv X) (natv Z)) ∧ abs_lb l)) ∧ " labels-low " → rl_octets empty_class x " site " " four) '(!! lc_site_octets u v m q p t))
 										(list 'w3 (cat "Q ∧ (" given ") → rl_octets empty_class x " site " " four) '(by taut w1 w2 nx))
 										(list 'w4 (cat "rl_octets empty_class x (pAdd H I) O ∧ rl_octets empty_class x " site " " four " → rl_octets empty_class x (pAdd H I) " both) 'rl_octets_then)

@@ -17,7 +17,7 @@
 		(only (backend baseline proof loop-calm) change lay-parts)
 		(only (backend baseline proof loop-facts) run)
 		(prefix (only (backend baseline proof loop-facts) F) backend/baseline/proof/loop-facts:))
-	(export F idle-windows)
+	(export F idle-windows idle-theorems)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-writes"))
 		(import-unit F backend/baseline/proof/loop-facts:F)
