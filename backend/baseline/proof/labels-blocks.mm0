@@ -3,7 +3,17 @@ import "walk-control.mm0";
 
 theorem rl_shl_32 (G: class): $ yb_bits u40 G ∧ paLT (pMul G u100000000) u10000000000000000 → yw_shl u40 u20 G = pMul G u100000000 $;
 theorem rl_cut_32 (W G T: class): $ (yb_bits u40 W ∧ (pNat G ∧ pNat T)) ∧ (paLT T u100000000 ∧ pAdd (pMul G u100000000) T = W) → yw_lshr u40 u20 W = G ∧ yw_trunc u40 u20 W = T $;
---| The contract of `resolve`, from its first state to the block behind it, with the number of parameters that get a register. Nothing is said of paths that don't end
+--| The contract of `resolve`, from its first state to the block behind it, with the number of parameters that get a register. Nothing is said of paths that don't end.
+--| `U` is any class that the loop stays in: it has the block between 2 rounds, and `resolve` where some sites are left
+theorem ll_resolve_by (D: wff) (P L U E J M H A O G B C Z S X Y F: class) {n m s f: set} (has: $ blb_has P $) (ib: $ yp_in bln_sink_block_216 ⊆ U $)
+  (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (bf: $ D → ll_before M A O G B C Z X Y $) (it: $ D → ll_item M A O G C X $)
+  (h1: $ (D ∧ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_sunk M n O G B C Z S X Y →
+    yp_at bln_sink_block_200 (rl_2 (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) A) n H ∈ J $)
+  (h2: $ (D ∧ ¬ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_sunk M n O G B C Z S X Y →
+    yp_at bln_sink_block_200 (rl_2 (Tb0 (Tb0 (Tb1 u1))) A) n H ∈ J $)
+  (st: $ D → yb_bits u40 F ∧ ll_left M O G C Z S X F $)
+  (ic: $ D → ll_during m s M S O G B C Z X Y f → yp_at bln_resolve (yp_4 f A (pAdd C (pMul X u8)) Y) m H ∈ U $):
+  $ D → yp_at bln_resolve (yp_4 F A (pAdd C (pMul X u8)) Y) M H ∈ yk_until P L U E J $;
 theorem ll_resolve (D: wff) (P L E J M H A O G B C Z S X Y F: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $)
   (bf: $ D → ll_before M A O G B C Z X Y $) (it: $ D → ll_item M A O G C X $)
   (h1: $ (D ∧ paLT (yw_get M (pAdd (yp_field M A blf_item) blf_work_e)) (Tb0 (Tb0 (Tb1 u1)))) ∧ ll_sunk M n O G B C Z S X Y →

@@ -69,15 +69,27 @@ What holds beside `yr_R`, in the same run:
 
 `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
 
-This isn't yet that the compiler is never stuck: a state of `yr_R` may be at a block without a proof, and nothing is said of what happens there. `yk_safe_union` of
-`model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
+This isn't yet that the compiler is never stuck: a state of `yr_R` may be at 1 of the other blocks. Some of these need what the shape of memory doesn't say. The class
+`ob_K A Out End` has that, and it is a premise of their states, never shown for a state they go to:
 
-| Blocks | Missing |
+| Blocks | What `ob_K` asks for |
 |---|---|
-| `resolve`, `sink_block_246` | They follow a chain: the sites that have no address yet. `ll_sink_block` has the contract of `resolve`, but `yr_I` doesn't have its `ll_state` |
-| `free_43` | That the registers in `ring` are distinct, and those in `order` |
-| `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |
-| `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to` | No walk either, so they aren't among the 362; they would be in `J`. Images and floats are left out by the same premise |
+| `resolve`, `sink_block_246` | `ob_at_resolve`, `ob_at_entry`: the site that the link leads to has 8 octets in front of `End` |
+| `free_43` | `ob_at_spare`: a slot that is kept has a place in `spare`, and one whose register is lost is behind this place |
+| `to_a_page`, and `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to`, which have no walk and are in `J` | `ob_beyond`: the state isn't there. They are for images and floats |
+
+| Unit | |
+|---|---|
+| `open-walks`, `open-blocks` | `yv_BLOCK` and `yj_BLOCK` of the first 3, the class `ob_G`; `ob_K`; and that these 3 go only to `yr_R`, `yj_J1` and `yj_J2` from their states in `ob_K` |
+| `open-all` | **`ob_safe`: from each state of `yr_R` in `yj_J1`, `yj_J2` and `ob_K` nothing is stuck or undefined, and the compiler goes only to states of the first 3. `ob_program`: so the program is safe if the loop comes from a class `N` back to it by way of states of `I`, where `N` and `I` are in `ob_K`** |
+| `open-links` | What the labels and the registers say of these 3 blocks, in words of memory |
+| `open-fill` | `ob_resolve_in` by `ll_during`, `ob_entry_in` by `ll_state`, `ob_spare_in` by `rl_left`: these blocks have what `ob_K` asks for, and by `ob_K_there` a state that has it is in `ob_K`. By `ob_K_block` all states of any other block are. `ob_sink_block` is `ll_sink_block` with the states in between in `ob_K` |
+| `open-to` | `ob_to`: `lc_to` for a class that the program keeps only from its states in a 2nd class `G`, in which the run has to stay, with the same rules for a block, a call and a loop |
+| `open-layer` | `ob_states`, the states of layer 1. `ob_layer`: they have the premise `lc_layer` of the loop. `ob_layer_keeps`: the program keeps them from those in `ob_K`. **`ob_compiler`: the program is safe if from each state of a class `N` the run comes to `N` in `ob_to`, with `ob_K` for `G`** |
+| `open-loop` | Layer 1 and the invariant of the loop go into 1 unit |
+
+Left for the loop: the premise `part` of `ob_compiler`, so `ob_to` in place of `lc_to`, whose premise `yk_part P L All All yk_all` isn't so for `ob_states`; the contract of `free` with a class in place of `rl_freeing`; and that the output so far
+ends 4 octets or more in front of `End`
 
 ## Labels
 
@@ -91,9 +103,9 @@ the blocks for `l`. `ll_state M A O B C Z S` says that the memory `M` has the li
 | `labels-words`, `labels-writes`, `labels-put` | Links as words, `ll_state`, and what 4 octets for a label do to it, with the address known or not |
 | `labels-emit`, `labels-calls`, `labels-lab` | `ll_emit_label`, the contract of `emit-label`, and `ll_lab`, as `fetch`, `move` and `alu` ask for it |
 | `labels-still` | `ll_still`: writes that touch no entry, no octet of the output and not `out`, `bias` and `blocks` (`ll_spared`) leave all as it is |
-| `labels-halves`, `labels-resolve`, `labels-loop`, `labels-blocks` | A store to the low half of a word, 1 round of `resolve`, the memory in the middle of it, and `ll_resolve`, the contract of the loop |
+| `labels-halves`, `labels-resolve`, `labels-loop`, `labels-blocks` | A store to the low half of a word, 1 round of `resolve`, the memory in the middle of it, and `ll_resolve`, the contract of the loop. In `ll_resolve_by` the states in between are in any class that has those of the blocks |
 | `labels-arms`, `labels-branch` | The site of a branch: `ll_first_arm` up to `save`, `ll_saved` for the end of `save`, and `ll_sink_arm` up to `restore` |
-| `labels-end` | `ll_start`, `ll_sink_block`, i.e. `resolve` from `ll_state` to `ll_state`, and `ll_all_known`: with all entries odd and no open branch a file that fits has the octets of the memory |
+| `labels-end` | `ll_start`, `ll_sink_block`, i.e. `resolve` from `ll_state` to `ll_state`, `ll_sink_block_by`, the same by `ll_resolve_by`, and `ll_all_known`: with all entries odd and no open branch a file that fits has the octets of the memory |
 
 `ll_state` is only for output of less than 2^31 octets. `emit-label` goes on behind that, and `ll_put` says that it writes nowhere else then. The other blocks don't get there: they come
 behind `enter`, which refuses output that is longer than `longest`, and `ll_short` says that this is enough. That they come behind it is read off the source, not proved
@@ -160,9 +172,10 @@ By these facts an item with `e` more names needs at most the larger one of 161 a
 
 Taken as given, not checked:
 
-- `free+43`: the registers in `ring` are those in `order`. `to-a-page`: a page ends where the offset has 12 zeros
-- The loop in `save` writes all of an entry of `opens`
+- `to-a-page`: a page ends where the offset has 12 zeros
 - The rows 117 to 120 and 140, which have no walk
+
+`free+43` is taken as given by `shape.sh` too, and is proved from `ob_K`. That the loop in `save` writes all of an entry of `opens` is in `yj_J2`
 
 ## The blocks that are walked
 

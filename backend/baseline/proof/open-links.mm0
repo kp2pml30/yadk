@@ -1,0 +1,16 @@
+import "labels-end.mm0";
+import "regs-during.mm0";
+
+--| The output starts at `O`, and its part of memory ends at `End`. The entry of the block `L`, if it has no address yet, links to 8 octets in front of `End`
+theorem ob_entry_room (Q: wff) (M A O B C Z S L End: class) (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $)
+  (x: $ Q → pNat L ∧ paLT L Z $) (ne: $ Q → pNat End $) (e: $ Q → ¬ paLT End (pAdd (yp_field M A blf_pos) u4) ∧ ¬ paLT End (pAdd O u8) $):
+  $ Q ∧ yw_trunc u40 u1 (ll_entry M C L) = mz → ¬ paLT End (pAdd (pAdd O (yw_lshr u40 u1 (ll_entry M C L))) u8) $;
+--| and so does the low half of the word at the site to which `F` links, in the middle of `resolve`
+theorem ob_chain_room (Q: wff) (M A O G B C Z X Y S N V F End: class) (bf: $ Q → ll_before M A O G B C Z X Y $) (du: $ Q → ll_during N V M S O G B C Z X Y F $)
+  (g: $ Q → ¬ paLT F u2 $) (ne: $ Q → pNat End $) (en: $ Q → ¬ paLT End (pAdd G u4) ∧ ¬ paLT End (pAdd O u8) $):
+  $ Q → ¬ paLT End (pAdd (pAdd O (yw_lshr u40 u1 (yw_trunc u40 u20 (yw_get N (yw_add u40 O (yw_lshr u40 u1 F)))))) u8) $;
+--| In `free` at the slot `I`, with `K` for the next one that is kept: `B` is 1 if the register of this slot is lost
+theorem ob_spare_room (S T I K G O R H X B: class):
+  $ ((H ∈ sxt_Slot ∧ sx_isList sxt_Slot X) ∧ rl_left S T I K G O R (sx_Cons H X)) ∧
+    ((B = u1 ∧ bl_has bl_lost (sx_arg1 H) = sx_True) ∨ (B = mz ∧ ¬ bl_has bl_lost (sx_arg1 H) = sx_True)) →
+    (B = u1 → paLT I K) ∧ (B = mz → paLT K (Tb0 (Tb0 (Tb1 u1)))) $;

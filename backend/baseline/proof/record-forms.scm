@@ -68,6 +68,10 @@
 		(define last (list 'yw_sub (num 64) 'X1 (num 24)))
 		(define place (list 'yw_get 'M last))
 		(define places (field "places"))
+		# a link X of a chain: twice how far behind `out` the site is, 0 or 1 at the end
+		(define (behind-out x) (list 'yw_add (num 64) (at 'M (field "out")) (list 'yw_lshr (num 64) (num 1) x)))
+		(define (site-of x) (at-least 'End (behind (list 'pAdd 'Out (list 'yw_lshr (num 64) (num 1) x)) 8)))
+		(define first-site (list 'yw_get 'M (list 'yw_add (num 64) (at 'M (field "blocks")) (list 'yw_shl (num 64) (num 3) 'X2))))
 		(define more
 			(list
 				(list 'second_arm (list #false (at-least mark 'Opens_end) (at-least Change mark) (list 'yl_div (num 24) 'Opens_end mark)))
@@ -77,7 +81,10 @@
 				(list 'sink_arm (list #false (at-least (list 'yw_get 'M (behind Open 48)) 'Out) (at-least 'End (behind (list 'yw_get 'M (behind Open 48)) 8))))
 				(list 'restore
 					(list (list 'paLT 'X1 (num 12)) (at-least (num 65535) (list 'yw_get 'M (list 'pAdd (behind 'X3 64) (list 'pMul 'X1 (num 8))))))
-					(list #false (at-least (num 4096) (list 'yw_get 'M (behind 'X3 56)))))))
+					(list #false (at-least (num 4096) (list 'yw_get 'M (behind 'X3 56)))))
+				(list 'resolve (list (list 'wn (list 'paLT 'X1 (num 2))) (site-of (list 'yw_trunc (num 64) (num 32) (list 'yw_get 'M (behind-out 'X1))))))
+				(list 'sink_block_246 (list (list 'wceq (list 'yw_trunc (num 64) (num 1) first-site) '(mz)) (site-of first-site)))
+				(list 'free_43 (list (list 'wceq 'X1 (num 1)) '(paLT X3 X4)) (list '(wceq X1 (mz)) (list 'paLT 'X4 (num 12))))))
 		(define (more-of name) (let ((p (assq name more))) (if p (cdr p) '())))
 		(define (kept-more-of name) (if (eq? name 'first_arm_82) (list (list #false (at-least (num 11) 'X1))) (more-of name)))
 		(define (more-wff ms) (all-of (map (λ (m) (if (car m) (list 'wi (car m) (all-of (cdr m))) (all-of (cdr m)))) ms)))
