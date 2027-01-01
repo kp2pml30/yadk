@@ -1,0 +1,11 @@
+import "raw-elf-jumpframe.mm0";
+import "raw-elf-rejoin.mm0";
+
+--| The values and dependencies use the same arguments; the edge supplies control
+theorem rbe_jumpRaw (G A: wff) (W L X C: class) (s g d c t n k m h e u j: set) {g2 d2 c2: set}
+  (hc: $ xSet C $) (hx: $ G → sx_isList sxt_Nat X $)
+  (hs: $ G → rbe_Raw W L s g d c t n k m h ∧ e = mz $)
+  (hu: $ G → related (ym_step W L m) s u ∧
+    u = ym_state (yb_args g (sxd_from1 (sxd_nats X))) (ym_deps_args d (sxd_from1 (sxd_nats X))) C e t n j $)
+  (ha: $ G ∧ (g2 = yb_args g (sxd_from1 (sxd_nats X)) ∧ rbe_Raw W L u g2 d2 c2 t n j m h) → A $):
+  $ G → A $;
