@@ -1,0 +1,8 @@
+import "loop-sizes.mm0";
+import "loop-after.mm0";
+
+--| From `M` to `N` a row kept the invariant's parts and wrote the instructions `G` from `I` to `E`, at most `T` octets. The sites `R` are `S` and some in blocks
+def lc_piece (M N A C U J Z K H B S R G I E T: class) (.p .l .k: set): wff = $
+  ((lc_gone M N A C U J Z K H B S R ∧ (S ⊆ R ∧ ∀ p ∀ l ∀ k (pair p (pair l k) ∈ R → pair p (pair l k) ∈ S ∨ paLT l (natv Z)))) ∧
+    (yp_field N A blf_next = yp_field M A blf_next ∧ (yp_field M A blf_pos = pAdd H I ∧ yp_field N A blf_pos = pAdd H E))) ∧
+  (((pNat I ∧ pNat E) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)) ∧ lc_puts N R A H B C Z I G E) $;
