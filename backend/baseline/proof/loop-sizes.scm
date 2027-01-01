@@ -95,6 +95,7 @@
 					(item-rule 'lc_short_lab "sx_iLab" "(ab_quad_at L A)" 'lc_enc_lab)
 					# 16 octets are enough for each
 					(all-short 'lc_short_mov '(E D Y) "(bl_mov E D Y sx_Nil)" (if-short (rr nil-short) (if-short (rc nil-short) (if-short (const nil-short) (low lab nil-short)))))
+					(all-short 'lc_short_load '(E D Y) "(bl_load E Y D sx_Nil)" (if-short nil-short (if-short (rr nil-short) (if-short (rc nil-short) (if-short (const nil-short) (low lab nil-short))))))
 					(all-short 'lc_short_alu '(E O G D Y) "(bl_alu E O G D Y sx_Nil)" (if-short (rr nil-short) (if-short (rc nil-short) (if-short (if-short (ri quad nil-short) (const (rr nil-short))) (ri lab nil-short)))))
 					(all-short 'lc_short_spill '(E D X) "(bl_spill E D X sx_Nil)" (if-short (rc nil-short) nil-short))
 					(all-short 'lc_short_mask '(X D) "(bl_mask X D sx_Nil)" (if-short (shift (shift nil-short)) nil-short)))))

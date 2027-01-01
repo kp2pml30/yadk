@@ -1,6 +1,6 @@
 # From `next` to the block of a row, for an op in an open body when no comparison waits
 #
-#   (start-theorems BLOCKS)   lw_start_BLOCK: the state at `next` is in `lc_to` if each at BLOCK is that holds the item of the record
+#   (start-theorems BLOCKS)   lw_start_BLOCK: the state at `next` is in `ob_to` if each at BLOCK is that holds the item of the record
 (define-library (backend baseline proof loop-start)
 	(import (owl toplevel)
 		(core file)
@@ -13,6 +13,8 @@
 		(only (backend baseline proof formulas) add-decls run-names)
 		(only (backend baseline proof states) name-with arguments-of parameters-of types-of variables-of sets)
 		(only (backend baseline proof closed) block-of set-of-block set-of-list)
+		(only (backend baseline proof loop-walks) rows)
+		(only (backend baseline proof loop-inside) keeps-K)
 		(only (backend baseline proof loop-known) known-theorems)
 		(only (backend baseline proof loop-way) V layer found facts-at state-at goes at off same never place came is-short end-terms item-of bits-A)
 		(only (backend baseline proof loop-row) number-in-rows)
@@ -48,7 +50,7 @@
 			(define (q-to x) (cat "Q → " (text x)))
 			(define came-of '(Lsyl anl anr))
 			(lemma (name-with "lw_start_" block) 'local
-				(list '(Q wff) (append '(P L K E J M H) (append run-names '(class))) '(bound n set) '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses E")
+				(list '(Q wff) (append '(P L K E J M H) (append run-names '(class))) '(bound n set) '(has "blb_has P") keeps-K '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses E")
 					'(sm "is_set M") '(sh "is_set H") (list 'l layer) '(rows "yj_rows L Source A") (list 'in (q-to (list 'wcel here 'K)))
 					(list 'more (q-to (never (same rec '(yw_get M A))))) (list 'o (q-to (same op (num k)))) (list 'open (q-to (never (same (at 'M (field "body")) (num 0))))) (list 'hm (q-to (same (held 'M) (num 0))))
 					(list 'to (goes (list 'wa 'Q (list 'wa came-here (list 'wa there (is-short n)))) (state-at block n '(A)))))
@@ -69,8 +71,8 @@
 				(list 'flush (text (cadr (cadr ends))) (list 'lw_no 'hh (found H (never (same (held n) (num 0))))))
 				(list 'body (q-to (list 'yi_body 'P 'L V 'E (arguments-of next) '(blb_next) 'M 'H)) '(!! lw_way n has keeps links refuses sm sh l in k more lt nz open go flush))
 				(list 'at (cat "pr bln_next (pr (" (text (types-of next)) ") blb_next) ∈ P") '(ax_mp has blb_at_next))
-				(list 'Lsyl '(lc_to_if ym_pair_set)
-					(list 'exp (list 'lc_to_block (set-of-block 'next) (set-of-list (arguments-of next)) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'ym_pair_set 'keeps 'at '(Lsyl links anl) '(La1i (iani sm sh)) '(Lsyl body anl))))))
+				(list 'Lsyl '(ob_to_if ym_pair_set)
+					(list 'exp (list 'ob_to_block (set-of-block 'next) (set-of-list (arguments-of next)) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'ym_pair_set 'keeps 'at '(Lsyl links anl) '(La1i (iani sm sh)) '(lc_there lg_next) '(Lsyl body anl))))))
 		(define (start-theorems blocks) (map start-theorem blocks))
-		(define F (add-decls F (append (known-theorems '(next)) (start-theorems '(sink_const sink_add sink_exit)))))
+		(define F (add-decls F (append (known-theorems '(next)) (start-theorems (map car rows)))))
 		))

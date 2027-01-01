@@ -172,7 +172,7 @@
 						'(g "Q → pr i b ∈ sxd_bytes O → pAdd I i ∈ empty_class ∨ pr (pAdd I i) b ∈ E" (by taut r4)) '(nl "Q → pNat I ∧ sx_isList abs_byte O" (by taut n o l)) '(!! rl_octets_of i b nl g))
 
 					# --The octets of a file as instructions
-					(lemma 'lc_there 'local '((E I O class) (bound j b a set)) (cat "((x_seq E ∧ rl_octets empty_class E I O) ∧ (pNat j ∧ paLT j " (len "O") ")) ∧ ¬ paLT (x_len E) (pAdd I " (len "O") ") → abs_ob E (pAdd I j) (x_at (sxd_bytes O) j)")
+					(lemma 'lc_octet_there 'local '((E I O class) (bound j b a set)) (cat "((x_seq E ∧ rl_octets empty_class E I O) ∧ (pNat j ∧ paLT j " (len "O") ")) ∧ ¬ paLT (x_len E) (pAdd I " (len "O") ") → abs_ob E (pAdd I j) (x_at (sxd_bytes O) j)")
 						'(l "rl_octets empty_class E I O → pNat I ∧ sx_isList abs_byte O" rl_octets_list) '(t "rl_octets empty_class E I O → pr j b ∈ sxd_bytes O → pAdd I j ∈ empty_class ∨ pr (pAdd I j) b ∈ E" rl_octets_at) '(no "pNat (pAdd I j) → ¬ pAdd I j ∈ empty_class" (!! lc_in_none a))
 						'(so "sx_isList abs_byte O → sx_isList sxt_Nat O ∧ bytes_seq (sxd_bytes O) (natv (list_len O))" abs_octSeq) '(sn "bytes_seq (sxd_bytes O) (natv (list_len O)) → pNat (natv (list_len O))" bytes_nat) '(ln "x_seq E → pNat (x_len E)" lc_len_nat)
 						'(fi "pNat j → finiteNat j" yi_fin) (list 'wl (cat "word_below " (len "O") " j ↔ finiteNat j ∧ paLT j " (len "O")) 'Lbiid) '(an "pNat I → pNat j → pNat (pAdd I j)" pAddNat) '(as "pNat (pAdd I j) → is_set (pAdd I j)" yn_number)
@@ -197,7 +197,7 @@
 							'(ln "x_seq E → pNat (x_len E)" lc_len_nat) (list 'z1 (cat "(pNat I ∧ pNat " n ") ∧ pAdd I " n " = J → ¬ paLT J I") 'lc_not_before) (list 'z2 (cat "pNat I → pAdd (pAdd I mz) " n " = pAdd I " n) '(Lsyl Taddeq1 pAdd0))
 							(list 'nb "pNat u400000" (bkM-nat 4194304)) (list 'ne "pNat elf_codeEnd" (bkM-nat 2147483648)) '(z3 "((pNat J ∧ pNat (x_len E)) ∧ (pNat u400000 ∧ pNat elf_codeEnd)) ∧ (¬ paLT (x_len E) J ∧ paLT (x_addr (x_len E)) elf_codeEnd) → paLT (x_addr J) elf_codeEnd" lc_low_2)
 							(list 'cj (cat "pAdd I " n " = J → (¬ paLT (x_len E) (pAdd I " n ") ↔ ¬ paLT (x_len E) J)") '(by congr))
-							(list 'th (cat "((x_seq E ∧ rl_octets empty_class E I " o ") ∧ (pNat j ∧ paLT j " n ")) ∧ ¬ paLT (x_len E) (pAdd I " n ") → abs_ob E (pAdd I j) (x_at (sxd_bytes " o ") j)") '(!! lc_there j b a))
+							(list 'th (cat "((x_seq E ∧ rl_octets empty_class E I " o ") ∧ (pNat j ∧ paLT j " n ")) ∧ ¬ paLT (x_len E) (pAdd I " n ") → abs_ob E (pAdd I j) (x_at (sxd_bytes " o ") j)") '(!! lc_octet_there j b a))
 							'(mj "pNat j → pAdd mz j = j" (by lia)) (list 'co (cat "pAdd mz j = j → (abs_ob E (pAdd I (pAdd mz j)) (x_at (sxd_bytes " o ") j) ↔ abs_ob E (pAdd I j) (x_at (sxd_bytes " o ") j))") '(by congr))
 							(list 'w1 (cat "(x_seq E ∧ rl_octets empty_class E I " o ") ∧ ¬ paLT (x_len E) (pAdd I " n ") → (pNat j ∧ paLT j " n ") → abs_ob E (pAdd I (pAdd mz j)) (x_at (sxd_bytes " o ") j)") '(by taut th mj co))
 							(list 'w2 (cat "(x_seq E ∧ rl_octets empty_class E I " o ") ∧ ¬ paLT (x_len E) (pAdd I " n ") → ∀ j ((pNat j ∧ paLT j " n ") → abs_ob E (pAdd I (pAdd mz j)) (x_at (sxd_bytes " o ") j))") '(!! iald j w1))

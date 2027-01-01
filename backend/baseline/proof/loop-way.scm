@@ -15,6 +15,7 @@
 		(rename (only (backend baseline proof states) name-with theorem all-of parameters-of arguments-of block-name parts-of number-of-block) (theorem named))
 		(only (backend baseline proof closed) block-of set-of-block set-of-list)
 		(only (backend baseline proof regs-calls) field-at outs not-below)
+		(only (backend baseline proof loop-inside) keeps-K to-K)
 		(only (backend baseline proof loop-item) item-words)
 		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:)
 		(only (backend baseline proof loop-path) used-of)
@@ -29,7 +30,7 @@
 		(define cat string-append)
 		(define text term->text)
 		(define run (foldr (λ (x r) (cat " " (symbol->string x) r)) "" run-names))
-		(define V '(lc_to P L K E J))
+		(define V to-K)
 		(define up-op (num 37))
 
 		# --Terms and the parts of a conjunction, where a name of a number is the number
@@ -101,7 +102,10 @@
 		(define (same a b) (list 'wceq a b))
 		(define (not-zero x) (list 'wn (same x (num 0))))
 		(define (is-branch x) (same x (num (number-of "blc_op_branch"))))
-		(define waits-not (λ (mem op) (list 'or (same (at mem held) (num 0)) (is-branch op))))
+		(define held-x (field "held_x"))
+		# for the record at X in FROM: no comparison waits in MEM, or the record is the branch on it
+		(define (on-held mem from x) (same (list 'yw_get from (off x 32)) (at mem held-x)))
+		(define (waits-not mem from x) (list 'or (same (at mem held) (num 0)) (list 'wa (is-branch (list 'yw_get from x)) (on-held mem from x))))
 		(define (below x) (list 'paLT x up-op))
 
 		# --What closes an end
@@ -125,7 +129,9 @@
 						'(mpbird (Lsyl c e) l))
 					(lemma 'lw_below_same 'local '((Q wff) (O I class) (e "Q → O = I") (l "Q → paLT I #37")) "Q → paLT O #37" '(c "O = I → (paLT O #37 ↔ paLT I #37)" (by congr)) '(mpbird (Lsyl c e) l))
 					(lemma 'lw_ne_same 'local '((Q wff) (O I class) (e "Q → O = I") (l "Q → ¬ I = mz")) "Q → ¬ O = mz" '(c "O = I → (¬ O = mz ↔ ¬ I = mz)" (by congr)) '(mpbird (Lsyl c e) l))
-					(lemma 'lw_or_same 'local '((Q R wff) (O I C class) (e "Q → O = I") (l "Q → R ∨ O = C")) "Q → R ∨ I = C" '(c "O = I → (R ∨ O = C ↔ R ∨ I = C)" (by congr)) '(mpbid (Lsyl c e) l))
+					(lemma 'lw_eq_on 'local '((Q wff) (W A B class) (h "Q → yw_eq W A B = u1")) "Q → A = B" '(c "yw_eq W A B = u1 → (yw_eq W A B = mz ↔ u1 = mz)" Teqeq1) (list 'n "¬ u1 = mz" (bkM-ne 1 0)) '(z "Q → ¬ yw_eq W A B = mz" (by taut h c n)) '(yx_eq_on z))
+					(lemma 'lw_or_same 'local '((Q R wff) (O I C X Y H class) (e "Q → O = I") (f "Q → X = Y") (l "Q → R ∨ (O = C ∧ X = H)")) "Q → R ∨ (I = C ∧ Y = H)"
+						'(c "O = I → (O = C ↔ I = C)" Teqeq1) '(d "X = Y → (X = H ↔ Y = H)" Teqeq1) '(by taut e f l c d))
 					(lemma 'lw_is_not 'local '((Q wff) (O C D class) (l "Q → paLT O C") (n "¬ paLT D C")) "Q → ¬ O = D" '(c "O = D → (paLT O C ↔ paLT D C)" (by congr)) '(by taut l n c))
 					(hidden (fact-theorem 'lw_next_facts 'next '((1 A 64)) '() (list (same (at 'M (field "top")) (list 'pAdd 'A (num (field "stack")))))))
 					(hidden
@@ -163,6 +169,11 @@
 						(list 'd1 (cat (text (item-body 'M)) " → yw_get M (pAdd A #24) = I") (list 'by 'taut (item-body 'M)))
 						(list 'd2 (cat (text (item-body 'M)) " → yw_get M (pAdd A #16) = pAdd A #24") (list 'by 'taut (item-body 'M)))
 						'(mEqTrd (yx_get_at (Lsyl d2 h)) (Lsyl d1 h)))
+					(lemma 'lw_item_b 'local '((Q wff) (M A I N E X Y C D V T class) (n "Q → pNat A") (h "Q → lc_item M A I N E X Y C D V T")) "Q → yw_get M (pAdd (yw_get M (pAdd A #16)) #32) = Y"
+						(list 'd1 (cat (text (item-body 'M)) " → yw_get M (pAdd A #56) = Y") (list 'by 'taut (item-body 'M)))
+						(list 'd2 (cat (text (item-body 'M)) " → yw_get M (pAdd A #16) = pAdd A #24") (list 'by 'taut (item-body 'M)))
+						'(c "yw_get M (pAdd A #16) = pAdd A #24 → pAdd (yw_get M (pAdd A #16)) #32 = pAdd (pAdd A #24) #32" (by congr)) '(s "pNat A → pAdd (pAdd A #24) #32 = pAdd A #56" (by lia))
+						'(mEqTrd (yx_get_at (mEqTrd (Lsyl c (Lsyl d2 h)) (Lsyl s n))) (Lsyl d1 h)))
 					(lemma 'lw_way_then 'local '((Q wff) (M N O A class) (h "Q → lc_way M N A") (k "Q → lc_way N O A")) "Q → lc_way M O A"
 						'(d1 "lc_way M N A → yi_memory N ∧ ya_same_but M N (ym_window (pAdd A u8) #152)" Lid)
 						'(d2 "lc_way N O A → yi_memory O ∧ ya_same_but N O (ym_window (pAdd A u8) #152)" Lid)
@@ -172,8 +183,9 @@
 		# --From `enter` to `go`
 		(define (is-short mem) (list 'paLT (list 'yw_sub (num 64) (at mem (field "pos")) (at mem (field "out"))) (at mem (field "longest"))))
 		# what `enter` saw: the output is short, and no comparison waits, or the branch on it comes
-		(define (waits which mem op) (list 'wa (is-short mem) (if (eq? which 'go) (waits-not mem op) (not-zero (at mem held)))))
-		(define given '((has "blb_has P") (keeps "yk_part P L K K yk_all") (links "Q → yw_links P L") (refuses "lc_refuses E") (sets "Q → is_set M ∧ is_set H")))
+		(define (waits which mem from x) (list 'wa (is-short mem) (if (eq? which 'go) (waits-not mem from x) (not-zero (at mem held)))))
+		(define item-M (at 'M 16))
+		(define given (ilist '(has "blb_has P") keeps-K '((links "Q → yw_links P L") (refuses "lc_refuses E") (sets "Q → is_set M ∧ is_set H"))))
 		(define classes (append '(P L K E J M H) (append run-names '(class))))
 		(define (givens-at ante facts memory)
 			(define up (up-of ante))
@@ -198,11 +210,11 @@
 						(by-theorem (known (cdr (assq name '((enter_133 . yu_enter_133) (enter_128 . yu_enter_128) (enter_123 . lw_held)))))
 							(cons (cons 'Q ante) (zip cons (names-at (block-of name)) args)) (givens-at ante (facts-at name 'M args) '(Lsyl anl k)) entered-leaf))
 					((go) (list 'Lsyl 'to_go (list 'iand (up-of ante)
-						(list 'iand (list 'iand (found ante (is-short 'M)) (let ((h (found ante (same (at 'M held) (num 0))))) (if h (list 'orld h) (list 'orrd (found ante (is-branch op-M)))))) (gathered ante (rest-at 'go 'M '(A)) '())))))
-					((flush) (list 'Lsyl 'to_flush (list 'iand (up-of ante) (gathered ante (list 'wa (waits 'flush 'M op-M) (rest-at 'flush 'M '(A))) '()))))
+						(list 'iand (list 'iand (found ante (is-short 'M)) (let ((h (found ante (same (at 'M held) (num 0))))) (if h (list 'orld h) (list 'orrd (list 'iand (found ante (is-branch op-M)) (let ((x (on-held 'M 'M item-M))) (list 'lw_eq_on (found ante (same (ilist 'yw_eq (num 64) (cdr x)) (num 1)))))))))) (gathered ante (rest-at 'go 'M '(A)) '())))))
+					((flush) (list 'Lsyl 'to_flush (list 'iand (up-of ante) (gathered ante (list 'wa (waits 'flush 'M 'M item-M) (rest-at 'flush 'M '(A))) '()))))
 					(else (error "loop-way: an end that isn't closed: " name)))))
 		(define entered-ends
-			(map (λ (which) (list (name-with "to_" which) (list 'wi (list 'wa 'Q (list 'wa (waits which 'M op-M) (rest-at which 'M '(A)))) (list 'wcel (state-at which 'M '(A)) V)))) '(go flush)))
+			(map (λ (which) (list (name-with "to_" which) (list 'wi (list 'wa 'Q (list 'wa (waits which 'M 'M item-M) (rest-at which 'M '(A)))) (list 'wcel (state-at which 'M '(A)) V)))) '(go flush)))
 		(define entered (vector 'lw_entered '() '() (append (map (λ (h) (list h #false)) '(has keeps links refuses sets k lt nz open)) entered-ends)))
 		(define F
 			(add-decls F
@@ -223,7 +235,7 @@
 		# --From `next_record_136` to `go`
 		# lw_any_BLOCK: the premise on all sets as one on the class N
 		(define n '(cv n))
-		(define (arrived which mem from rec x next) (list 'wa (came from mem rec x next) (list 'wa (waits which mem (list 'yw_get rec x)) (rest-at which mem '(A)))))
+		(define (arrived which mem from rec x next) (list 'wa (came from mem rec x next) (list 'wa (waits which mem rec x) (rest-at which mem '(A)))))
 		(define (any-of-sets which)
 			(define (ante mem) (arrived which mem 'M 'M 'X2 'X4))
 			(define (state mem) (state-at which mem '(A)))
@@ -261,6 +273,7 @@
 			(define out (memory-in state))
 			(define here (name-with "here_" end))
 			(define is (list 'lw_item_op (list 'Lsyl 'anr here)))
+			(define is-b (list 'lw_item_b (list 'Lsyl 'nat up) (list 'Lsyl 'anr here)))
 			(by-theorem entered (list (cons 'Q ante) (cons 'M out))
 				(list '(has . has) '(keeps . keeps) '(refuses . refuses) (cons 'links (list 'Lsyl 'links up)) (cons 'sets (list 'iand '(La1i set_is_set) (list 'Lsyl '(Lsyl anr sets) up)))
 					(cons 'k (gathered ante (facts-at 'enter out '(A)) '()))
@@ -270,7 +283,7 @@
 					(define which (block-in state2))
 					(list 'Lsyl (list '!! (name-with "lw_any_" which) 'n 'set_is_set (name-with "to_" which))
 						(list 'iand (list 'Lsyl up 'anl) (list 'iand (list 'Lsyl here 'anl)
-							(list 'iand (list 'iand '(Lsyl (Lsyl anl anl) anr) (if (eq? which 'go) (list 'lw_or_same (list 'Lsyl is 'anl) '(Lsyl (Lsyl anr anl) anr)) '(Lsyl (Lsyl anr anl) anr))) '(Lsyl anr anr))))))))
+							(list 'iand (list 'iand '(Lsyl (Lsyl anl anl) anr) (if (eq? which 'go) (list 'lw_or_same (list 'Lsyl is 'anl) (list 'Lsyl is-b 'anl) '(Lsyl (Lsyl anr anl) anr)) '(Lsyl (Lsyl anr anl) anr))) '(Lsyl anr anr))))))))
 		(define (end? h) (let ((s (symbol->string (car h)))) (and (> (string-length s) 3) (equal? (substring s 0 3) "to_"))))
 		(define copy (known 'lw_copy))
 		(define bits-A '(yb_bits (u40) A))
@@ -404,7 +417,7 @@
 							(shown (list 'wa (same next-place place-2) (list 'wa '(pNat X2) (all-of (map (λ (f) (within (off 'X2 f))) record-fields)))))
 							(shown-of (λ (x) (list 'Lsyl (found shown x) 'facts))))
 						(named 'lw_recorded 'local
-							(append (list '(Q wff) (append '(P L K E J M N H X2 X3 X4 X5) (append run-names '(class))) '(bound n set) '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") '(refuses "lc_refuses E")
+							(append (list '(Q wff) (append '(P L K E J M N H X2 X3 X4 X5) (append run-names '(class))) '(bound n set) '(has "blb_has P") keeps-K '(links "Q → yw_links P L") '(refuses "lc_refuses E")
 									'(sm "is_set M") '(sn "is_set N") '(sh "is_set H") (list 'l layer) (list 'in (text (list 'wi 'Q (list 'wcel at-next 'K)))) '(w "Q → lc_way M N A") '(mm "Q → yi_memory M") '(area "Q → ya_area M A blc_size_arena")
 									(list 'k (text (list 'wi 'Q recorded-facts)))) (append (on-op op-X) (map (λ (e) (list (car e) (text (cadr e)))) recorded-ends)))
 							(goes 'Q here)
@@ -422,7 +435,7 @@
 										(append
 											(map (λ (f) (let ((r (off 'X2 f))) (list (e-name f) (cat q (text (same (list 'yw_get 'N r) (list 'yw_get 'M r)))) (list 'lw_word_kept 'r1 'r2 (name-with "i" f))))) record-fields)
 											(list
-												(list 'Lsyl '(lc_to_if ym_pair_set)
+												(list 'Lsyl '(ob_to_if ym_pair_set)
 													(list 'exp
 														(by-theorem copied (list (cons 'Q Q4) (cons 'M 'N))
 															'((has . has) (keeps . keeps) (links . (Lsyl links anl)) (refuses . refuses) (sets . (La1i (iani sn sh))) (k . (Lsyl k anl))
@@ -434,7 +447,7 @@
 																		(list 'iand
 																			(append '(lw_came_from (Lsyl (Lsyl w anl) anl) (Lsyl anl anr)) (cons (list 'Lsyl (shown-of (same next-place place-2)) 'anl) (map (λ (f) (list 'Lsyl (e-name f) 'anl)) record-fields)))
 																			(list 'iand
-																				(list 'iand '(Lsyl (Lsyl anl anl) (Lsyl anr anr)) (if (eq? which 'go) '(lw_or_same (Lsyl e0 anl) (Lsyl (Lsyl anr anl) (Lsyl anr anr))) '(Lsyl (Lsyl anr anl) (Lsyl anr anr))))
+																				(list 'iand '(Lsyl (Lsyl anl anl) (Lsyl anr anr)) (if (eq? which 'go) '(lw_or_same (Lsyl e0 anl) (Lsyl e32 anl) (Lsyl (Lsyl anr anl) (Lsyl anr anr))) '(Lsyl (Lsyl anr anl) (Lsyl anr anr))))
 																				'(Lsyl anr (Lsyl anr anr))))))))))))))))))))
 		(define recorded (own 'lw_recorded '(n) '(has keeps links refuses sm sn sh l in w mm area k lt nz open) recorded-ends))
 
@@ -471,7 +484,7 @@
 			(add-decls F
 				(list
 					(named 'lw_way 'local
-						(append (list '(Q wff) classes '(bound n set) '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") '(refuses "lc_refuses E") '(sm "is_set M") '(sh "is_set H") (list 'l layer)
+						(append (list '(Q wff) classes '(bound n set) '(has "blb_has P") keeps-K '(links "Q → yw_links P L") '(refuses "lc_refuses E") '(sm "is_set M") '(sh "is_set H") (list 'l layer)
 								(list 'in (text (list 'wi 'Q (list 'wcel at-next 'K)))) (list 'k (text (list 'wi 'Q next-facts))) (list 'more (text (list 'wi 'Q (never (same rec-at '(yw_get M A)))))))
 							(append (on-op op-at-rec) (map (λ (e) (list (car e) (text (cadr e)))) (end-terms 'M 'M rec-at place-at-rec))))
 						(text (list 'wi 'Q (list 'yi_body 'P 'L V 'E (arguments-of (block-of 'next)) '(blb_next) 'M 'H)))

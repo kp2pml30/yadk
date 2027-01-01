@@ -1,0 +1,11 @@
+import "loop-body.mm0";
+
+--| The item is the record at `P` in the input, which is at `G` in `S`. `T` is behind it and its list
+def lc_taken (S G M A P T: class): wff = $ lc_item M A (yw_get S (pAdd G P)) (yw_get S (pAdd (pAdd G P) u8)) (yw_get S (pAdd (pAdd G P) u10)) (yw_get S (pAdd (pAdd G P) (Tb0 (Tb0 (Tb0 (Tb1 u1))))))
+  (yw_get S (pAdd (pAdd G P) u20)) (yw_get S (pAdd (pAdd G P) (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) (yw_get S (pAdd (pAdd G P) (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))) (yw_get S (pAdd (pAdd G P) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))))
+  (pAdd (pAdd G P) u40) ∧ T = pAdd (pAdd P u40) (pMul (yw_get S (pAdd (pAdd G P) u10)) u8) $;
+--| **The invariant at `go` and at `flush`**, in an open body: that of `next`, but the record at `next` then is the item now. `flush` may have written behind the check of `enter`
+def lc_go (O W Y F Z G A H B C U J S M: class) (.v .n .s .d .q .i .p .k .g .l .r .x: set): wff = $ ∃ v ∃ n ∃ s ∃ d ∃ q ∃ i (
+  (lc_state O W Y F Z G A H B C U J M v n s d q i u1 ∧ paLT i (pAdd blc_most u1000)) ∧ ∃ p ∃ k ∃ g ∃ l ∃ r ∃ x (
+    ((pNat p ∧ lc_taken S G M A p q) ∧ (lc_body O W Y F v n k g p d ∧ lc_held M A k g l x)) ∧
+      ((rl_regs M A r ∧ rbe_Regs r) ∧ lc_open W M A H B C U Z s v d (single_class (rbe_node l r x i))))) $;

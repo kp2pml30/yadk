@@ -1,0 +1,53 @@
+# The states of the calls by these contracts are in `ob_K`, outside of which the program doesn't keep the class of layer 1
+#
+#   (block-inside NAME)             lg_NAME: all states of the block NAME are in `ob_K`
+#   (inside-theorem CLASS PARTS)    lg_CLASS: so are those of CLASS, the states of a call, which is the union of PARTS: blocks and such classes
+(define-library (backend baseline proof regs-inside)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (model amd64 mem sem) bkM-nat bkM-ne)
+		(only (backend baseline proof log) lemma)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof states) number-of-block name-with)
+		(only (backend baseline proof open-blocks) beyond)
+		(prefix (only (backend baseline proof open-fill) F) backend/baseline/proof/open-fill:))
+	(export F block-inside)
+	(begin
+		(define F (unit "backend/baseline/proof/regs-inside"))
+		(import-unit F backend/baseline/proof/open-fill:F)
+		(define cat string-append)
+		(define K "(ob_K A Out End)")
+
+		(define (block-inside name)
+			(define b (cat "bln_" (symbol->string name)))
+			(define (is-not n) (bkM-ne (number-of-block name) (number-of-block n)))
+			(define (any ns) (let ((one (cat b " = bln_" (symbol->string (car ns))))) (if (null? (cdr ns)) one (cat one " ∨ (" (any (cdr ns)) ")"))))
+			(apply lemma
+				(append (list (name-with "lg_" name) 'local '((A Out End class)) (cat "yp_in " b " ⊆ " K))
+					(append (map (λ (n) (list (name-with "n_" n) (cat "¬ " b " = bln_" (symbol->string n)) (is-not n))) beyond)
+						(list
+							(list 'o (cat "ob_beyond " b " → " (any beyond)) 'Lid)
+							(list 'nb (cat "¬ ob_beyond " b) (ilist 'by 'taut 'o (map (λ (n) (name-with "n_" n)) beyond)))
+							(list 'ob_K_block (list 'ax_mp (bkM-nat (number-of-block name)) 'yn_number) 'nb (is-not 'resolve) (is-not 'sink_block_246) (is-not 'free_43)))))))
+		(define (inside-theorem class parts)
+			(lemma (name-with "lg_" class) 'local '((A Out End class)) (cat (symbol->string class) " ⊆ " K)
+				(list 'i (cat "T. → " (symbol->string class) " ⊆ " K)
+					(let loop ((ps parts)) (let ((one (list 'La1i (name-with "lg_" (car ps))))) (if (null? (cdr ps)) one (list 'yz_into_and one (loop (cdr ps)))))))
+				'(ax_mp tru i)))
+		(define calls
+			'((rl_const_in emit_constant emit_constant_27 emit_constant_7)
+				(rl_label_in emit_label emit_label_29 emit_label_15)
+				(rl_fetch_in rl_const_in rl_label_in fetch fetch_107 fetch_64 fetch_96 fetch_87 fetch_30)
+				(rl_move_in rl_fetch_in move move_60 move_55 move_20)
+				(rl_alu_in rl_const_in rl_label_in alu alu_190 alu_114 alu_177 alu_26)
+				(rl_narrow_in narrow narrow_7)
+				(yp_assign_in assign assign_14)
+				(yp_evict_in yp_assign_in evict_75 evict_70 evict_21)
+				(rl_evict_in evict yp_evict_in)
+				(rl_take_in rl_evict_in take take_13)
+				(rl_given_in yp_assign_in given given_41 given_36)
+				(rl_back_in back free_67)))
+		(define call-blocks (foldr (λ (c r) (append (filter (λ (p) (not (assq p calls))) (cdr c)) r)) '() calls))
+		(define F (add-decls F (append (map block-inside (append call-blocks '(each free_48 free_22 free))) (map (λ (c) (inside-theorem (car c) (cdr c))) calls))))
+		))

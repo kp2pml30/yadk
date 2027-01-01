@@ -1,6 +1,6 @@
 # From `go` to the block of the item's row
 #
-#   (row-theorems BLOCKS)     lw_row_BLOCK: the state at `go` with this op is in `lc_to` if the one at BLOCK is, where layer 1 has its facts
+#   (row-theorems BLOCKS)     lw_row_BLOCK: the state at `go` with this op is in `ob_to` if the one at BLOCK is, where layer 1 has its facts
 (define-library (backend baseline proof loop-row)
 	(import (owl toplevel)
 		(core file)
@@ -15,6 +15,8 @@
 		(only (backend baseline proof states) name-with parameters-of arguments-of variables-of sets types-of block-name)
 		(only (backend baseline proof closed) block-of set-of-block set-of-list list-proof member-proof)
 		(only (backend baseline proof regs-calls) field-at in-arena)
+		(only (backend baseline proof loop-walks) rows)
+		(only (backend baseline proof loop-inside) keeps-K)
 		(only (backend baseline proof loop-known) known-theorems known-text)
 		(only (backend baseline proof loop-way) run V layer found facts-at state-at goes at same not-left bits-A)
 		(prefix (only (backend baseline proof rows) F) backend/baseline/proof/rows:)
@@ -49,7 +51,7 @@
 			(apply lemma
 				(append
 					(list (name-with "lw_row_" block) 'local
-						(list '(Q wff) (append '(P L K E J N H) (append run-names '(class))) '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") '(alone "Q → yw_alone L")
+						(list '(Q wff) (append '(P L K E J N H) (append run-names '(class))) '(has "blb_has P") keeps-K '(links "Q → yw_links P L") '(alone "Q → yw_alone L")
 							'(sn "is_set N") '(sh "is_set H") (list 'l layer) '(rows "yj_rows L Source A") (list 'k (text (list 'wi 'Q go-facts)))
 							'(i "Q → yw_get N (pAdd A #16) = pAdd A #24") (list 'o (cat "Q → yw_get N (pAdd A #24) = #" (dec k)))
 							(list 'to (cat "Q ∧ (" (known-here block) ") → " (text (list 'wcel there V)))))
@@ -70,14 +72,14 @@
 						(list 'item "Q → ya_word N (pAdd A #16) u8 (pAdd A #24)" (list 'yv_word_is 'i (list 'yz_get 'm (area-of 16 8))))
 						(list 'op (cat "Q → ya_word N (pAdd A #24) u8 #" (dec k)) (list 'yv_word_is 'o (list 'yz_get 'm (area-of 24 8))))
 						(list 'on (cat q (text (list 'wcel there V)))
-							(list 'Lsyl '(lc_to_if ym_pair_set)
+							(list 'Lsyl '(ob_to_if ym_pair_set)
 								(list 'exp (list 'Lsyl 'to (list 'iand '(Lsyl anl anl) (list 'Lsyl (list 'ax_mp 'l (ilist '!! (name-with "lk_" block) (append (sets (variables-of b)) '(sn sh)))) 'anr))))))
 						(list 'body (cat q (text (list 'yi_body 'P 'L V 'E (arguments-of go) '(blb_go) 'N 'H)))
 							(list '!! 'yw_go 'n 'has (list 'yg_env (list-proof (parameters-of go))) (old 'm) (list 'yg_is (member-proof 1) (old 'b)) (old 'area) (old 'item) (old (area-of 24 128)) (old 'op)
 								(list 'La1i (bkM-lt k 141)) 'w (list (name-with "yv_target_" block) 'has (old 'links) (old 'alone)) 'on))
 						(list 'at (cat "pr bln_go (pr (" (text (types-of go)) ") blb_go) ∈ P") '(ax_mp has blb_at_go))
-						(list 'Lsyl '(lc_to_if ym_pair_set)
-							(list 'exp (list 'lc_to_block (set-of-block 'go) (set-of-list (arguments-of go)) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'ym_pair_set 'keeps 'at (old 'links) '(La1i (iani sn sh)) 'body)))))))
+						(list 'Lsyl '(ob_to_if ym_pair_set)
+							(list 'exp (list 'ob_to_block (set-of-block 'go) (set-of-list (arguments-of go)) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'ym_pair_set 'keeps 'at (old 'links) '(La1i (iani sn sh)) '(lc_there lg_go) 'body)))))))
 		(define (row-theorems blocks) (append (list (not-left 'go)) (append (known-theorems blocks) (map row-theorem blocks))))
-		(define F (add-decls F (row-theorems '(sink_const sink_add sink_exit))))
+		(define F (add-decls F (row-theorems (map car rows))))
 		))

@@ -1,9 +1,9 @@
-# Steps of the run as states in `lc_to`, from `yc_BLOCK`
+# Steps of the run as states in `ob_to`, from `yc_BLOCK`
 #
 #   (step-theorems DECLS NAMES)     for each of NAMES yd_BLOCK, what the body does with `k`, all that layer 1 has at its start in the form in which the ends have it, and yu_BLOCK,
-#                                   that the state at the block is in `lc_to` if those at the ends, `to_*`, are
+#                                   that the state at the block is in `ob_to` if those at the ends, `to_*`, are
 #   (loop-theorems NAME VARYING)    for the block NAME, the head of a loop where the parameters VARYING, perhaps with M, change: lc_at_NAME, the class of its states with what layer 1
-#                                   has there, yl_NAME, that such a state is in `lc_to` if its body goes to `lc_at_NAME` or there, and yl_NAME_again for the way back
+#                                   has there, yl_NAME, that such a state is in `ob_to` if its body goes to `lc_at_NAME` or there, and yl_NAME_again for the way back
 #   (state-text NAME ARGS M)        the state of the block NAME with the trace H, where ARGS and M are texts; (facts-text NAME ARGS M) is what layer 1 has there
 (define-library (backend baseline proof loop-steps)
 	(import (owl toplevel)
@@ -14,21 +14,24 @@
 		(only (backend baseline proof formulas) add-decls run-names)
 		(only (backend baseline proof states) name-with name-of theorem all-of parameters-of arguments-of types-of block-name parts-of ok-of set-of)
 		(only (backend baseline proof closed) list-proof member-proof set-of-block set-of-list block-of picked)
+		(only (backend baseline proof loop-walks) way-blocks row-blocks)
+		(only (backend baseline proof loop-inside) keeps-K to-K)
 		(prefix (only (backend baseline proof members) F) backend/baseline/proof/members:)
-		(prefix (only (backend baseline proof loop-to) F) backend/baseline/proof/loop-to:)
+		(prefix (only (backend baseline proof loop-inside) F) backend/baseline/proof/loop-inside:)
 		(prefix (only (backend baseline proof loop-walks) F) backend/baseline/proof/loop-walks:))
 	(export F step-theorems loop-theorems state-text facts-text run-text)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-steps"))
 		(import-unit F backend/baseline/proof/members:F)
-		(import-unit F backend/baseline/proof/loop-to:F)
+		(import-unit F backend/baseline/proof/loop-inside:F)
 		(import-unit F backend/baseline/proof/loop-walks:F)
 		(define str string-append)
 		(define text term->text)
 		(define run-text (foldr (λ (x r) (str " " (symbol->string x) r)) "" run-names))
 		(define (types-set xs) (list 'yz_set_from1 (foldr (λ (_ r) (list 'yz_set_cons 'ym_pair_set r)) '(ax_mp pZeroNat yn_number) xs)))
-		(define goal-class '(lc_to P L K E J))
-		(define given '((has "blb_has P") (keeps "yk_part P L K K yk_all") (links "Q → yw_links P L") (sets "Q → is_set M ∧ is_set H")))
+		(define goal-class to-K)
+		(define (goes-to j) (append '(ob_to P L K (ob_K A Out End) E) (list j)))
+		(define given (ilist '(has "blb_has P") keeps-K '((links "Q → yw_links P L") (sets "Q → is_set M ∧ is_set H"))))
 
 		(define (names-of b) (map cadr (parameters-of b)))
 		(define (state-of b) (list 'pair (block-name b) (list 'pair (arguments-of b) '(pair M H))))
@@ -68,12 +71,12 @@
 					(text (list 'wi 'Q (list 'yi_body 'P 'L 'I 'F args blb 'M 'H)))
 					(list ':steps (ilist '!! (name-with "yc_" name) (append (vector-ref walk 2) (map proof-of (vector-ref walk 3))))))
 				(theorem (name-with "yu_" name) 'local
-					(append (list '(Q wff) (append (classes-of walk '(I F)) '(K J class)) (cons 'bound bound)) (append given (cons k (ends-by (list (cons 'E args) (cons 'I goal-class) (cons 'F 'E))))))
+					(append (list '(Q wff) (append (classes-of walk '(I F K J A Out End)) '(K J A Out End class)) (cons 'bound bound)) (append given (cons k (ends-by (list (cons 'E args) (cons 'I goal-class) (cons 'F 'E))))))
 					(text (list 'wi 'Q (list 'wcel (state-of b) goal-class)))
 					(list ':steps
 						(list 'body (body goal-class) (ilist '!! (name-with "yd_" name) (append (vector-ref walk 2) (ilist 'has 'links 'k (map car ends)))))
 						(list 'at (text (list 'wcel (list 'pr (block-name b) (list 'pr (types-of b) blb)) 'P)) (list 'ax_mp 'has (name-with "blb_at_" name)))
-						(list 'lc_to_block (set-of-block name) (set-of-list args) (types-set xs) 'ym_pair_set 'keeps 'at 'links 'sets 'body)))))
+						(list 'ob_to_block (set-of-block name) (set-of-list args) (types-set xs) 'ym_pair_set 'keeps 'at 'links 'sets (list 'lc_there (name-with "lg_" name)) 'body)))))
 		(define (step-theorems decls names) (foldr (λ (n r) (append (step-theorem decls n) r)) '() names))
 
 		# --Loops
@@ -96,12 +99,13 @@
 			(define context (text (fold (λ (c e) (list 'wa c e)) 'Q equations)))
 			(define same (list 'wceq state (replaced state of-set)))
 			(define inner (list 'wa same ok-set))
+			(define inner-x (list 'wa (list 'wceq '(cv x) (replaced state of-set)) ok-set))
 			(define everything (append fixed (append varying '(class))))
 			(define k (list 'k (text (list 'wi 'Q facts))))
 			(define (is-set x) (list (name-with "s" x) (text (list 'wi 'Q (list 'is_set x))) (if (eq? x 'M) 'm (list 'yg_bits_set (list 'Lsyl (picked facts (λ (t) (and (eq? (car t) 'yb_bits) (eq? (caddr t) x)))) 'k)))))
 			(define put (let loop ((xs varying) (q 'Lid)) (if (null? xs) 'in (list '!! 'yg_put (caddr (assq (car xs) set-of)) q (name-with "s" (car xs)) (loop (cdr xs) (list 'Lsyl q 'anl))))))
 			(define blb (list (name-with "blb_" name)))
-			(define body (list 'yi_body 'P 'L (list 'lc_to 'P 'L 'K 'E there) 'E (replaced (arguments-of b) of-set) blb (replaced 'M of-set) 'H))
+			(define body (list 'yi_body 'P 'L (goes-to there) 'E (replaced (arguments-of b) of-set) blb (replaced 'M of-set) 'H))
 			(define (named which) (name-with which name))
 			(list
 				(list 'def (car W) 'pub (def-text (car W) (append binders (list (cons 'dummy (cons 'x (append vs '(set)))))) 'class (str "{x | " (some '(cv x)) "}")) #false)
@@ -129,8 +133,8 @@
 				(theorem (named "yl_part_") 'local
 					(append (list '(Q wff) (append '(P L K E J) (append fixed '(class))) (cons 'bound (append vs '(x set))))
 						(list '(has "blb_has P") '(links "Q → yw_links P L") (list 'sets (text (list 'wi (list 'wa 'Q (replaced facts of-set)) (list 'wa (list 'is_set (replaced 'M of-set)) '(is_set H))))) (list 'body (text (list 'wi (list 'wa 'Q (replaced facts of-set)) body)))))
-					(text (list 'wi 'Q (list 'yk_part 'P 'L (list 'inter_class 'K W) (list 'lc_to 'P 'L 'K 'E there) 'E)))
-					(let* ((S (text (list 'wceq '(cv x) (replaced state of-set)))) (V (list 'lc_to 'P 'L 'K 'E there)) (goal (text (list 'yk_state 'P 'L V 'E '(cv x)))) (at (text (list 'wcel (list 'pr (block-name b) (list 'pr (types-of b) blb)) 'P)))
+					(text (list 'wi 'Q (list 'yk_part 'P 'L (list 'inter_class 'K W) (goes-to there) 'E)))
+					(let* ((S (text (list 'wceq '(cv x) (replaced state of-set)))) (V (goes-to there)) (goal (text (list 'yk_state 'P 'L V 'E '(cv x)))) (at (text (list 'wcel (list 'pr (block-name b) (list 'pr (types-of b) blb)) 'P)))
 							(m (text (list 'wa (list 'is_set (replaced 'M of-set)) '(is_set H)))))
 						(cons ':steps
 							(append
@@ -150,36 +154,45 @@
 									(list
 										(list 'r (str "Q → x ∈ " (text (list 'inter_class 'K W)) " → " goal) (list 'by 'taut 'n 'i (name-with "g" (length vs))))
 										'(!! yk_part_of x r)))))))
+				# the states at its head are in `ob_K`
+				(theorem (named "yl_there_") 'local (append (list (append '(L K) (append fixed '(class))) (cons 'bound (append vs '(x set))))) (str (text (list 'inter_class 'K W)) " ⊆ (ob_K A Out End)")
+					(cons ':steps
+						(let loop ((ws (reverse vs)) (i 1) (inner '()) (last 'g0)
+								(r (list (list 'g0 (str (text inner-x) " → x ∈ (ob_K A Out End)") '(Lsyl at anl)) (list 'at (str (text (list 'wceq '(cv x) (replaced state of-set))) " → x ∈ (ob_K A Out End)") (list 'lc_there_as (named "lg_")))
+									(list 'i (str (text (list 'wcel '(cv x) W)) " ↔ " (some '(cv x))) (ilist '!! (named "yl_is_") vs)))))
+							(if (null? ws)
+								(reverse (ilist '(!! lc_loop_there x h) (list 'h (str (text (list 'wcel '(cv x) W)) " → x ∈ (ob_K A Out End)") (list 'by 'taut 'i last)) r))
+								(let ((inner (cons (car ws) inner)) (g (name-with "g" i)))
+									(loop (cdr ws) (+ i 1) inner g
+										(cons (list g (str "(" (foldr (λ (v r) (str "∃ " (symbol->string v) " " r)) "" inner) "(" (text inner-x) ")) → x ∈ (ob_K A Out End)") (list '!! 'eex (car ws) last)) r)))))))
 				(theorem (named "yl_") 'local
 					(append (list '(Q wff) (append '(P L K E J) everything) (cons 'bound (append vs '(x set))))
-						(list '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") (list 'sets (text (list 'wi (list 'wa 'Q (replaced facts of-set)) (list 'wa (list 'is_set (replaced 'M of-set)) '(is_set H)))))
+						(list '(has "blb_has P") keeps-K '(links "Q → yw_links P L") (list 'sets (text (list 'wi (list 'wa 'Q (replaced facts of-set)) (list 'wa (list 'is_set (replaced 'M of-set)) '(is_set H)))))
 							'(m "Q → is_set M") k (list 'body (text (list 'wi (list 'wa 'Q (replaced facts of-set)) body)))))
 					(text (list 'wi 'Q (list 'wcel state goal-class)))
 					(list ':steps
-						(list 'p (text (list 'wi 'Q (list 'yk_part 'P 'L (list 'inter_class 'K W) (list 'lc_to 'P 'L 'K 'E there) 'E))) (ilist '!! (named "yl_part_") (append vs '(x has links sets body))))
-						(list 'l (str "yk_part P L K K yk_all → " (text (list 'yk_part 'P 'L (list 'inter_class 'K W) (list 'lc_to 'P 'L 'K 'E there) 'E)) " → " (text W) " ⊆ " (text goal-class)) 'lc_to_loop)
+						(list 'p (text (list 'wi 'Q (list 'yk_part 'P 'L (list 'inter_class 'K W) (goes-to there) 'E))) (ilist '!! (named "yl_part_") (append vs '(x has links sets body))))
+						(list 'in (str (text (list 'inter_class 'K W)) " ⊆ (ob_K A Out End)") (ilist '!! (named "yl_there_") (append vs '(x))))
+						(list 'l (str (cadr keeps-K) " ∧ " (text (list 'inter_class 'K W)) " ⊆ (ob_K A Out End) → " (text (list 'yk_part 'P 'L (list 'inter_class 'K W) (goes-to there) 'E)) " → " (text W) " ⊆ " (text goal-class)) 'ob_to_loop)
 						(list 'i (text (list 'wi 'Q (list 'wcel state W))) (ilist '!! (named "yl_in_") (append vs '(x m k))))
 						(list 's (str (text W) " ⊆ " (text goal-class) " → " (text (list 'wcel state W)) " → " (text (list 'wcel state goal-class))) '(yp_sub ym_pair_set))
-						'(by taut keeps p l i s)))
+						'(by taut keeps in p l i s)))
 				(theorem (name-with (str "yl_" (symbol->string name)) "_again") 'local
 					(list '(Q wff) (append '(P L K E V) everything) (cons 'bound (append vs '(x set))) '(m "Q → is_set M") k)
-					(text (list 'wi 'Q (list 'wcel state (list 'lc_to 'P 'L 'K 'E (list 'union_class W 'V)))))
+					(text (list 'wi 'Q (list 'wcel state (goes-to (list 'union_class W 'V)))))
 					(list ':steps
 						(list 'i (text (list 'wi 'Q (list 'wcel state W))) (ilist '!! (named "yl_in_") (append vs '(x m k))))
-						(list 'a (str (text W) " ⊆ " (text (list 'lc_to 'P 'L 'K 'E (list 'union_class W 'V)))) 'lc_loop_again)
+						(list 'a (str (text W) " ⊆ " (text (goes-to (list 'union_class W 'V)))) 'ob_loop_again)
 						'(Lsyl (ax_mp a (yp_sub ym_pair_set)) i)))))
 
 		# from the loop to what is done already
 		(define F
 			(add-decls F
 				(list
-					(theorem 'yl_done 'local '((Q wff) (P L K E W V X class) (x "is_set X") (h "Q → X ∈ V")) "Q → X ∈ lc_to P L K E (union_class W V)"
-						'(:steps (a "V ⊆ lc_to P L K E (union_class W V)" lc_loop_done) (Lsyl (ax_mp a (yp_sub x)) h))))))
+					(theorem 'yl_done 'local '((Q wff) (P L K G E W V X class) (x "is_set X") (h "Q → X ∈ V")) "Q → X ∈ ob_to P L K G E (union_class W V)"
+						'(:steps (a "V ⊆ ob_to P L K G E (union_class W V)" ob_loop_done) (Lsyl (ax_mp a (yp_sub x)) h))))))
 		(define F
 			(add-decls F
-				(step-theorems (get backend/baseline/proof/loop-walks:F 'decls '())
-					'(next next_record next_record_384 next_record_372 next_record_259 unused next_record_50 next_record_248 next_record_228 next_record_148 types next_record_136 next_record_127
-						refused digits refused_18 enter enter_141 enter_133 enter_128 enter_123 enter_105 enter_94 enter_87 ended
-						sink_const sink_const_39 sink_add sink_add_78 sink_add_83 sink_add_88 sink_add_97 sink_add_106 sink_add_112 sink_exit sink_exit_26))))
+				(step-theorems (get backend/baseline/proof/loop-walks:F 'decls '()) (append way-blocks row-blocks))))
 		(define F (add-decls F (foldr (λ (l r) (append (loop-theorems (car l) (cdr l)) r)) '() '((unused X1 X2) (types X1) (digits X1 X2 X3 M)))))
 		))

@@ -13,6 +13,7 @@
 		(only (backend baseline proof safe) fact-theorem)
 		(only (backend baseline proof states) sets variables-of)
 		(only (backend baseline proof closed) block-of set-of-block)
+		(only (backend baseline proof loop-inside) keeps-All to-All)
 		(only (backend baseline proof loop-gone) run-text)
 		(prefix (only (backend baseline proof loop-start) F) backend/baseline/proof/loop-start:)
 		(prefix (only (backend baseline proof loop-const-walk) F) backend/baseline/proof/loop-const-walk:))
@@ -25,12 +26,12 @@
 		(define (hidden d) (ilist (car d) (cadr d) 'local (cdddr d)))
 		(define (f m x) (cat "(yp_field " m " A blf_" x ")"))
 		(define (next m) (cat "pair bln_next (pair (yp_1 A) (pair " m " Tr))"))
-		(define goal "lc_to P L All Exit Ends")
+		(define goal to-All)
 		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 z17))
 		(define classes '(P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M class))
 		# what the compiler is, and the run up to here
 		(define given
-			(list '(has "blb_has P") '(keeps "yk_part P L All All yk_all") '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(su "is_set M") '(sh "is_set Tr") (list 'l (cat "lc_layer All L A" run-text)) '(rows "yj_rows L Source A")
+			(list '(has "blb_has P") keeps-All '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(su "is_set M") '(sh "is_set Tr") (list 'l (cat "lc_layer All L A" run-text)) '(rows "yj_rows L Source A")
 				'(src "yi_memory Source") '(ob "bytes_seq O Y") '(i0 "lc_moved O In Source ∧ Stop = pAdd In Y") '(bl "Q → pr z1 z3 ∈ W → word_below (natv Z) z1") (list 'inn (cat "Q → " (next "M") " ∈ All"))))
 		(define at-op (list '(hm "Q → yp_field M A blf_held = mz") '(hd "Q → yw_get M (yw_get M (pAdd A #8)) = #1")))
 		(define to (list 'to (cat "Q ∧ ((yi_memory q ∧ yv_state q A" run-text ") ∧ (lc_next O W Y F Z In A H B C U J q ∧ " (next "q") " ∈ All)) → " (next "q") " ∈ " goal)))
