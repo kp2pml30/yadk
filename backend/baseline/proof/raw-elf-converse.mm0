@@ -1,0 +1,8 @@
+import "raw-elf-ready.mm0";
+import "../../../model/yair/raw/sequential.mm0";
+
+--| The layout in the sequential witness is the one checked for this program
+theorem rbe_reachedTrace (W: class) (l h: set):
+  $ (ym_wf W (adjoin_class empty_class (pair u1 mz)) empty_class ∧ yb_layout W l ∧
+    ¬ ym_ub W (adjoin_class empty_class (pair u1 mz)) empty_class) ∧ rbe_Reached W l h →
+    h ∈ ym_traces W (adjoin_class empty_class (pair u1 mz)) empty_class $;

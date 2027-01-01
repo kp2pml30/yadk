@@ -1,0 +1,23 @@
+import "raw-elf-update.mm0";
+import "raw-elf-exithistory.mm0";
+import "../../amd64-baseline/proof/goes.mm0";
+
+theorem rbe_landReady (W E L Ls Z: class) (a h: set):
+  $ a ∈ rbe_Ready W E L Ls Z h →
+    rbe_Reached W L h ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z h) a $;
+theorem rbe_landLive (W E L Ls Z: class) (s g d c t n k m h S D I a R K: set):
+  $ rbe_Raw W L s g d c t n k m h ∧ rbe_Head W E L Ls Z k S D I g m a R K →
+    rbe_Reached W L h ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z h) a $;
+
+--| The return move lands at the child PC, not at the syscall
+theorem rbe_landGo (W E L Ls Z: class) (s g d c t n k m h S D I p R K: set):
+  $ (rbe_Raw W L s g d c t n k m h ∧ rbe_Code W E L Ls Z k S D I) ∧
+    ((p = x_addr I ∧ abl_set (x_len E) E Ls sx_Nil K) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) g m R K ∧ abl_widths D g)) →
+    abl_go (x_len E) (rbe_Ready W E L Ls Z h) p R K $;
+
+--| The exit log belongs to the new history, which need not be running
+theorem rbe_landExit (W E L Ls Z V B: class) (s g d c t n k m h u r a: set):
+  $ (a = mz ∧ rbe_Raw W L s g d c t n k m h) ∧
+    (u = ym_state g d c mz (bytes_cat t n (ym_emit h V B c)) (pAdd n u2) mz ∧ yq_at W L mz empty_class u m r) →
+    rbe_Reached W L r ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z r) a $;

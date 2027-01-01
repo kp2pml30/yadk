@@ -1,0 +1,17 @@
+import "raw-elf-good.mm0";
+
+--| Read the induction hypothesis at computed nodes as well as set variables
+theorem rbe_ihSupport (W E L Ls Z: class) (r: set) {z: set}:
+  $ ∀ z (z ∈_set r → z ∈_class rbe_Good W E L Ls Z) → r ⊆ rbe_Good W E L Ls Z $;
+theorem rbe_ihDerived (W E L Ls Z P: class):
+  $ P ⊆ rbe_Good W E L Ls Z → P ⊆ rbe_Derived W E L Ls Z $;
+theorem rbe_ihCode (W E L Ls Z P U A B J: class):
+  $ P ⊆ rbe_Good W E L Ls Z ∧ rbe_node U A B J ∈ P → rbe_Code W E L Ls Z U A B J $;
+theorem rbe_ihNode (P U A B J: class) (k S D I: set):
+  $ (k = U ∧ S = A) ∧ (D = B ∧ I = J) → rbe_node U A B J ∈ P → rbe_node k S D I ∈ P $;
+
+--| A child uses its own raw configuration, machine and history
+theorem rbe_ihCut (W E L Ls Z P: class) {s g d c t n k m h S D I a R K: set}:
+  $ (P ⊆ rbe_Good W E L Ls Z ∧ rbe_node k S D I ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ (rbe_Raw W L s g d c t n k m h ∧ rbe_Head W E L Ls Z k S D I g m a R K)) →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $;
