@@ -1,0 +1,4 @@
+import "loop-steps.mm0";
+
+--| A refusal may come at any time: nothing is said of the exits with 1
+def lc_refuses (E: class) (.m .h: set): wff = $ ∀ m ∀ h pair u1 (pair m h) ∈ E $;
