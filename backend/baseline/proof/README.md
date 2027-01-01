@@ -124,10 +124,11 @@ That an op keeps it, from `next` to `next` in an open body when no comparison wa
 `lc_layer` and `keeps` are `ob_layer` and `ob_layer_keeps`. The units `loop-*`, each with its theorems in its first lines:
 
 - **The form without the compiler:** `open`, `read`, `octets`
-- **From `next` to a row, for all ops:** `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
+- **From `next` to a row, for all ops:** `to`, `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
 - **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
 - **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body
+- **At `go` and `flush`, for all ops:** `go` has the invariant where the record is read, `lc_go`. `enter`: from `next` the run comes to `go`, where no comparison waits or the record is the branch on it, or to `flush`, where one waits, and `lc_go` holds there. The ops don't use it yet
 - **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`
 
 ## From `compile` to the 1st `next`
