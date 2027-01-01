@@ -1,0 +1,5 @@
+import "raw-elf-code.mm0";
+
+--| Naming the file, layout and block count does not change the rules for code
+theorem lce_rules (W E F L T Ls Z N: class):
+  $ E = F ∧ (L = T ∧ Z = N) → rbe_Rules W E L Ls Z = rbe_Rules W F T Ls N $;
