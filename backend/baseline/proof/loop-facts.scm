@@ -80,7 +80,7 @@
 				(list 'wa (up 'Opens_end (at "open")) (up 'End (list 'pAdd 'Out (num 64))))
 				(list 'wa (up (at "pos") (list 'pAdd 'Out (num 64))) (up 'End (at "pos")))
 				(list 'wa (same (at "opens") 'Opens) (list 'wa (same (at "out") 'Out) (same (at "blocks") 'Blocks)))
-				(list 'wa (list 'yl_div (num 24) 'Opens_end (at "change")) (list 'pNat (at "last_block")))))
+				(list 'wa (list 'yl_div (num 24) 'Opens_end (at "change")) (list 'wa (list 'pNat (at "last_block")) (up 'Opens_end 'Opens)))))
 		(define (hidden d) (ilist (car d) (cadr d) 'local (cdddr d)))
 		(define F
 			(add-decls F
