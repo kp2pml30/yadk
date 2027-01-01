@@ -70,7 +70,7 @@
 		(define behind-hyps (list (list 'be (cat "Q → ¬ paLT End " one-more)) (list 'nr (cat "Q → ll_near H " one-more))))
 		(define F
 			(add-decls F
-				(append (let ((ts (idle-theorems '("queue" 12832 104)))) (list (car ts) (caddr ts))) # without `lc_free_`: `rl_regs` is in it
+				(append (let ((ts (idle-theorems '("queue" 12832 104)))) (append (idle-theorems '("frames" 15688 712)) (list (car ts) (caddr ts)))) # without `lc_free_`: `rl_regs` is in it
 				(list
 					(lemma 'lc_same_pos 'local
 						(list '(Q wff) '(M N A H End class) (list 'ps (cat "Q → " (same "pos" "N" "M"))) (list 'ne (cat "Q → (pNat " (pos "M") " ∧ ¬ paLT End " (pos "M") ") ∧ ll_near H " (pos "M"))))
@@ -92,7 +92,7 @@
 									(list 'ch (cat "Q → " (same "change" "N" "M")) '(yv_alike_at (!! lc_idle_keeps_change p a lay mm sa) (yv_inside_is (by taut nb nd) (by taut nb nd cr) (by taut nb ce))))
 									(list 'ff (cat "Q → " (fit "N")) '(!! lc_fit_then k n fi (Lsyl anl gg) (Lsyl anl sm) sa ch (iand nn (iand up be))))
 									'(iand gg (iand ff ch))))))
-					(step "evict" '(("evict_frame" 16264 16))) (step "queue" '(("queue" 12832 104) ("assign_frame" 15816 8)))
+					(step "frames" '(("frames" 15688 712))) (step "evict" '(("evict_frame" 16264 16))) (step "queue" '(("queue" 12832 104) ("assign_frame" 15816 8)))
 					(lemma 'lc_emit_writes 'local '((Q wff) (X Y V class) (bound a set)) "Q → union_class X (union_class Y V) ⊆ union_class Y (union_class V (union_class X empty_class))"
 						'(u1 "a ∈ union_class X (union_class Y V) ↔ a ∈ X ∨ a ∈ union_class Y V" in_union) '(u2 "a ∈ union_class Y V ↔ a ∈ Y ∨ a ∈ V" in_union) '(u3 "a ∈ union_class Y (union_class V (union_class X empty_class)) ↔ a ∈ Y ∨ a ∈ union_class V (union_class X empty_class)" in_union)
 						'(u4 "a ∈ union_class V (union_class X empty_class) ↔ a ∈ V ∨ a ∈ union_class X empty_class" in_union) '(u5 "a ∈ union_class X empty_class ↔ a ∈ X ∨ a ∈ empty_class" in_union)

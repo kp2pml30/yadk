@@ -1,0 +1,4 @@
+import "loop-calls.mm0";
+
+--| From `D`, the memory at the start of a row, to `N`: the instructions `G` were written from the octet `I` of the output on, `T` octets at most, and the registers are `R`
+def lc_ran (D N A C U J Z K H B S G I T R: class) (.o .j: set): wff = $ (rl_regs N A R ∧ sx_isList sxt_Ins G) ∧ ∃ o ∃ j lc_piece D N A C U J Z K H B S o G I j T $;

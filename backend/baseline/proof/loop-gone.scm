@@ -94,9 +94,9 @@
 					(lemma 'lc_arena_at 'local '((Q wff) (M A C End class) (p "Q → yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C End") (n "Q → pNat A")) "Q → ya_area M A blc_size_arena"
 						(list 'na "pNat blc_size_arena" (bkM-nat 234752)) '(a1 "pNat A → pNat blc_size_arena → pNat (pAdd A blc_size_arena)" pAddNat) '(i1 "pNat A → ¬ paLT A A" ordIrrefl) '(i2 "pNat (pAdd A blc_size_arena) → ¬ paLT (pAdd A blc_size_arena) (pAdd A blc_size_arena)" ordIrrefl)
 						'(yv_piece_in na (Lsyl anl p) n (Lsyl i1 n) (by taut n na a1 i2)))
-					(lemma 'lc_can_at 'local (list '(Q wff) '(M A In Stop C Z U J H End class) (list 'w (cat "Q → " (laid-text "M"))) (list 'pp (cat "Q → " pieces)) (list 'r (cat "Q → ¬ paLT H " room))) "Q → rl_can M A mz #24"
+					(lemma 'lc_can_wide 'local (list '(Q wff) '(M A In Stop C Z U J H End V class) (list 'w (cat "Q → " (laid-text "M"))) (list 'pp (cat "Q → " pieces)) (list 'r (cat "Q → ¬ paLT H " room)) '(nz "pNat V") '(z0 "Q → ¬ paLT End (pAdd (yp_field M A blf_pos) V)")) "Q → rl_can M A V #24"
 						'(ar "Q → ya_area M A blc_size_arena" (lc_arena_at pp (by taut w))) '(pc "Q → yv_piece M C End" (Lsyl anr pp))
-						(list 'nz "pNat mz" (bkM-nat 0)) (list 'n24 "pNat #24" (bkM-nat 24)) (list 'n64 "pNat #64" (bkM-nat 64)) (list 'na "pNat blc_size_arena" (bkM-nat 234752)) (list 'n8 "pNat #8" (bkM-nat 8))
+						(list 'n24 "pNat #24" (bkM-nat 24)) (list 'n64 "pNat #64" (bkM-nat 64)) (list 'na "pNat blc_size_arena" (bkM-nat 234752)) (list 'n8 "pNat #8" (bkM-nat 8))
 						'(a1 "pNat A → pNat blc_size_arena → pNat (pAdd A blc_size_arena)" pAddNat) '(a2 "pNat H → pNat #64 → pNat (pAdd H #64)" pAddNat) (list 'a3 (cat "pNat (yp_field M A blf_change) → pNat #24 → pNat " room) 'pAddNat)
 						'(a4 "pNat (natv Z) → pNat #8 → pNat (pMul (natv Z) #8)" pMulNat) '(a5 "pNat C → pNat (pMul (natv Z) #8) → pNat (pAdd C (pMul (natv Z) #8))" pAddNat)
 						(list 'g "Q → ((pNat (pAdd A blc_size_arena) ∧ pNat (pAdd H #64)) ∧ (pNat (pAdd (yp_field M A blf_change) #24) ∧ pNat (pAdd C (pMul (natv Z) #8))))" '(by taut w na n64 n24 n8 a1 a2 a3 a4 a5))
@@ -108,13 +108,15 @@
 						(list 'u3 (cat "pNat (yp_field M A blf_change) ∧ pNat #24 → ¬ paLT " room " (yp_field M A blf_change)") 'lc_add_up)
 						(list 'l8 (le (f "M" "change") room (f "M" "pos")) 'lc_le) '(o6 "Q → ¬ paLT (yp_field M A blf_pos) (yp_field M A blf_change)" (by taut w g n24 u3 o3 l8))
 						(list 'l9 (le "C" (f "M" "change") (f "M" "pos")) 'lc_le) '(o7 "Q → ¬ paLT (yp_field M A blf_pos) C" (by taut w o1 o6 l9)) (list 'l10 (le "(pAdd A blc_size_arena)" (f "M" "change") (f "M" "pos")) 'lc_le) '(o8 "Q → ¬ paLT (yp_field M A blf_pos) (pAdd A blc_size_arena)" (by taut w g o5 o6 l10))
-						'(z0 "(pNat End ∧ pNat (yp_field M A blf_pos)) ∧ ¬ paLT End (yp_field M A blf_pos) → ¬ paLT End (pAdd (yp_field M A blf_pos) mz)" lc_add_none)
-						'(r1 "Q → ya_area M (yp_field M A blf_pos) mz" (yv_piece_in nz pc (by taut w) o7 (by taut w z0))) '(r2 "Q → ya_area M (yp_field M A blf_change) #24" (yv_piece_in n24 pc (by taut w) o1 o4))
-						'(t1 "Q → ya_apart (yp_field M A blf_pos) mz A blc_size_arena" (Lsyl lc_apart_low (by taut w nz na o8))) '(t2 "Q → ya_apart (yp_field M A blf_change) #24 A blc_size_arena" (Lsyl lc_apart_low (by taut w n24 na o5)))
-						'(t3 "Q → ya_apart (yp_field M A blf_pos) mz (yp_field M A blf_change) #24" (Lsyl lc_apart_low (by taut w nz n24 o3)))
-						'(y "Q → (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) mz ∧ ya_apart (yp_field M A blf_pos) mz A blc_size_arena)) ∧ (yp_open M A → (ya_area M (yp_field M A blf_change) #24 ∧ ya_apart (yp_field M A blf_change) #24 A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) mz (yp_field M A blf_change) #24)"
+						'(r1 "Q → ya_area M (yp_field M A blf_pos) V" (yv_piece_in nz pc (by taut w) o7 z0)) '(r2 "Q → ya_area M (yp_field M A blf_change) #24" (yv_piece_in n24 pc (by taut w) o1 o4))
+						'(t1 "Q → ya_apart (yp_field M A blf_pos) V A blc_size_arena" (Lsyl lc_apart_low (by taut w nz na o8))) '(t2 "Q → ya_apart (yp_field M A blf_change) #24 A blc_size_arena" (Lsyl lc_apart_low (by taut w n24 na o5)))
+						'(t3 "Q → ya_apart (yp_field M A blf_pos) V (yp_field M A blf_change) #24" (Lsyl lc_apart_low (by taut w nz n24 o3)))
+						'(y "Q → (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) V ∧ ya_apart (yp_field M A blf_pos) V A blc_size_arena)) ∧ (yp_open M A → (ya_area M (yp_field M A blf_change) #24 ∧ ya_apart (yp_field M A blf_change) #24 A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) V (yp_field M A blf_change) #24)"
 							(iand (iand ar (iand r1 t1)) (exp (yz_lift (iand (iand r2 t2) t3)))))
-						'(z "Q → rl_can M A mz #24" y) 'z)
+						'(z "Q → rl_can M A V #24" y) 'z)
+					(lemma 'lc_can_at 'local (list '(Q wff) '(M A In Stop C Z U J H End class) (list 'w (cat "Q → " (laid-text "M"))) (list 'pp (cat "Q → " pieces)) (list 'r (cat "Q → ¬ paLT H " room))) "Q → rl_can M A mz #24"
+						'(z0 "(pNat End ∧ pNat (yp_field M A blf_pos)) ∧ ¬ paLT End (yp_field M A blf_pos) → ¬ paLT End (pAdd (yp_field M A blf_pos) mz)" lc_add_none) (list 'nz "pNat mz" (bkM-nat 0))
+						'(lc_can_wide w pp r nz (by taut w z0)))
 					(lemma 'lc_can 'local (append '((Q wff) (M A In Stop C Z U J H End Source class)) (append (state-hyps "M") (list (list 'r (cat "Q → ¬ paLT H " room))))) "Q → rl_can M A mz #24"
 						'(lc_can_at (lc_laid_where m b s) (Lsyl lc_pieces s) r))
 					(lemma 'lc_fit_of 'local (append '((Q wff) (M A In Stop C Z U J H End Source K B S class)) (append (state-hyps "M") (list '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(st "Q → ll_state M A H B C (natv Z) S"))))
