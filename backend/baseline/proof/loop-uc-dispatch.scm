@@ -1,0 +1,21 @@
+# From go to the four conversion rows.
+(define-library (backend baseline proof loop-uc-dispatch)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof states) name-with)
+		(only (backend baseline proof loop-row) row-theorems)
+		(only (backend baseline proof loop-uc-paths) uc-roots)
+		(prefix (only (backend baseline proof loop-row) F) backend/baseline/proof/loop-row:)
+		(prefix (only (backend baseline proof loop-uc-known) F) backend/baseline/proof/loop-uc-known:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-uc-dispatch"))
+		(import-unit F backend/baseline/proof/loop-row:F)
+		(import-unit F backend/baseline/proof/loop-uc-known:F)
+		# The other declarations of row-theorems are already in loop-row and loop-uc-known.
+		(define rows (row-theorems uc-roots))
+		(define (dispatch root)
+			(define name (name-with "lw_row_" root))
+			(or (find (λ (d) (eq? (cadr d) name)) rows) (error "loop-uc-dispatch: no row for " root)))
+		(define F (add-decls F (map dispatch uc-roots)))))
