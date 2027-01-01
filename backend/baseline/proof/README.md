@@ -91,7 +91,8 @@ what `yv_tables` says. The `.mm0` are written by `../tests/safe.sh` too
 | `start-entry` | `ys_given M A In N Room`: what `compile` needs of its arguments. `ys_entry`: then `ys_state` and `yv_at_compile` hold |
 | `start-next` | At the 1st `next`: `yv_state` with the memory there for `Source`, the input as it was given, `yj_rows`, `yj_all`, the op 0 of the item, and `ys_header M Out`, the octets of `head` |
 | `start-arena` | `ys_arena`: the tables `order`, `gen` and `places` there, in words of memory |
-| `start-tables` | From `ys_arena`, for the proofs on registers: `rl_order_ok`, and `rl_places M A sx_noPlace`, i.e. no name has a place. No unit can import it beside `members`: both sides have a `congr_yb_bits` |
+| `start-tables` | From `ys_arena`, for the proofs on registers: `rl_order_ok`, and `rl_places M A sx_noPlace`, i.e. no name has a place |
+| `start-registers` | `ys_ready_registers`: both hold in a state of `ys_first`. It imports the walks and the units on registers, whose names must differ |
 | `start-memory` | For the blocks in front of `compile`: `ys_reads`, the events of the reads and the octets they gave in all, which each `read` of the loop makes longer; and a word of a new area is 0 |
 | `start-way` | **`ys_to_next`: from `compile` with `ys_given` the compiler comes to the 1st `next` in a state of `ys_first`, or exits with 1.** `ys_first` is `ys_ready`: all of `start-next`, and `ys_arena` |
 | `start-whole` | `ys_ready_goes`: such a state is one that `yh_keeps_all` starts from |

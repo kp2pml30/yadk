@@ -105,7 +105,7 @@
 		(define F
 			(add-decls F
 				(list
-					(named 'ys_places_none_at 'local
+					(named 'ys_no_place_at 'local
 						(list '(Q wff) '(M A class) '(bound x set) '(m "Q → yi_memory M") '(r "Q → ya_area M A blc_size_arena") '(a "Q → pNat A") (list 'g (str "Q → yw_get M (pAdd A " (n (field "gen")) ") = mz"))
 							(list 't (str "Q → yv_table M " first " " last-one " mz")))
 						"Q → rl_places M A sx_noPlace"
@@ -122,10 +122,10 @@
 							'(g1 "Q → yp_field M A blf_gen = mz" g)
 							'(s "Q → paLT (yp_field M A blf_gen) u1000000000000" (by taut c l g1))
 							'(iand (iand (La1i sx_isPlaces_noPlace) s) q)))
-					(named 'ys_places_none 'pub
+					(named 'ys_no_place 'pub
 						(list '(Q wff) '(M A class) '(m "Q → yi_memory M") '(r "Q → ya_area M A blc_size_arena") '(a "Q → pNat A") (list 'g (str "Q → yw_get M (pAdd A " (n (field "gen")) ") = mz"))
 							(list 't (str "Q → yv_table M " first " " last-one " mz")))
-						"Q → rl_places M A sx_noPlace" '(!! ys_places_none_at x m r a g t)))))
+						"Q → rl_places M A sx_noPlace" '(!! ys_no_place_at x m r a g t)))))
 
 		# --Both from `ys_arena`
 		(define ordered-words (str "pNat A ∧ " (foldr (λ (k s) (str (if (= k 11) "" "(") (word-of k) " = " (value k) (if (= k 11) s (str " ∧ " s ")")))) "" (iota 0 1 12))))
@@ -140,7 +140,7 @@
 					(named 'ys_arena_none 'pub (list '(Q wff) '(M A class) '(m "Q → yi_memory M") '(r "Q → ya_area M A blc_size_arena") '(h "Q → ys_arena M A")) "Q → rl_places M A sx_noPlace"
 						(list ':steps
 							(list 'u (str "ys_arena M A → (" ordered-words ") ∧ (" none ")") 'Lid)
-							'(ys_places_none m r (Lsyl (Lsyl anl anl) (Lsyl u h)) (Lsyl (Lsyl anl anr) (Lsyl u h)) (Lsyl (Lsyl anr anr) (Lsyl u h)))))
+							'(ys_no_place m r (Lsyl (Lsyl anl anl) (Lsyl u h)) (Lsyl (Lsyl anl anr) (Lsyl u h)) (Lsyl (Lsyl anr anr) (Lsyl u h)))))
 					(named 'ys_arena_ordered 'pub (list '(Q wff) '(M A class) '(h "Q → ys_arena M A")) "Q → rl_order_ok M A"
 						(list ':steps
 							(list 'u (str "ys_arena M A → (" ordered-words ") ∧ (" none ")") 'Lid)
