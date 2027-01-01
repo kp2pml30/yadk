@@ -1,0 +1,32 @@
+(define-library (backend baseline proof raw-elf-ioland)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) pth same)
+		(prefix (only (backend baseline proof raw-elf-child) F) backend/baseline/proof/raw-elf-child:)
+		(prefix (only (backend baseline proof raw-elf-landing) F) backend/baseline/proof/raw-elf-landing:)
+		(prefix (only (backend amd64-baseline proof silent) F) backend/amd64-baseline/proof/silent:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-ioland"))
+		(import-unit F backend/baseline/proof/raw-elf-child:F)
+		(import-unit F backend/baseline/proof/raw-elf-landing:F)
+		(import-unit F backend/amd64-baseline/proof/silent:F)
+
+		(theorem F pub rbe_ioReached ((W L class) (s g d c t n k m h set))
+			#"rbe_Raw W L s g d c t n k m h → rbe_Reached W L h" '(Lsyl rbe_reachedI (anld rbe_rawReached)))
+		(theorem F pub rbe_ioSets ((S D X F class))
+			#"(abl_regsOk S ∧ sx_isList sxt_Bind D) ∧ (sx_isNat X ∧ sx_isBOp F) → xSet (bl_after S X F) ∧ xSet (sx_Cons (sx_bind X (ab_ty F D)) D)"
+			(let* ((regs '(sylc abl_opAfterOk anrr (iand anll anrl)))
+					(bind '(Lsyl sx_isBind_el (sylc sx_isBind_bind anrl (sylc ab_tyTy anrr anlr)))))
+				`(iand (Lsyl sx_indSet ,(pth regs '(bi1i abl_regsParts) 'anll)) (Lsyl sx_indSet (sylc sx_isList_Cons ,bind anlr)))))
+		(theorem F rbe_ioCodeEq ((W E L Ls Z K S D I P B class))
+			#"S = P ∧ D = B → (rbe_Code W E L Ls Z K S D I ↔ rbe_Code W E L Ls Z K P B I)" (proof (by congr)))
+		(theorem F pub rbe_ioLand ((W E L Ls Z S D G class) (s g d c t n k m h I p R K set))
+			#"((xSet S ∧ xSet D) ∧ (g = G ∧ rbe_Raw W L s g d c t n k m h)) ∧ ((rbe_Code W E L Ls Z k S D I ∧ p = x_addr I) ∧ (abl_set (x_len E) E Ls sx_Nil K ∧ (abl_now (x_len E) E Ls (sx_arg1 S) G m R K ∧ abl_widths D G))) → abl_go (x_len E) (rbe_Ready W E L Ls Z h) p R K"
+			(let* ((code `(mpbird (Lsyl rbe_ioCodeEq (iand anlr anr)) ,(pth 'anll 'anrl 'anl)))
+					(eq `(Lsyl rbe_childMachineEq (iand (iand anlr anr) (iand ,(pth 'anll 'anlr 'anl) ,same))))
+					(now `(mpbird ,eq ,(pth 'anll 'anrr 'anr))))
+				`(!! opsUse P ,(pth 'anll 'anl) @ !! opsUse B (anwl ,(pth 'anll 'anr)) @ Lsyl rbe_landGo
+					(iand (iand ,(pth 'anll 'anlr 'anr) ,code) (iand (anwll (iand (anrd anrl) (anld anrr))) ,now)))))
+	))

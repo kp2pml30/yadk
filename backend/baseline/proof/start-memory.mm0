@@ -1,0 +1,16 @@
+import "../../object/proof/octets.mm0";
+import "contracts.mm0";
+
+--| Written by `../tests/safe.sh`: memory behind a `read` and a `mmap`, for the blocks in front of `compile`
+theorem ys_fresh_zero (Q: wff) (N M I K R: class) (m: $ Q → yi_memory N $)
+  (f: $ Q → yw_fresh M K N I $)
+  (k: $ Q → pNat K $)
+  (r: $ Q → pNat R $)
+  (l: $ Q → ¬ paLT R I $)
+  (u: $ Q → ¬ paLT (pAdd I K) (pAdd R u8) $)
+  (a: $ Q → ya_area N R u8 $):
+  $ Q → yw_get N R = mz $;
+def ys_read_step (.v .w .n .d .h .k .j .e: set) : class = $ relationClass v w (∃ n ∃ d ∃ h ∃ k ∃ j ∃ e (v = pr n (pr d h) ∧ ((pAdd n k = u100000000 ∧ (¬ j = mz ∧ ¬ paLT k j)) ∧ (bytes_seq e j ∧ w = pr (pAdd n j) (pr (bytes_cat d n e) (pr (linux_amd64_readEvent mz k j e) h)))))) $;
+def ys_reads (B N D H: class) (.a .b: set) : wff = $ ∃ a ∃ b ((a = pr mz (pr bytes_empty B) ∧ b = pr N (pr D H)) ∧ reaches ys_read_step a b) $;
+theorem ys_reads_none (B: class) {a b c d: set} : $ ys_reads B mz bytes_empty B $;
+theorem ys_reads_got (B M S N: class) (n h k j e: set) {d z a b v n1 d1 h1 k1 j1 e1: set} : $ (((pNat S ∧ pNat n) ∧ pNat k) ∧ (pAdd n k = u100000000 ∧ (¬ j = mz ∧ ¬ linux_amd64_error j))) ∧ ((ys_reads B n (bytes_slice M S n) h ∧ bytes_seq (bytes_slice M S n) n) ∧ yw_got M (pAdd S n) k N j e) → ys_reads B (pAdd n j) (bytes_slice N S (pAdd n j)) (pr (linux_amd64_readEvent mz k j e) h) $;

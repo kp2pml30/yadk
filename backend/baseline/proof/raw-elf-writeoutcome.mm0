@@ -1,0 +1,16 @@
+import "raw-elf-writeraw.mm0";
+import "raw-elf-ioland.mm0";
+import "raw-elf-iowindow.mm0";
+import "raw-elf-rwpost.mm0";
+
+--| The matched event reaches its new history before the return move lands at H
+theorem rbe_writeOutcome (G: wff) (W E L Ls Z P D X Y A B J: class)
+  (s g d c e t n i0 m h j H x f a b v p k q i pc R K c2 s2 k2 r l z h1 w u: set)
+  (hs: $ G → rbe_Raw W L s g d c t n i0 m h ∧ e = mz $)
+  (ht: $ G → xSet P ∧ xSet D $)
+  (hc: $ G → rbe_ioCut W L (x_len E) E Ls Z H P X J R K g D i pc j $)
+  (ha: $ G → rbe_ioArgs m g d X Y A B x f a b v p k q $)
+  (hb: $ G → abl_back (x_len E) E pc R K c2 s2 k2 m $)
+  (hr: $ G → r = x_reg s2 x_rax ∧ linux_amd64_writeRel m v p k r l $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_writeEffect g d c e t n x j f v p k q h r l m z h1 w u $):
+  $ G → rbe_Outcome W E L Ls Z h l c2 $;

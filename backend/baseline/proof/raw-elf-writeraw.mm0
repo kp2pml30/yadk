@@ -1,0 +1,10 @@
+import "raw-elf-writefields.mm0";
+import "raw-elf-ioraw.mm0";
+
+--| Use the matched successor and its actual event, not the progress witness
+theorem rbe_writeRaw (G A: wff) (W L: class) (s g d c t n i m h e x j f v p k q r l z a w u h2: set) {g2 d2 t2 n2: set}
+  (hs: $ G → rbe_Raw W L s g d c t n i m h ∧ e = mz $)
+  (hp: $ G → pNat p ∧ h2 = pr l h $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_writeEffect g d c e t n x j f v p k q h r l m z a w u $)
+  (ha: $ G ∧ (¬ l = mz ∧ (g2 = yb_set g x (pr (yb_bv u40) r) ∧ rbe_Raw W L u g2 d2 c t2 n2 j m h2)) → A $):
+  $ G → A $;

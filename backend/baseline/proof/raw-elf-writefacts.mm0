@@ -1,0 +1,14 @@
+import "raw-elf-rweffect.mm0";
+
+theorem rbe_ioHistory (T D: class) (l h h2: set) (ht: $ xSet T $) (hn: $ ¬ T = Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1)))) $):
+  $ h2 = pr l h ∧ l = pr T D → ¬ l = mz ∧ ym_running h2 $;
+theorem rbe_writeHistory (V Z R: class) (l h h2: set):
+  $ h2 = pr l h ∧ l = linux_amd64_writeEvent V Z R →
+    ¬ l = mz ∧ (h2 = pr (linux_amd64_writeEvent V Z R) h ∧ ym_running h2) $;
+
+--| The take covers the old buffer before the event, independently of the return value
+theorem rbe_writeFacts (g d c e t n x j f v p k q y r l m z a w u: class):
+  $ rbe_writeEffect g d c e t n x j f v p k q y r l m z a w u →
+    ((bytes_seq z k ∧ z = bytes_slice m p k) ∧ (ym_take p k z a c w ∧ l = linux_amd64_writeEvent v z r)) ∧
+    u = ym_state (yb_set g x (pr (yb_bv u40) r)) (ym_deps_set d x (ym_new (pAdd n k) u1)) c e
+      (bytes_cat t n (bytes_cat w k (ym_emit y (linux_amd64_writeEvent v z r) (union_class q (ym_new n k)) c))) (pAdd n (pAdd k u2)) j $;

@@ -1,0 +1,17 @@
+import "raw-elf-writeoutcome.mm0";
+import "raw-elf-actual.mm0";
+
+--| Each actual syscall outcome has its own return value, actions and raw successor
+theorem rbe_writeCut (G: wff) (W E L Ls Z P D X Y A B J: class)
+  (s g d c e t n i0 m h j H x f a b v p k q i pc R K: set) {o l c2 s2 k2 r z h1 w u: set}
+  (hs: $ G → rbe_Raw W L s g d c t n i0 m h ∧ e = mz $)
+  (ht: $ G → xSet P ∧ xSet D $)
+  (hc: $ G → rbe_ioCut W L (x_len E) E Ls Z H P X J R K g D i pc j $)
+  (ha: $ G → rbe_ioArgs m g d X Y A B x f a b v p k q $)
+  (hm: $ G → (∃ o pr (elf_state pc R K) o ∈ elf_regStep (x_len E)) ∧
+    ∀ o (pr (elf_state pc R K) o ∈ elf_regStep (x_len E) → ∃ l ∃ c2 (o = pr l c2 ∧
+      ∃ s2 ∃ k2 (abl_back (x_len E) E pc R K c2 s2 k2 m ∧
+        ∃ r (r = x_reg s2 x_rax ∧ (linux_amd64_writeRel m v p k r l ∧
+          ∃ z ∃ h1 ∃ w ∃ u (related (ym_step W L m) s u ∧
+            rbe_writeEffect g d c e t n x j f v p k q h r l m z h1 w u)))))) $):
+  $ G → elf_state pc R K ∈ rbe_Cut W E L Ls Z h $;
