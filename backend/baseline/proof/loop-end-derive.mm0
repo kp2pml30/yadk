@@ -1,0 +1,7 @@
+import "loop-end-carry.mm0";
+
+--| A label first marked in a derivation of blocks has only one payload
+theorem lce_derive (O W P D Q: class) (B x1 x2 e: set)
+  (hp: $ is_set P $) (hd: $ is_set D $) (hq: $ is_set Q $):
+  $ sx_ind (br_rule O W) (br_is_blocks P D Q e) →
+    pr B x1 ∈ W ∧ pr B x2 ∈ W → pr B mz ∈ e → pr B mz ∈ D ∨ x1 = x2 $;
