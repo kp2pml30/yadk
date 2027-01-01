@@ -10,5 +10,8 @@ import "args-clear.mm0";
 import "loop-end-final.mm0";
 import "loop-branch.mm0";
 import "loop-undone.mm0";
+import "loop-rejoined.mm0";
+import "loop-restore.mm0";
+import "loop-undo.mm0";
 import "loop-xm-public.mm0";
 import "raw-elf-final.mm0";
