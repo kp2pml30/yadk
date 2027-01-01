@@ -1,0 +1,16 @@
+import "loop-end-window.mm0";
+import "loop-end-sites.mm0";
+import "loop-end-exact.mm0";
+
+--| With no sites to fill, the output window and the graph of the entries fit
+theorem lce_fits_of (Q: wff) (M H P B C Z S T: class) {p l k v: set}
+  (free: $ Q → ¬ pair p (pair l k) ∈ S $)
+  (exact: $ Q → (pair l v ∈ T ↔ word_below Z l ∧ ll_set (ll_entry M C l) v) $):
+  $ Q → ll_fits M H P B C Z S (lce_window M H P) T $;
+
+theorem lce_fits (Q: wff) (W M A H P B C Z S U N D I L: class) {l: set}
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (sites: $ Q → lc_sites M U Z S N $) (none: $ Q → N = mz $)
+  (known: $ Q → lc_known W M C Z D I mz $) (all: $ Q → ∀ l (pr l mz ∈ D ↔ word_below (natv Z) l) $)
+  (prefix: $ Q → lce_prefix M C L (natv Z) $):
+  $ Q → ll_fits M H P B C (natv Z) S (lce_window M H P) (lc_labels L Z) $;
