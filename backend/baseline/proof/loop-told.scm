@@ -11,7 +11,7 @@
 		(only (backend baseline proof formulas) add-decls)
 		(only (backend baseline proof regs-calls) field-area)
 		(only (backend baseline proof loop-loose) le)
-		(only (backend baseline proof loop-gone) laid-text)
+		(only (backend baseline proof loop-gone) laid-text fit-facts)
 		(only (backend baseline proof loop-grow) step-hyps step-facts label-facts next-kept)
 		(prefix (only (backend baseline proof loop-grow) F) backend/baseline/proof/loop-grow:))
 	(export F)
@@ -82,7 +82,7 @@
 					(apply lemma
 						(append
 							(list 'lc_gone_site 'local
-								(append '((Q wff) (M N A In Stop C Z U J H End Source B K S W L X R class) (bound p a t x k v g e f r j i n set)) (append (step-hyps "N" W1)
+								(append '((Q wff) (M N A In Stop C Z U J H End B K S W L X R class) (bound p a t x k v g e f r j i n set)) (append (step-hyps "N" W1)
 									(list '(xn "Q → sx_isNat X ∧ paLT (natv X) (natv Z)") (list 'rs (cat "Q → " (state "N" "R"))) '(se "Q → lc_seen M N C Z"))))
 								"Q → lc_gone M N A C U J Z K H B S R ∧ yp_field N A blf_next = yp_field M A blf_next")
 							(append (step-facts "N" W1)
@@ -158,19 +158,20 @@
 						'(wb "word_below (natv Z) l → pNat l ∧ paLT l (natv Z)" lc_below_nat) (list 't6 (cat at-sites " → word_below (natv Z) l → (ll_set (ll_entry n C l) y ↔ ll_set (ll_entry M C l) y)") '(by taut t3 wb)) (list 't7 (cat at-sites " → ∀ l ∀ y (word_below (natv Z) l → (ll_set (ll_entry n C l) y ↔ ll_set (ll_entry M C l) y))") '(!! iald l (!! iald y t6))) (list 't8 (cat at-sites " → lc_seen M n C Z") 't7)
 						'(iand t5 t8))
 					(lemma 'lc_piece_told 'local
-						(append '((Q wff) (M A In Stop C Z U J H End Source B K S W L G I D O X T class) (n set) (bound p l k e u q x t i a v g f r j z1 z2 y z3 c d z4 z5 z6 set)) (append (step-hyps "n" W1)
+						(append '((Q wff) (M A In Stop C Z U J H End B K S W L G I D O X T class) (n set) (bound p l k e u q x t i a v g f r j z1 z2 y z3 c d z4 z5 z6 set)) (append (step-hyps "n" W1)
 							(append common (append told-octets
 								(list '(tn "Q → n ∈ lc_told M A H B C (natv Z) S (natv X)") (list 'nr (cat "Q → ll_near H " pn)) label-octets)))))
 						(cat "Q → ∃ d " (piece "n" "d"))
+						(car (fit-facts)) (cadr (fit-facts)) (list-ref (fit-facts) 2) (list-ref (fit-facts) 3) (list-ref (fit-facts) 4) '(ar "Q → ya_area M A blc_size_arena" (lc_arena_at pp (by taut w)))
 						(list 'bl (cat "Q → (rl_octets empty_class n " at " D ∧ " pn " = pAdd " site " u4) ∧ (¬ paLT #12 " ld " ∧ ((pNat " site " ∧ is_set " site ") ∧ pAdd " site " u4 = " pn "))") '(!! lc_before_label i a j z1 pm (Lsyl anl xn) oc pn oe dl tb sh))
 						(list 'ta (cat "n ∈ lc_told M A H B C (natv Z) S (natv X) ↔ ll_ground n A H B C (natv Z) ∧ (ll_near H " pn " → ∃ c " (told "c") ")") '(!! lc_told_at c z4 z5 z6)) (list 't0 (cat "Q → ∃ c " (told "c")) '(by taut tn ta nr))
 						(list 't1 (cat R1 " → (" (state "n" "c") ") ∧ S ⊆ c") '(Lsyl anl anr)) (list 't6 (cat R1 " → (" (here "c" site) ") ∧ lc_seen M n C Z") '(Lsyl (!! lc_sites_told i l y z4 z5 z6) (iand anr (yz_lift (Lsyl (Lsyl anr anr) bl)))))
 						(list 't5 (cat R1 " → " (here "c" site)) '(Lsyl anl t6)) (list 't8 (cat R1 " → lc_seen M n C Z") '(Lsyl anr t6))
 						(list 'gr (cat R1 " ∧ (sx_isLabels l ∧ abs_lb l) → " (octets "G" "l") " = list_append D (rl_label_octets l X)") '(Lsyl gq (iand (Lsyl anl anl) anr)))
 						(list 'gn (cat R1 " → lc_gone M n A C U J Z K H B S c ∧ yp_field n A blf_next = yp_field M A blf_next")
-							'(!! lc_gone_site p a t x k v g e f r j i z3 (yz_lift m) (yz_lift b) (yz_lift s) (yz_lift o) (yz_lift k0) (yz_lift st) nl (yz_lift sm) (yz_lift wi) (yz_lift ws) (yz_lift wn) (yz_lift xn) (Lsyl anl t1) t8))
+							'(!! lc_gone_site p a t x k v g e f r j i z3 (yz_lift fi) nl (yz_lift sm) (yz_lift wi) (yz_lift ws) (yz_lift wn) (yz_lift xn) (Lsyl anl t1) t8))
 						(list 'z (cat R1 " → " (piece "n" "c"))
-							'(!! lc_piece_site p l k e u q x t i a v z1 z2 (yz_lift m) (yz_lift (lw_arena s b)) (yz_lift st) (Lsyl anl gn) (Lsyl anr gn) (yz_lift pm) (yz_lift lim) (yz_lift xn)
+							'(!! lc_piece_site p l k e u q x t i a v z1 z2 (yz_lift m) (yz_lift ar) (yz_lift st) (Lsyl anl gn) (Lsyl anr gn) (yz_lift pm) (yz_lift lim) (yz_lift xn)
 								(Lsyl anr t1) (Lsyl anl t5) (Lsyl anr t5) (yz_lift (Lsyl (Lsyl anl anl) bl)) (yz_lift (Lsyl (Lsyl anr anl) bl)) (yz_lift (Lsyl (Lsyl anl anr) bl)) gr))
 						(list 'w1 (cat R1 " → ∃ d " (piece "n" "d")) '(by exi z c)) (list 'w2 (cat (told "c") " → Q → ∃ d " (piece "n" "d")) '(by taut w1)) (list 'w3 (cat "(∃ c " (told "c") ") → Q → ∃ d " (piece "n" "d")) '(!! eex c w2)) '(by taut t0 w3))
 					)))

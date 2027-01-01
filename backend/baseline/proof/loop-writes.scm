@@ -31,6 +31,7 @@
 			(let ((w (λ (f) (cat "(yp_field M A blf_" f ")"))))
 				(cat "(pNat A ∧ (pNat In ∧ (pNat Stop ∧ (pNat C ∧ pNat (natv Z))))) ∧ ((pNat U ∧ (pNat J ∧ (pNat H ∧ (pNat End ∧ (pNat " G " ∧ pNat " (w "pos") "))))) ∧ ((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) #8))) ∧ ((¬ paLT " G " J ∧ ¬ paLT H " G
 					") ∧ ((¬ paLT J " (w "open") " ∧ ¬ paLT End (pAdd H #64)) ∧ ((¬ paLT " (w "pos") " (pAdd H #64) ∧ ¬ paLT End " (w "pos") ") ∧ ((" (w "opens") " = U ∧ (" (w "out") " = H ∧ " (w "blocks") " = C)) ∧ (yl_div blc_size_change J " G " ∧ (pNat " (w "last_block") " ∧ ¬ paLT J U))))))))")))
+		(define pieces "yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C End")
 		(define at-run (list '(m "Q → yi_memory M") '(b "Q → yb_bits u40 A") (list 's (cat "Q → yv_state M A" run-of))))
 
 		# --Windows of the arena that are none of the state's: name, start, size
@@ -75,20 +76,22 @@
 							'(k2 "Q → (∃ k (finiteNat k ∧ pAdd X k = T)) → ∃ n (ya_area M X n ∧ pAdd X n = T)" (!! opsElim k (exp k1)))
 							'(k3 "Q → ∃ n (ya_area M X n ∧ pAdd X n = T)" (by taut k2 w n0 l)) '(k4 "Q → yv_piece M X T" k3) 'k4)
 						(lemma 'lc_laid_where 'local (append '((Q wff) (M A In Stop C Z U J H End Source class)) at-run) (cat "Q → " where-is) '(lc_where m b s))
-						(lemma 'lc_laid 'local (append '((Q wff) (M A In Stop C Z U J H End Source K class) (bound k n set)) (append at-run '((o "Q → yp_field M A blf_open = lc_record_at U K") (k0 "Q → pNat K")))) "Q → lc_lay M A C U J Z K"
-							(list 'w (cat "Q → " where-is) '(lc_where m b s))
+						(lemma 'lc_pieces 'local '((M A In Stop C Z U J H End Source class)) (cat "yv_state M A" run-of " → " pieces)
+							(list 'p (cat "yv_state M A" run-of " → yv_piece M A (pAdd A #234752) ∧ yv_piece M C End") (list 'by 'taut (list 'yv_state 'M 'A 'In 'Stop 'C '(natv Z) 'U 'J 'H 'End 'Source) (list 'yv_parts 'M 'A 'In 'Stop 'C '(natv Z) 'U 'J 'H 'End))) 'p)
+						(lemma 'lc_laid_at 'local (list '(Q wff) '(M A In Stop C Z U J H End K class) '(bound k n set) (list 'w (cat "Q → " where-is)) (list 'pp (cat "Q → " pieces)) '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K")) "Q → lc_lay M A C U J Z K"
 							'(c "yp_field M A blf_open = lc_record_at U K → (paLT J (yp_field M A blf_open) ↔ paLT J (lc_record_at U K))" (by congr))
-							(list 'sp (cat "yv_state M A" run-of " → yv_piece M A (pAdd A #234752) ∧ yv_piece M C End") (list 'by 'taut (list 'yv_state 'M 'A 'In 'Stop 'C '(natv Z) 'U 'J 'H 'End 'Source) (list 'yv_parts 'M 'A 'In 'Stop 'C '(natv Z) 'U 'J 'H 'End)))
 							(list 't1 (le ends "U" "J") 'lc_le) (list 't2 (le ends "J" G) 'lc_le) (list 't3 (le "C" ends G) 'lc_le)
 							'(t4 "pNat C ∧ pNat (pMul (natv Z) u8) → ¬ paLT (pAdd C (pMul (natv Z) u8)) C" lc_add_up) (list 'n8 "pNat u8" (bkM-nat 8)) '(n9 "pNat (natv Z) → pNat u8 → pNat (pMul (natv Z) u8)" pMulNat) '(n10 "pNat C → pNat (pMul (natv Z) u8) → pNat (pAdd C (pMul (natv Z) u8))" pAddNat)
 							(list 't5 (le G "H" "(pAdd H #64)") 'lc_le) (list 't6 (le G "(pAdd H #64)" "End") 'lc_le) (list 'n64 "pNat #64" (bkM-nat 64)) '(t7 "pNat H ∧ pNat #64 → ¬ paLT (pAdd H #64) H" lc_add_up) '(n11 "pNat H → pNat #64 → pNat (pAdd H #64)" pAddNat)
 							'(a1 "Q → ¬ paLT (yp_field M A blf_change) C" (by taut w n8 n9 n10 t4 t1 t2 t3)) '(a2 "Q → ¬ paLT End (yp_field M A blf_change)" (by taut w n64 n11 t7 t5 t6))
-							(list 'pc (cat "Q → yv_piece M C " G) '(!! lc_piece_cut k n (Lsyl (Lsyl anr sp) s) (by taut w) (by taut a1 a2)))
+							(list 'pc (cat "Q → yv_piece M C " G) '(!! lc_piece_cut k n (Lsyl anr pp) (by taut w) (by taut a1 a2)))
 							'(x1 "Q → (pNat A ∧ pNat C) ∧ (pNat U ∧ pNat J)" (by taut w)) (list 'x2 (cat "Q → pNat (natv Z) ∧ (pNat K ∧ pNat " G ")") '(by taut w k0))
 							'(x3 "Q → ¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) u8))" (by taut w)) (list 'x4 (cat "Q → ¬ paLT J (lc_record_at U K) ∧ ¬ paLT " G " J") '(by taut w o c))
 							(list 'x5 (cat "Q → yl_div blc_size_change J " G) '(by taut w))
-							(list 'z (cat "Q → " lay-parts) '(iand (iand x1 x2) (iand (iand x3 x4) (iand x5 (iand (Lsyl (Lsyl anl sp) s) pc)))))
+							(list 'z (cat "Q → " lay-parts) '(iand (iand x1 x2) (iand (iand x3 x4) (iand x5 (iand (Lsyl anl pp) pc)))))
 							'(y "Q → lc_lay M A C U J Z K" z) 'y)
+						(lemma 'lc_laid 'local (append '((Q wff) (M A In Stop C Z U J H End Source K class) (bound k n set)) (append at-run '((o "Q → yp_field M A blf_open = lc_record_at U K") (k0 "Q → pNat K")))) "Q → lc_lay M A C U J Z K"
+							'(!! lc_laid_at k n (lc_where m b s) (Lsyl lc_pieces s) o k0))
 						(apply lemma
 							(append
 								(list 'lc_spared_in 'local '((Q wff) (A C Z O P R X K class) (bound a set) (nk "pNat K") (ly "Q → ll_lay A C Z O R") (np "Q → pNat P") (nx "Q → pNat X") (l "Q → ¬ paLT X (pAdd A #82504)") (u "Q → ¬ paLT (pAdd A #234752) (pAdd X K)"))

@@ -3,6 +3,7 @@
 #   lc_gone_then               2 ways one after the other
 #   lc_gone_grown              windows that no part of the state is in, and output behind `pos`; lc_gone_quiet if `pos` stays
 #   lc_gone_assign             `assign`
+#   lc_fit_of, lc_fit_then     `lc_fit` at a block, and behind a step that leaves `change`
 #   lc_can                     what the contracts want of the areas
 #   lc_marks                   what the log has of the branches, at each state of `K`
 (define-library (backend baseline proof loop-gone)
@@ -16,20 +17,32 @@
 		(only (backend baseline proof closed) set-of-block)
 		(only (backend baseline proof loop-loose) le)
 		(prefix (only (backend baseline proof loop-writes) F) backend/baseline/proof/loop-writes:))
-	(export F laid-text state-hyps run-text)
+	(export F laid-text state-hyps run-text fit-facts)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-gone"))
 		(import-unit F backend/baseline/proof/loop-writes:F)
 		(define cat string-append)
 		(define run-text " In Stop C (natv Z) U J H End Source")
 		(define (f m x) (cat "(yp_field " m " A blf_" x ")"))
-		(define (laid-text m)
-			(cat "(pNat A ∧ (pNat In ∧ (pNat Stop ∧ (pNat C ∧ pNat (natv Z))))) ∧ ((pNat U ∧ (pNat J ∧ (pNat H ∧ (pNat End ∧ (pNat " (f m "change") " ∧ pNat " (f m "pos") "))))) ∧ ((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) #8))) ∧ ((¬ paLT " (f m "change") " J ∧ ¬ paLT H "
-				(f m "change") ") ∧ ((¬ paLT J " (f m "open") " ∧ ¬ paLT End (pAdd H #64)) ∧ ((¬ paLT " (f m "pos") " (pAdd H #64) ∧ ¬ paLT End " (f m "pos") ") ∧ ((" (f m "opens") " = U ∧ (" (f m "out") " = H ∧ " (f m "blocks") " = C)) ∧ (yl_div blc_size_change J " (f m "change") " ∧ (pNat " (f m "last_block")
+		(define (laid-of eight sixty-four m)
+			(cat "(pNat A ∧ (pNat In ∧ (pNat Stop ∧ (pNat C ∧ pNat (natv Z))))) ∧ ((pNat U ∧ (pNat J ∧ (pNat H ∧ (pNat End ∧ (pNat " (f m "change") " ∧ pNat " (f m "pos") "))))) ∧ ((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) " eight "))) ∧ ((¬ paLT " (f m "change") " J ∧ ¬ paLT H "
+				(f m "change") ") ∧ ((¬ paLT J " (f m "open") " ∧ ¬ paLT End (pAdd H " sixty-four ")) ∧ ((¬ paLT " (f m "pos") " (pAdd H " sixty-four ") ∧ ¬ paLT End " (f m "pos") ") ∧ ((" (f m "opens") " = U ∧ (" (f m "out") " = H ∧ " (f m "blocks") " = C)) ∧ (yl_div blc_size_change J " (f m "change") " ∧ (pNat " (f m "last_block")
 				" ∧ ¬ paLT J U))))))))"))
+		(define (laid-text m) (laid-of "#8" "#64" m))
 		(define (state-hyps m) (list (list 'm (cat "Q → yi_memory " m)) '(b "Q → yb_bits u40 A") (list 's (cat "Q → yv_state " m " A" run-text))))
 		(def F lc_gone ((M N A C U J Z K H B S R class)) wff
 			"(lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) R ∧ ll_less N (yp_field N A blf_pos) R M (yp_field M A blf_pos) S H B C (natv Z))")
+		(define pieces "yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C End")
+		(define (fit-of laid m r)
+			(cat "((yi_memory " m " ∧ yb_bits u40 A) ∧ (" laid " ∧ (yv_piece " m " A (pAdd A blc_size_arena) ∧ yv_piece " m " C End))) ∧ ((" (f m "open") " = lc_record_at U K ∧ pNat K) ∧ ll_state " m " A H B C (natv Z) " r ")"))
+		(define (fit-text m r) (fit-of (cat "(" (laid-text m) ")") m r))
+		(def F lc_fit ((M A In Stop C Z U J H End K B S class)) wff (fit-of (cat "(" (laid-of "u8" "u40" "M") ")") "M" "S"))
+		# what it says of M, from `fi`
+		(define (fit-facts)
+			(list
+				(list 'fu (cat "lc_fit M A In Stop C Z U J H End K B S → " (fit-text "M" "S")) 'Lid) '(m "Q → yi_memory M" (Lsyl (Lsyl (Lsyl anl (Lsyl anl anl)) fu) fi)) (list 'w (cat "Q → " (laid-text "M")) '(Lsyl (Lsyl (Lsyl anl (Lsyl anr anl)) fu) fi))
+				(list 'pp (cat "Q → " pieces) '(Lsyl (Lsyl (Lsyl anr (Lsyl anr anl)) fu) fi)) '(st "Q → ll_state M A H B C (natv Z) S" (Lsyl (Lsyl (Lsyl anr anr) fu) fi))
+				'(lay "Q → lc_lay M A C U J Z K" (!! lc_laid_at k n w pp (Lsyl (Lsyl (Lsyl anl (Lsyl anl anr)) fu) fi) (Lsyl (Lsyl (Lsyl anr (Lsyl anl anr)) fu) fi))) '(ar "Q → ya_area M A blc_size_arena" (lc_arena_at pp (by taut w)))))
 		(define room "(pAdd (yp_field M A blf_change) #24)")
 		(define apart-text "((pNat P ∧ pNat K) ∧ (pNat R ∧ pNat L)) ∧ ¬ paLT P (pAdd R L)")
 		(define F
@@ -78,10 +91,11 @@
 						'(!! lc_gone_grown p a t x k v g e f r j lay mm s i ar sp nn up nr st))
 					(lemma 'lc_apart_low 'local '((P K R L class)) (cat apart-text " → ya_apart P K R L") '(by taut (ya_apart P K R L)))
 					(lemma 'lc_add_none 'local '((P E class)) "(pNat E ∧ pNat P) ∧ ¬ paLT E P → ¬ paLT E (pAdd P mz)" '(by lia :cert ((0 1))))
-					(lemma 'lc_can 'local (append '((Q wff) (M A In Stop C Z U J H End Source class)) (append (state-hyps "M") (list (list 'r (cat "Q → ¬ paLT H " room))))) "Q → rl_can M A mz #24"
-						(list 'w (cat "Q → " (laid-text "M")) '(lc_laid_where m b s))
-						(list 'sp (cat "yv_state M A" run-text " → yv_piece M A (pAdd A #234752) ∧ yv_piece M C End") (list 'by 'taut '(yv_state M A In Stop C (natv Z) U J H End Source) '(yv_parts M A In Stop C (natv Z) U J H End)))
-						'(ar "Q → ya_area M A blc_size_arena" (lw_arena s b)) '(pc "Q → yv_piece M C End" (Lsyl (Lsyl anr sp) s))
+					(lemma 'lc_arena_at 'local '((Q wff) (M A C End class) (p "Q → yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C End") (n "Q → pNat A")) "Q → ya_area M A blc_size_arena"
+						(list 'na "pNat blc_size_arena" (bkM-nat 234752)) '(a1 "pNat A → pNat blc_size_arena → pNat (pAdd A blc_size_arena)" pAddNat) '(i1 "pNat A → ¬ paLT A A" ordIrrefl) '(i2 "pNat (pAdd A blc_size_arena) → ¬ paLT (pAdd A blc_size_arena) (pAdd A blc_size_arena)" ordIrrefl)
+						'(yv_piece_in na (Lsyl anl p) n (Lsyl i1 n) (by taut n na a1 i2)))
+					(lemma 'lc_can_at 'local (list '(Q wff) '(M A In Stop C Z U J H End class) (list 'w (cat "Q → " (laid-text "M"))) (list 'pp (cat "Q → " pieces)) (list 'r (cat "Q → ¬ paLT H " room))) "Q → rl_can M A mz #24"
+						'(ar "Q → ya_area M A blc_size_arena" (lc_arena_at pp (by taut w))) '(pc "Q → yv_piece M C End" (Lsyl anr pp))
 						(list 'nz "pNat mz" (bkM-nat 0)) (list 'n24 "pNat #24" (bkM-nat 24)) (list 'n64 "pNat #64" (bkM-nat 64)) (list 'na "pNat blc_size_arena" (bkM-nat 234752)) (list 'n8 "pNat #8" (bkM-nat 8))
 						'(a1 "pNat A → pNat blc_size_arena → pNat (pAdd A blc_size_arena)" pAddNat) '(a2 "pNat H → pNat #64 → pNat (pAdd H #64)" pAddNat) (list 'a3 (cat "pNat (yp_field M A blf_change) → pNat #24 → pNat " room) 'pAddNat)
 						'(a4 "pNat (natv Z) → pNat #8 → pNat (pMul (natv Z) #8)" pMulNat) '(a5 "pNat C → pNat (pMul (natv Z) #8) → pNat (pAdd C (pMul (natv Z) #8))" pAddNat)
@@ -101,12 +115,41 @@
 						'(y "Q → (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) mz ∧ ya_apart (yp_field M A blf_pos) mz A blc_size_arena)) ∧ (yp_open M A → (ya_area M (yp_field M A blf_change) #24 ∧ ya_apart (yp_field M A blf_change) #24 A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) mz (yp_field M A blf_change) #24)"
 							(iand (iand ar (iand r1 t1)) (exp (yz_lift (iand (iand r2 t2) t3)))))
 						'(z "Q → rl_can M A mz #24" y) 'z)
-					(lemma 'lc_gone_assign 'local
-						(append '((Q wff) (M N A In Stop C Z U J H End Source K B S X W V class) (bound p a t x k v g e f r j n set)) (append (state-hyps "M")
-							(list (list 'rm (cat "Q → ¬ paLT H " room)) '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V") (list 'gw (cat "Q → yw_lshr u40 u10 W = " (f "M" "gen")))
-								'(st "Q → ll_state M A H B C (natv Z) S"))))
+					(lemma 'lc_can 'local (append '((Q wff) (M A In Stop C Z U J H End Source class)) (append (state-hyps "M") (list (list 'r (cat "Q → ¬ paLT H " room))))) "Q → rl_can M A mz #24"
+						'(lc_can_at (lc_laid_where m b s) (Lsyl lc_pieces s) r))
+					(lemma 'lc_fit_of 'local (append '((Q wff) (M A In Stop C Z U J H End Source K B S class)) (append (state-hyps "M") (list '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(st "Q → ll_state M A H B C (natv Z) S"))))
+						"Q → lc_fit M A In Stop C Z U J H End K B S"
+						(list 'h (cat "Q → " (fit-text "M" "S")) '(iand (iand (iand m b) (iand (lc_laid_where m b s) (Lsyl lc_pieces s))) (iand (iand o k0) st))) '(z "Q → lc_fit M A In Stop C Z U J H End K B S" h) 'z)
+					(let ((N (λ (x) (f "N" x))) (M (λ (x) (f "M" x))))
+						(define (kept x) (list (string->symbol (cat "k_" x)) (cat "Q → " (N x) " = " (M x)) (list (string->symbol (cat "lc_kept_" x)) 'nb 'ca)))
+						(define (moved x p) (cat (N x) " = " (M x) " → (" (p (N x)) " ↔ " (p (M x)) ")"))
+						(lemma 'lc_fit_then 'local
+							(list '(Q wff) '(M N A In Stop C Z U J H End K B S R W class) '(bound k n set) '(fi "Q → lc_fit M A In Stop C Z U J H End K B S") '(go "Q → lc_gone M N A C U J Z K H B S R") '(mn "Q → yi_memory N") '(sw "Q → ya_same_but M N W")
+								(list 'ch (cat "Q → " (N "change") " = " (M "change"))) (list 'ps (cat "Q → pNat " (N "pos") " ∧ (¬ paLT " (N "pos") " " (M "pos") " ∧ ¬ paLT End " (N "pos") ")")))
+							"Q → lc_fit N A In Stop C Z U J H End K B R"
+							(car (fit-facts)) (cadr (fit-facts)) (list-ref (fit-facts) 2) (list-ref (fit-facts) 3)
+							'(gu "lc_gone M N A C U J Z K H B S R → (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) R ∧ ll_less N (yp_field N A blf_pos) R M (yp_field M A blf_pos) S H B C (natv Z))" Lid)
+							'(ca "Q → lc_calm M N A C U Z K" (Lsyl (Lsyl (Lsyl anl anl) gu) go)) '(tn "Q → ll_state N A H B C (natv Z) R" (Lsyl (Lsyl (Lsyl anl anr) gu) go)) '(nb "Q → pNat A" (by taut w))
+							(kept "open") (kept "opens") (kept "last_block") '(tu "ll_state N A H B C (natv Z) R → (is_set R ∧ ll_ground N A H B C (natv Z)) ∧ (ll_near H (yp_field N A blf_pos) ∧ ll_inv N H (yp_field N A blf_pos) C (natv Z) R (natv Z))" Lid)
+							(list 'c1 (moved "change" (λ (x) (cat "pNat " x))) '(by congr)) (list 'c2 (moved "change" (λ (x) (cat "paLT " x " J"))) '(by congr)) (list 'c3 (moved "change" (λ (x) (cat "paLT H " x))) '(by congr)) (list 'c4 (moved "change" (λ (x) (cat "yl_div blc_size_change J " x))) '(by congr))
+							(list 'c5 (moved "open" (λ (x) (cat "paLT J " x))) '(by congr)) (list 'c6 (moved "last_block" (λ (x) (cat "pNat " x))) '(by congr))
+							(list 'e1 (cat "Q → " (N "opens") " = U") '(mEqTrd k_opens (by taut w))) (list 'e2 (cat "Q → " (N "out") " = H") '(by taut tn tu (ll_ground N A H B C (natv Z)))) (list 'e3 (cat "Q → " (N "blocks") " = C") '(by taut tn tu (ll_ground N A H B C (natv Z))))
+							(list 'n6 "pNat #64" (bkM-nat 64)) '(n7 "pNat H → pNat #64 → pNat (pAdd H #64)" pAddNat) (list 'l1 (le "(pAdd H #64)" (M "pos") (N "pos")) 'lc_le) (list 'lo (cat "Q → ¬ paLT " (N "pos") " (pAdd H #64)") '(by taut w n6 n7 l1 ps))
+							'(w1 "Q → pNat A ∧ (pNat In ∧ (pNat Stop ∧ (pNat C ∧ pNat (natv Z))))" (by taut w)) (list 'w2 (cat "Q → pNat U ∧ (pNat J ∧ (pNat H ∧ (pNat End ∧ (pNat " (N "change") " ∧ pNat " (N "pos") "))))") '(by taut w c1 ch ps))
+							'(w3 "Q → ¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) #8))" (by taut w)) (list 'w4 (cat "Q → ¬ paLT " (N "change") " J ∧ ¬ paLT H " (N "change")) '(by taut w c2 c3 ch))
+							(list 'w5 (cat "Q → ¬ paLT J " (N "open") " ∧ ¬ paLT End (pAdd H #64)") '(by taut w c5 k_open)) (list 'w6 (cat "Q → ¬ paLT " (N "pos") " (pAdd H #64) ∧ ¬ paLT End " (N "pos")) '(by taut lo ps))
+							(list 'w7 (cat "Q → yl_div blc_size_change J " (N "change") " ∧ (pNat " (N "last_block") " ∧ ¬ paLT J U)") '(by taut w c4 c6 ch k_last_block))
+							(list 'wn (cat "Q → " (laid-text "N")) '(iand w1 (iand w2 (iand w3 (iand w4 (iand w5 (iand w6 (iand (iand e1 (iand e2 e3)) w7))))))))
+							(list 'h (cat "Q → " (fit-text "N" "R"))
+								'(iand (iand (iand mn (Lsyl (Lsyl (Lsyl anr (Lsyl anl anl)) fu) fi)) (iand wn (iand (yv_piece_same sw (Lsyl anl pp)) (yv_piece_same sw (Lsyl anr pp)))))
+									(iand (iand (mEqTrd k_open (Lsyl (Lsyl (Lsyl anl (Lsyl anl anr)) fu) fi)) (Lsyl (Lsyl (Lsyl anr (Lsyl anl anr)) fu) fi)) tn)))
+							'(z "Q → lc_fit N A In Stop C Z U J H End K B R" h) 'z))
+					(lemma 'lc_gone_assign_fit 'local
+						(list '(Q wff) '(M N A In Stop C Z U J H End K B S X W V class) '(bound p a t x k v g e f r j n set) '(fi "Q → lc_fit M A In Stop C Z U J H End K B S")
+							(list 'rm (cat "Q → ¬ paLT H " room)) '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V") (list 'gw (cat "Q → yw_lshr u40 u10 W = " (f "M" "gen"))))
 						(cat "Q → lc_gone M N A C U J Z K H B S S ∧ (" (f "N" "next") " = " (f "M" "next") " ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
-						'(lay "Q → lc_lay M A C U J Z K" (!! lc_laid k n m b s o k0)) (list 'w (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b)) '(cn "Q → rl_can M A mz #24" (lc_can m b s rm))
+						(car (fit-facts)) (cadr (fit-facts)) (list-ref (fit-facts) 2) (list-ref (fit-facts) 3) (list-ref (fit-facts) 4) (list-ref (fit-facts) 5) (list-ref (fit-facts) 6)
+						'(cn "Q → rl_can M A mz #24" (lc_can_at w pp rm))
 						'(cu "rl_can M A mz #24 → (ya_area M A blc_size_arena ∧ (ya_area M (yp_field M A blf_pos) mz ∧ ya_apart (yp_field M A blf_pos) mz A blc_size_arena)) ∧ (yp_open M A → (ya_area M (yp_field M A blf_change) #24 ∧ ya_apart (yp_field M A blf_change) #24 A blc_size_arena) ∧ ya_apart (yp_field M A blf_pos) mz (yp_field M A blf_change) #24)" Lid)
 						'(c1 "Q → yp_open M A → ya_area M (yp_field M A blf_change) #24" (by taut cn cu)) '(c2 "Q → yp_open M A → ya_apart (yp_field M A blf_change) #24 A blc_size_arena" (by taut cn cu))
 						'(nx "sx_isNat X → pNat (natv X)" natvNat) '(xp "Q → pNat (natv X) ∧ paLT (natv X) u1000" (by taut xn nx))
@@ -117,6 +160,12 @@
 						'(l "Q → ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z)" (!! lc_assigned_labels a x k m ar xp asg st (Lsyl anr fs) (by taut w) ge rm))
 						'(y "Q → (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S H B C (natv Z))" (iand (iand q1 q2) l))
 						'(z "Q → lc_gone M N A C U J Z K H B S S" y) '(iand z fs))
+					(lemma 'lc_gone_assign 'local
+						(append '((Q wff) (M N A In Stop C Z U J H End Source K B S X W V class) (bound p a t x k v g e f r j n set)) (append (state-hyps "M")
+							(list (list 'rm (cat "Q → ¬ paLT H " room)) '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(asg "Q → yp_assigned M N A (yp_place_of A (natv X)) W V") (list 'gw (cat "Q → yw_lshr u40 u10 W = " (f "M" "gen")))
+								'(st "Q → ll_state M A H B C (natv Z) S"))))
+						(cat "Q → lc_gone M N A C U J Z K H B S S ∧ (" (f "N" "next") " = " (f "M" "next") " ∧ " (f "N" "pos") " = " (f "M" "pos") ")")
+						'(!! lc_gone_assign_fit p a t x k v g e f r j n (lc_fit_of m b s o k0 st) rm xn asg gw))
 
 					(lemma 'lc_marks 'local (list '(Q wff) '(G L A In Stop C Z U J H End Source X M V K class) '(x "is_set X") '(m "is_set M") '(h "is_set V") (list 'l (cat "Q → lc_layer G L A" run-text)) '(in "Q → pair bln_next (pair X (pair M V)) ∈ G") '(o "Q → yp_field M A blf_open = lc_record_at U K"))
 						"Q → yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End"

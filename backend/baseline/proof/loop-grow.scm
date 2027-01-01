@@ -14,7 +14,7 @@
 		(only (backend baseline proof labels-still) spared-field)
 		(only (backend baseline proof loop-loose) le)
 		(only (backend baseline proof loop-writes) idle-theorems)
-		(only (backend baseline proof loop-gone) laid-text state-hyps run-text)
+		(only (backend baseline proof loop-gone) fit-facts)
 		(prefix (only (backend baseline proof loop-piece) F) backend/baseline/proof/loop-piece:))
 	(export F step-hyps step-facts label-facts next-kept)
 	(begin
@@ -41,12 +41,11 @@
 		(define (idle-at x k) (cat "¬ paLT (pAdd A #12488) (pAdd " x " " k ") ∨ ((¬ paLT " x " (pAdd A #12672) ∧ ¬ paLT (pAdd A #12680) (pAdd " x " " k ")) ∨ ((¬ paLT " x " (pAdd A #12736) ∧ ¬ paLT (pAdd A #82504) (pAdd " x " " k ")) ∨ ¬ paLT " x " " G "))"))
 		# the output and `pos`, for a step from M to N that wrote W too
 		(define (step-hyps n w)
-			(append (state-hyps "M")
-				(list '(o "Q → yp_field M A blf_open = lc_record_at U K") '(k0 "Q → pNat K") '(st "Q → ll_state M A H B C (natv Z) S") '(nl "pNat L") (list 'sm (cat "Q → yi_memory " n " ∧ ya_same_but M " n " (rl_adds_writes A " pM " L " w ")"))
-					(list 'wi (cat "Q → W ⊆ lc_idle A " G)) (list 'ws (cat "Q → ll_spared A C (natv Z) H " pM " W")) '(wn "Q → ya_out W (pAdd A #8) #8"))))
+			(list '(fi "Q → lc_fit M A In Stop C Z U J H End K B S") '(nl "pNat L") (list 'sm (cat "Q → yi_memory " n " ∧ ya_same_but M " n " (rl_adds_writes A " pM " L " w ")"))
+				(list 'wi (cat "Q → W ⊆ lc_idle A " G)) (list 'ws (cat "Q → ll_spared A C (natv Z) H " pM " W")) '(wn "Q → ya_out W (pAdd A #8) #8")))
 		(define (step-facts n w)
 			(append
-				(list '(lay "Q → lc_lay M A C U J Z K" (!! lc_laid k n m b s o k0)) (list 'w (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b)) '(nb "Q → pNat A" (yz_nat b)) (list 'mm (cat "Q → yi_memory M ∧ yi_memory " n) '(iand m (Lsyl anl sm))))
+				(append (fit-facts) (list '(nb "Q → pNat A" (by taut w)) (list 'mm (cat "Q → yi_memory M ∧ yi_memory " n) '(iand m (Lsyl anl sm)))))
 				(append label-facts
 					(list
 						(list 'n8 "pNat #8" (bkM-nat 8)) '(a4 "pNat (natv Z) → pNat #8 → pNat (pMul (natv Z) #8)" pMulNat) (list 'a5 (cat "pNat C → pNat (pMul (natv Z) #8) → pNat " ends) 'pAddNat) (list 'a6 (cat "pNat C ∧ pNat (pMul (natv Z) #8) → ¬ paLT " ends " C") 'lc_add_up)
@@ -75,7 +74,7 @@
 					(apply lemma
 						(append
 							(list 'lc_grown 'local
-								(append '((Q wff) (M N A In Stop C Z U J H End Source B K S W L class) (bound p a t x k v g e f r j n i set)) (append (step-hyps "N" "W")
+								(append '((Q wff) (M N A In Stop C Z U J H End B K S W L class) (bound p a t x k v g e f r j n i set)) (append (step-hyps "N" "W")
 									(list (list 'nn (cat "Q → pNat " pN)) (list 'up (cat "Q → ¬ paLT " pN " " pM)) (list 'nr (cat "Q → ll_near H " pN)))))
 								(cat "Q → " (gone "N" "S") " ∧ " (next "N")))
 							(append (step-facts "N" "W")
