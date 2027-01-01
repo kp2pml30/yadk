@@ -1,0 +1,11 @@
+import "loop-end-entries.mm0";
+
+--| Read the patched output as a file of exactly K octets
+theorem lce_slice (N H K: class):
+  $ yi_memory N ∧ ya_area N H K →
+    (is_set (bytes_slice N H K) ∧ bytes_seq (bytes_slice N H K) K) ∧
+    (x_seq (bytes_slice N H K) ∧ x_len (bytes_slice N H K) = K) $;
+theorem lce_slice_bounds (N H P K: class):
+  $ (yi_memory N ∧ ya_area N H K) ∧ (P = pAdd H K ∧ paLT K blc_most) →
+    x_seq (bytes_slice N H K) ∧ (¬ paLT (pAdd H (x_len (bytes_slice N H K))) P ∧
+      paLT (x_addr (x_len (bytes_slice N H K))) elf_codeEnd) $;
