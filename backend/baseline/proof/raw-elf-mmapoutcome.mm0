@@ -1,0 +1,16 @@
+import "raw-elf-mmapraw.mm0";
+import "raw-elf-ioland.mm0";
+import "raw-elf-mmapcut.mm0";
+
+--| The silent return lands at H with the matched memory and unchanged history
+theorem rbe_mmapOutcome (G: wff) (W E L Ls Z P D X Y J: class)
+  (s g d c e t n i0 m h j H x a k i pc R K c2 s2 k2 m2 r l u: set)
+  (hs: $ G → rbe_Raw W L s g d c t n i0 m h ∧ e = mz $)
+  (ht: $ G → xSet P ∧ xSet D $)
+  (hc: $ G → rbe_ioCut W L (x_len E) E Ls Z H P X J R K g D i pc j $)
+  (ha: $ G → rbe_mmapArgs g X Y x a k $)
+  (hb: $ G → abl_back (x_len E) E pc R K c2 s2 k2 m2 $)
+  (hl: $ G → l = mz $)
+  (hr: $ G → r = x_reg s2 x_rax ∧ linux_amd64_mmapRel m k r m2 $)
+  (hu: $ G → related (ym_step W L m) s u ∧ rbe_mmapEffect g d c e t n x j a k r m m2 u $):
+  $ G → rbe_Outcome W E L Ls Z h l c2 $;
