@@ -1,2 +1,2 @@
 import "loop-sum.mm0";
-import "loop-const-next.mm0";
+import "loop-const-walk.mm0";

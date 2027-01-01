@@ -5,7 +5,7 @@
 #   lc_gone_assign             `assign`
 #   lc_fit_of, lc_fit_then     `lc_fit` at a block, and behind a step that leaves `change`
 #   lc_can                     what the contracts want of the areas
-#   lc_marks                   what the log has of the branches, at each state of `K`
+#   lc_marks, lc_marks_go      what the log has of the branches, at each state of `K` at `next` and at `go`
 (define-library (backend baseline proof loop-gone)
 	(import (owl toplevel)
 		(core file)
@@ -45,6 +45,19 @@
 				'(lay "Q → lc_lay M A C U J Z K" (!! lc_laid_at k n w pp (Lsyl (Lsyl (Lsyl anl (Lsyl anl anr)) fu) fi) (Lsyl (Lsyl (Lsyl anr (Lsyl anl anr)) fu) fi))) '(ar "Q → ya_area M A blc_size_arena" (lc_arena_at pp (by taut w)))))
 		(define room "(pAdd (yp_field M A blf_change) #24)")
 		(define apart-text "((pNat P ∧ pNat K) ∧ (pNat R ∧ pNat L)) ∧ ¬ paLT P (pAdd R L)")
+		(define (marks-theorem name block)
+			(define B (cat "bln_" (symbol->string block)))
+			(define here (cat "pair " B " (pair X (pair M V))"))
+			(define fine (cat "yj_fine " B " X M A (natv Z) U J H End"))
+			(lemma name 'local (list '(Q wff) '(G L A In Stop C Z U J H End Source X M V K class) '(x "is_set X") '(m "is_set M") '(h "is_set V") (list 'l (cat "Q → lc_layer G L A" run-text)) (list 'in (cat "Q → " here " ∈ G")) '(o "Q → yp_field M A blf_open = lc_record_at U K"))
+				"Q → yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End"
+				(list 'd (cat "lc_layer G L A" run-text " → (G ⊆ yj_J1 A Source ∧ G ⊆ yj_J2 A (natv Z) U J H End) ∧ ∀ q ∀ z (pair q z ∈ G → yr_any L A" run-text " q z ∨ lc_left q)") 'Lid) '(j "Q → G ⊆ yj_J2 A (natv Z) U J H End" (Lsyl (Lsyl (Lsyl anr anl) d) l))
+				(list 's (cat "G ⊆ yj_J2 A (natv Z) U J H End → " here " ∈ G → " here " ∈ yj_J2 A (natv Z) U J H End") 'sub_mem)
+				(list 'a (cat here " ∈ yj_J2 A (natv Z) U J H End ↔ " fine) (list 'yj_J2_at (set-of-block block) 'x 'm 'h)) (list 'f (cat "Q → " fine) '(by taut j s a in))
+				(list 'al "Q → yj_all M A (natv Z) U J H End" (list 'yj_fine_all (bkM-ne (number-of-block block) (number-of-block 'save)) (bkM-ne (number-of-block block) (number-of-block 'first_arm_82)) 'f))
+				'(lg "Q → yj_log M A (natv Z) U (yp_field M A blf_open) J (yp_field M A blf_change) H End" al) '(b "Q → yj_branches M U (yp_field M A blf_open) J (yp_field M A blf_change) H End" (Lsyl anl lg))
+				'(c "yp_field M A blf_open = lc_record_at U K → (yj_branches M U (yp_field M A blf_open) J (yp_field M A blf_change) H End ↔ yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End)" (by congr))
+				'(by taut o c b)))
 		(define F
 			(add-decls F
 				(list
@@ -171,15 +184,8 @@
 							'(!! lc_gone_assign_fit p a t x k v g e f r j n (lc_fit_of m b s o k0 st) rm xn asg gw))
 						'(iand (Lsyl (Lsyl anl anl) h) (iand (Lsyl (Lsyl anr anl) h) (Lsyl (Lsyl anr anr) h))))
 
-					(lemma 'lc_marks 'local (list '(Q wff) '(G L A In Stop C Z U J H End Source X M V K class) '(x "is_set X") '(m "is_set M") '(h "is_set V") (list 'l (cat "Q → lc_layer G L A" run-text)) '(in "Q → pair bln_next (pair X (pair M V)) ∈ G") '(o "Q → yp_field M A blf_open = lc_record_at U K"))
-						"Q → yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End"
-						(list 'd (cat "lc_layer G L A" run-text " → (G ⊆ yj_J1 A Source ∧ G ⊆ yj_J2 A (natv Z) U J H End) ∧ ∀ q ∀ z (pair q z ∈ G → yr_any L A" run-text " q z ∨ lc_left q)") 'Lid) '(j "Q → G ⊆ yj_J2 A (natv Z) U J H End" (Lsyl (Lsyl (Lsyl anr anl) d) l))
-						'(s "G ⊆ yj_J2 A (natv Z) U J H End → pair bln_next (pair X (pair M V)) ∈ G → pair bln_next (pair X (pair M V)) ∈ yj_J2 A (natv Z) U J H End" sub_mem)
-						(list 'a "pair bln_next (pair X (pair M V)) ∈ yj_J2 A (natv Z) U J H End ↔ yj_fine bln_next X M A (natv Z) U J H End" (list 'yj_J2_at (set-of-block 'next) 'x 'm 'h)) '(f "Q → yj_fine bln_next X M A (natv Z) U J H End" (by taut j s a in))
-						(list 'al "Q → yj_all M A (natv Z) U J H End" (list 'yj_fine_all (bkM-ne (number-of-block 'next) (number-of-block 'save)) (bkM-ne (number-of-block 'next) (number-of-block 'first_arm_82)) 'f))
-						'(lg "Q → yj_log M A (natv Z) U (yp_field M A blf_open) J (yp_field M A blf_change) H End" al) '(b "Q → yj_branches M U (yp_field M A blf_open) J (yp_field M A blf_change) H End" (Lsyl anl lg))
-						'(c "yp_field M A blf_open = lc_record_at U K → (yj_branches M U (yp_field M A blf_open) J (yp_field M A blf_change) H End ↔ yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) H End)" (by congr))
-						'(by taut o c b))
+					(marks-theorem 'lc_marks 'next)
+					(marks-theorem 'lc_marks_go 'go)
 
 					# --Words of places
 					(lemma 'lc_gen_low 'local '((M A E class) (bound x set)) "rl_places M A E → paLT (yp_field M A blf_gen) u1000000000000"

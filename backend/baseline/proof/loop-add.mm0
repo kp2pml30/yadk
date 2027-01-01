@@ -1,35 +1,35 @@
-import "loop-body.mm0";
+import "loop-go.mm0";
 
 --| The same for the ops of 2 words and 1 result, each by its row in `sums`
 theorem lc_add (Q: wff) (P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M: class) {z1 z3 q: set}
   (has: $ blb_has P $) (keeps: $ yk_part P L (inter_class All (ob_K A H End)) All yk_all $) (links: $ Q → yw_links P L $) (alone: $ Q → yw_alone L $) (refuses: $ lc_refuses Exit $) (su: $ is_set M $) (sh: $ is_set Tr $)
   (l: $ lc_layer All L A In Stop C (natv Z) U J H End Source $) (rows: $ yj_rows L Source A $) (src: $ yi_memory Source $) (ob: $ bytes_seq O Y $) (i0: $ lc_moved O In Source ∧ Stop = pAdd In Y $)
-  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ All $)
-  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (yw_get M (pAdd A u8)) = Tb1 u1 $) (iv: $ Q → lc_next O W Y F Z In A H B C U J M $) (bo: $ Q → yp_field M A blf_body = u1 $)
+  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ All $)
+  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = Tb1 u1 $) (iv: $ Q → lc_go O W Y F Z In A H B C U J Source M $)
   (to: $ Q ∧ ((yi_memory q ∧ yv_state q A In Stop C (natv Z) U J H End Source) ∧ (lc_next O W Y F Z In A H B C U J q ∧ pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ All)) →
     pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $):
-  $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
+  $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
 theorem lc_sub (Q: wff) (P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M: class) {z1 z3 q: set}
   (has: $ blb_has P $) (keeps: $ yk_part P L (inter_class All (ob_K A H End)) All yk_all $) (links: $ Q → yw_links P L $) (alone: $ Q → yw_alone L $) (refuses: $ lc_refuses Exit $) (su: $ is_set M $) (sh: $ is_set Tr $)
   (l: $ lc_layer All L A In Stop C (natv Z) U J H End Source $) (rows: $ yj_rows L Source A $) (src: $ yi_memory Source $) (ob: $ bytes_seq O Y $) (i0: $ lc_moved O In Source ∧ Stop = pAdd In Y $)
-  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ All $)
-  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (yw_get M (pAdd A u8)) = u4 $) (iv: $ Q → lc_next O W Y F Z In A H B C U J M $) (bo: $ Q → yp_field M A blf_body = u1 $)
+  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ All $)
+  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = u4 $) (iv: $ Q → lc_go O W Y F Z In A H B C U J Source M $)
   (to: $ Q ∧ ((yi_memory q ∧ yv_state q A In Stop C (natv Z) U J H End Source) ∧ (lc_next O W Y F Z In A H B C U J q ∧ pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ All)) →
     pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $):
-  $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
+  $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
 theorem lc_and (Q: wff) (P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M: class) {z1 z3 q: set}
   (has: $ blb_has P $) (keeps: $ yk_part P L (inter_class All (ob_K A H End)) All yk_all $) (links: $ Q → yw_links P L $) (alone: $ Q → yw_alone L $) (refuses: $ lc_refuses Exit $) (su: $ is_set M $) (sh: $ is_set Tr $)
   (l: $ lc_layer All L A In Stop C (natv Z) U J H End Source $) (rows: $ yj_rows L Source A $) (src: $ yi_memory Source $) (ob: $ bytes_seq O Y $) (i0: $ lc_moved O In Source ∧ Stop = pAdd In Y $)
-  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ All $)
-  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (yw_get M (pAdd A u8)) = Tb0 (Tb1 (Tb0 (Tb1 u1))) $) (iv: $ Q → lc_next O W Y F Z In A H B C U J M $) (bo: $ Q → yp_field M A blf_body = u1 $)
+  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ All $)
+  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = Tb0 (Tb1 (Tb0 (Tb1 u1))) $) (iv: $ Q → lc_go O W Y F Z In A H B C U J Source M $)
   (to: $ Q ∧ ((yi_memory q ∧ yv_state q A In Stop C (natv Z) U J H End Source) ∧ (lc_next O W Y F Z In A H B C U J q ∧ pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ All)) →
     pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $):
-  $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
+  $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
 theorem lc_or (Q: wff) (P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B M: class) {z1 z3 q: set}
   (has: $ blb_has P $) (keeps: $ yk_part P L (inter_class All (ob_K A H End)) All yk_all $) (links: $ Q → yw_links P L $) (alone: $ Q → yw_alone L $) (refuses: $ lc_refuses Exit $) (su: $ is_set M $) (sh: $ is_set Tr $)
   (l: $ lc_layer All L A In Stop C (natv Z) U J H End Source $) (rows: $ yj_rows L Source A $) (src: $ yi_memory Source $) (ob: $ bytes_seq O Y $) (i0: $ lc_moved O In Source ∧ Stop = pAdd In Y $)
-  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ All $)
-  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (yw_get M (pAdd A u8)) = Tb1 (Tb1 (Tb0 (Tb1 u1))) $) (iv: $ Q → lc_next O W Y F Z In A H B C U J M $) (bo: $ Q → yp_field M A blf_body = u1 $)
+  (bl: $ Q → pr z1 z3 ∈ W → word_below (natv Z) z1 $) (inn: $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ All $)
+  (hm: $ Q → yp_field M A blf_held = mz $) (hd: $ Q → yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = Tb1 (Tb1 (Tb0 (Tb1 u1))) $) (iv: $ Q → lc_go O W Y F Z In A H B C U J Source M $)
   (to: $ Q ∧ ((yi_memory q ∧ yv_state q A In Stop C (natv Z) U J H End Source) ∧ (lc_next O W Y F Z In A H B C U J q ∧ pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ All)) →
     pair bln_next (pair (yp_1 A) (pair q Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $):
-  $ Q → pair bln_next (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;
+  $ Q → pair bln_go (pair (yp_1 A) (pair M Tr)) ∈ ob_to P L All (ob_K A H End) Exit Ends $;

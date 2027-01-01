@@ -41,10 +41,10 @@
 		(define frames "(ym_window (pAdd A #15688) #712)")
 		(define (nats m) (cat "(pNat " (f "D" "change") " ∧ pNat " (f "M" "change") ") ∧ pNat " (f m "change")))
 		(define base "(pNat A ∧ pNat J) ∧ pNat H")
-		(define (at-end m) (cat "((pNat E ∧ ¬ paLT E #168) ∧ paLT E #2143293440) ∧ " (pos m) " = pAdd H E"))
+		(define (at-end m) (cat "((pNat E ∧ ¬ paLT E #168) ∧ paLT E #2143297536) ∧ " (pos m) " = pAdd H E"))
 		# what is so at the start of the row
 		(define start-hyps (list (list 'dn (cat "Q → pNat " (f "D" "change"))) (list 'do (cat "Q → " (f "D" "open") " = lc_record_at U K")) '(k0 "Q → pNat K")))
-		(define short-hyps (list '(li "Q → (pNat I ∧ ¬ paLT I #168) ∧ paLT I #2143289344") '(tn "pNat T ∧ ¬ paLT #4096 T")))
+		(define short-hyps (list '(li "Q → (pNat I ∧ ¬ paLT I #168) ∧ paLT I #2143293440") '(tn "pNat T ∧ ¬ paLT #4096 T")))
 		(def F lc_ran ((D N A C U J Z K H B S G I T R class) (dummy o j set)) wff (cat "(rl_regs N A R ∧ " code "G) ∧ " (some-piece "D" "N" "S" "G" "I" "T")))
 		(define same-octets (list 'sa (cat "Q ∧ ws_isSet l → " (puts "X" "l") " = " (puts "X" "sx_noLabel"))))
 		(define piece-16 (some-piece "M" "N" "S" "X" "E" "#16"))
@@ -100,7 +100,7 @@
 						(list 'nx (cat "Q → " (front "D" "D")) 'yv_alike_self) (list 'b (cat "Q → " (piece "D" "D" "X0" "X0" "sx_Nil" "I" "I" "mz")) '(!! lc_piece_none p l k e u q x t h0 pm g nx (La1i mEqId)))
 						(list 'n (cat code "sx_Nil") 'sx_isList_Nil) (list 'z (cat "Q → (rl_regs D A R ∧ " code "sx_Nil) ∧ " (some-piece "D" "D" "X0" "sx_Nil" "I" "mz")) '(iand (iand rg (La1i n)) (!! lc_ended o j p l k u q b))) (list 'zz (cat "Q → " (ran "D" "sx_Nil" "mz" "R")) 'z) 'zz)
 					# --What a contract wants
-					(lemma 'lc_end_of 'local '((I E T class)) "(((pNat I ∧ pNat E) ∧ pNat T) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)) ∧ ((¬ paLT I #168 ∧ paLT I #2143289344) ∧ ¬ paLT #4096 T) → ¬ paLT E #168 ∧ paLT E #2143293440" '(iand (by lia :cert ((2 1) (0 1))) (by lia :cert ((1 1) (4 1) (3 1)))))
+					(lemma 'lc_end_of 'local '((I E T class)) "(((pNat I ∧ pNat E) ∧ pNat T) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)) ∧ ((¬ paLT I #168 ∧ paLT I #2143293440) ∧ ¬ paLT #4096 T) → ¬ paLT E #168 ∧ paLT E #2143297536" '(iand (by lia :cert ((2 1) (0 1))) (by lia :cert ((1 1) (4 1) (3 1)))))
 					(lemma 'lc_ran_fit 'local
 						(append '((Q wff) (D M A In Stop C Z U J H End Source K B X0 S G I E T class) (bound p l k set)) (append (state-hyps "M") (append start-hyps (append short-hyps (list (list 'h (cat "Q → " (piece "D" "M" "X0" "S" "G" "I" "E" "T"))))))))
 						(cat "Q → (" (fit "M" "S") " ∧ ((" base ") ∧ (pNat " (f "D" "change") " ∧ pNat " (f "M" "change") "))) ∧ (" (at-end "M") ")")
@@ -110,14 +110,14 @@
 						(list 'go (cat "Q → " (gone "D" "M" "X0" "S")) '(Lsyl (Lsyl (Lsyl (Lsyl anl anl) anl) un) h)) '(or "Q → (pNat I ∧ pNat E) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)" (Lsyl (Lsyl (Lsyl anl anr) un) h)) (list 'pe (cat "Q → " pM " = pAdd H E") '(Lsyl (Lsyl (Lsyl (Lsyl anr anr) (Lsyl anr anl)) un) h))
 						(list 'gu (cat (gone "D" "M" "X0" "S") " → (lc_calm D M A C U Z K ∧ lc_past D M A J) ∧ (ll_state M A H B C (natv Z) S ∧ ll_less M " pM " S D " (pos "D") " X0 H B C (natv Z))") 'Lid)
 						'(nb "Q → pNat A" (by taut w)) (list 'op (cat "Q → " (f "M" "open") " = lc_record_at U K") '(mEqTrd (lc_kept_open nb (Lsyl (Lsyl (Lsyl anl anl) gu) go)) do))
-						'(eo "(((pNat I ∧ pNat E) ∧ pNat T) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)) ∧ ((¬ paLT I #168 ∧ paLT I #2143289344) ∧ ¬ paLT #4096 T) → ¬ paLT E #168 ∧ paLT E #2143293440" lc_end_of)
-						(list 'nn (cat "Q → (" base ") ∧ (pNat " (f "D" "change") " ∧ pNat " (f "M" "change") ")") '(by taut w dn)) '(ee "Q → (pNat E ∧ ¬ paLT E #168) ∧ paLT E #2143293440" (by taut or li tn eo))
+						'(eo "(((pNat I ∧ pNat E) ∧ pNat T) ∧ (¬ paLT E I ∧ ¬ paLT (pAdd I T) E)) ∧ ((¬ paLT I #168 ∧ paLT I #2143293440) ∧ ¬ paLT #4096 T) → ¬ paLT E #168 ∧ paLT E #2143297536" lc_end_of)
+						(list 'nn (cat "Q → (" base ") ∧ (pNat " (f "D" "change") " ∧ pNat " (f "M" "change") ")") '(by taut w dn)) '(ee "Q → (pNat E ∧ ¬ paLT E #168) ∧ paLT E #2143297536" (by taut or li tn eo))
 						'(iand (iand (lc_fit_of m b s op k0 (Lsyl (Lsyl (Lsyl anl anr) gu) go)) nn) (iand ee pe)))
-					(lemma 'lc_near_at 'local '((H E X class)) "((pNat H ∧ pNat E) ∧ pNat X) ∧ ((¬ paLT E #168 ∧ paLT E #2143293440) ∧ ¬ paLT #24 X) → (paLT H (pAdd (pAdd H E) X) ∧ paLT (pAdd (pAdd (pAdd H E) X) (pAdd (pAdd H E) X)) (pAdd (pAdd H H) #4294967296)) ∧ ¬ paLT (pAdd (pAdd H E) X) (pAdd H E)"
+					(lemma 'lc_near_at 'local '((H E X class)) "((pNat H ∧ pNat E) ∧ pNat X) ∧ ((¬ paLT E #168 ∧ paLT E #2143297536) ∧ ¬ paLT #24 X) → (paLT H (pAdd (pAdd H E) X) ∧ paLT (pAdd (pAdd (pAdd H E) X) (pAdd (pAdd H E) X)) (pAdd (pAdd H H) #4294967296)) ∧ ¬ paLT (pAdd (pAdd H E) X) (pAdd H E)"
 						'(iand (iand (by lia :cert ((0 1))) (by lia :cert ((2 2) (1 2)))) (by lia)))
 					(lemma 'lc_near_behind 'local (list '(Q wff) '(M A H E X class) '(nh "Q → pNat H") (list 'pe (cat "Q → " (at-end "M"))) '(x "Q → pNat X ∧ ¬ paLT #24 X"))
 						(cat "Q → ll_near H (pAdd " pM " X) ∧ (pNat (pAdd " pM " X) ∧ ¬ paLT (pAdd " pM " X) " pM ")")
-						'(n "((pNat H ∧ pNat E) ∧ pNat X) ∧ ((¬ paLT E #168 ∧ paLT E #2143293440) ∧ ¬ paLT #24 X) → (paLT H (pAdd (pAdd H E) X) ∧ paLT (pAdd (pAdd (pAdd H E) X) (pAdd (pAdd H E) X)) (pAdd (pAdd H H) #4294967296)) ∧ ¬ paLT (pAdd (pAdd H E) X) (pAdd H E)" lc_near_at)
+						'(n "((pNat H ∧ pNat E) ∧ pNat X) ∧ ((¬ paLT E #168 ∧ paLT E #2143297536) ∧ ¬ paLT #24 X) → (paLT H (pAdd (pAdd H E) X) ∧ paLT (pAdd (pAdd (pAdd H E) X) (pAdd (pAdd H E) X)) (pAdd (pAdd H H) #4294967296)) ∧ ¬ paLT (pAdd (pAdd H E) X) (pAdd H E)" lc_near_at)
 						'(r "ll_near H (pAdd (pAdd H E) X) ↔ paLT H (pAdd (pAdd H E) X) ∧ paLT (pAdd (pAdd (pAdd H E) X) (pAdd (pAdd H E) X)) (pAdd (pAdd H H) #4294967296)" Lbiid)
 						'(a "pNat H → pNat E → pNat (pAdd H E)" pAddNat) '(b "pNat (pAdd H E) → pNat X → pNat (pAdd (pAdd H E) X)" pAddNat)
 						(list 'c (cat pM " = pAdd H E → (ll_near H (pAdd " pM " X) ∧ (pNat (pAdd " pM " X) ∧ ¬ paLT (pAdd " pM " X) " pM ") ↔ ll_near H (pAdd (pAdd H E) X) ∧ (pNat (pAdd (pAdd H E) X) ∧ ¬ paLT (pAdd (pAdd H E) X) (pAdd H E)))") '(by congr))

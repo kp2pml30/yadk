@@ -1,4 +1,4 @@
-# `const` from `next` to `next`
+# What `const` leaves at `next`
 #
 #   lc_regs_const              the registers behind it
 #   lc_const_done              the invariant behind `assign`, which is all that it writes
@@ -6,7 +6,6 @@
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model amd64 mem sem) bkM-nat)
 		(only (bootstrap sx enc gen) sx-sym-ne)
 		(only (backend baseline proof log) lemma)
 		(only (backend baseline proof formulas) add-decls)
@@ -37,7 +36,8 @@
 						'(q "sx_arg2 (sx_regs (bl_put (sx_arg1 R) X (sx_pConst N)) (sx_arg2 R)) = sx_arg2 R" sx_arg2Node) '(q2 "sx_arg2 (bl_set R X (sx_pConst N)) = sx_arg2 R" q)
 						'(c "sx_arg2 (bl_set R X (sx_pConst N)) = sx_arg2 R → (rbe_queue (sx_arg2 (bl_set R X (sx_pConst N))) ↔ rbe_queue (sx_arg2 R))" lc_queue_cg)
 						'(v "abl_regsOk (bl_set R X (sx_pConst N)) ∧ rbe_queue (sx_arg2 (bl_set R X (sx_pConst N))) → rbe_Regs (bl_set R X (sx_pConst N))" Lid) '(by taut u p n o q2 c v))
-					(lemma 'lc_behind 'local '((P class)) "pNat P → pNat (pAdd P #64) ∧ ¬ paLT (pAdd P #64) P" (list 'iand (list 'lc_add_nat (bkM-nat 64)) '(by lia)))
+					(lemma 'lc_same_place 'local '((P U class)) "pNat P ∧ P = U → (pNat P ∧ pNat U) ∧ ¬ paLT U P"
+						'(c "P = U → (pNat P ↔ pNat U)" (by congr)) '(d "P = U → (paLT P P ↔ paLT U P)" (by congr)) '(i "pNat P → ¬ paLT P P" ordIrrefl) '(by taut c d i))
 					(lemma 'lc_types_list 'local '((G X class) (bound n t s set)) "lc_types G X → sx_isList sxt_Bind X"
 						'(u "lc_types G X → sx_isList sxt_Bind X ∧ ∀ n ∀ t (sx_isNat n ∧ pr (natv n) t ∈ G → t = yb_bv (natv (ab_width X n)) ∨ (∃ s t = yb_code s ∧ natv (ab_width X n) = mz))" Lid) '(Lsyl anl u))
 					(lemma 'lc_const_done 'local
@@ -47,7 +47,7 @@
 									'(go "Q → lc_gone M D A C U J Z c H B e e") (list 'px (cat "Q → " (same "pos" "D" "M"))) (list 'nx (cat "Q → " (f "D" "next") " = pAdd In u")) '(md "Q → yi_memory D") (list 'sd (cat "Q → yv_state D A" run-text)) (list 'rm (cat "Q → ¬ paLT H (pAdd " (f "D" "change") " #24)"))
 									'(me "Q → yi_memory E") (list 'se (cat "Q → yv_state E A" run-text)) '(asg "Q → yp_assigned D E A (yp_place_of A (natv y)) (rl_place_word D A T) V") (list 'gw (cat "Q → yw_lshr u40 u10 (rl_place_word D A T) = " (f "D" "gen")))
 									'(rg "Q → rl_regs E A (bl_set r y (sx_pConst a))") '(rr "Q → rbe_Regs r") '(tn "Q → sx_isNat y ∧ (sx_isNat w ∧ sx_isNat a)") '(vb "Q → yb_bits (natv w) (natv a)") '(yl "Q → paLT (natv y) u1000")
-									(list 'op (cat "Q → lc_open W M A H B C U Z e v d (single_class " let-node ")")) '(bd "Q → lc_body O W Y F v c h (yb_set g (natv y) (yb_bv (natv w))) u d") '(uq "Q → u = pAdd p #64") '(ty "Q → lc_types g x"))))
+									(list 'op (cat "Q → lc_open W M A H B C U Z e v d (single_class " let-node ")")) '(bd "Q → lc_body O W Y F v c h (yb_set g (natv y) (yb_bv (natv w))) u d") '(pu "Q → p = u") '(ty "Q → lc_types g x"))))
 						"Q → lc_next O W Y F Z In A H B C U J E"
 						(list 'w1 (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) (list 'w2 (cat "Q → " (laid-text "D")) '(lc_laid_where md b sd)) (list 'w3 (cat "Q → " (laid-text "E")) '(lc_laid_where me b se)) '(nb "Q → pNat A" (yz_nat b))
 						'(so "lc_state O W Y F Z In A H B C U J M v c e d p i u1 → ((pNat p ∧ yp_field M A blf_next = pAdd In p) ∧ (pNat i ∧ yp_field M A blf_pos = pAdd H i)) ∧ (ll_state M A H B C (natv Z) e ∧ lc_rest O W Y F Z A C U J M v c e d p i u1)" Lid)
@@ -64,8 +64,7 @@
 						# the places
 						'(c0 "j = i → pAdd H j = pAdd H i" (by congr)) '(c1 "j = i → pAdd H i = pAdd H j" (opsSym c0)) '(c2 "j = i → (pNat j ↔ pNat i)" (by congr)) '(c3 "j = i → (paLT j i ↔ paLT i i)" (by congr)) '(ir "pNat i → ¬ paLT i i" ordIrrefl)
 						(list 'iy (cat K " → (pNat i ∧ pNat j) ∧ ¬ paLT j i") '(by taut np c2 c3 ir))
-						'(c4 "u = pAdd p #64 → (pNat u ↔ pNat (pAdd p #64))" (by congr)) '(c5 "u = pAdd p #64 → (paLT u p ↔ paLT (pAdd p #64) p)" (by congr)) '(c6 "pNat p → pNat (pAdd p #64) ∧ ¬ paLT (pAdd p #64) p" lc_behind)
-						'(pl "Q → (pNat p ∧ pNat u) ∧ ¬ paLT u p" (by taut np uq c4 c5 c6))
+						'(pl "Q → (pNat p ∧ pNat u) ∧ ¬ paLT u p" (Lsyl lc_same_place (iand (Lsyl anl np) pu)))
 						# what the op is
 						'(hi "Q → pNat H ∧ pNat i" (by taut w1 np)) '(cn "Q → lc_code E e A H B C Z i sx_Nil i" (!! lc_code_none z1 z2 z3 z4 z5 z6 z7 hi pe))
 						'(c7 "sx_Nil = sx_Nil ∧ i = j → (lc_code E e A H B C Z i sx_Nil i ↔ lc_code E e A H B C Z i sx_Nil j)" lc_code_cg) '(rn "sx_Nil = sx_Nil" mEqId) '(rf "j = i → i = j" (opsSym Lid))

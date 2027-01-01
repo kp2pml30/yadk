@@ -3,6 +3,7 @@
 #   lc_record_same, lc_body_same   the words of any record in a memory with the input are those of the source, and it ends in the input
 #   lc_go_from                 the way from `next` keeps what holds of an open body
 #   lc_inside_case             what there is of `lc_next` in an open body
+#   lc_taken_op, lc_taken_behind  the op of the record, and where the next one is behind a record without a list
 #   lc_go_case                what an op has of `lc_go` where no comparison waits
 (define-library (backend baseline proof loop-go)
 	(import (owl toplevel)
@@ -15,9 +16,12 @@
 		(only (backend baseline proof formulas) add-decls)
 		(only (backend baseline proof regs-calls) field-at field-area outs)
 		(only (backend baseline proof loop-gone) laid-text state-hyps run-text)
+		(only (backend baseline proof states) sets variables-of)
+		(only (backend baseline proof closed) block-of)
+		(only (backend baseline proof loop-way) facts-at found bits-A)
 		(only (backend baseline proof loop-body) state-text)
 		(prefix (only (backend baseline proof loop-body) F) backend/baseline/proof/loop-body:))
-	(export F go-state go-inside source-word rename all-sets inside in-place)
+	(export F go-state go-inside go-facts letters mine rename all-sets inside in-place)
 	(begin
 		# S with the words of TABLE replaced
 		(define (rename table s)
@@ -48,6 +52,14 @@
 		(def F pub lc_go ((O W Y F Z G A H B C U J S M class) (dummy v n s d q i p k g l r x set)) wff
 			"∃ v ∃ n ∃ s ∃ d ∃ q ∃ i ((lc_state O W Y F Z G A H B C U J M v n s d q i u1 ∧ paLT i (pAdd blc_most u1000)) ∧ ∃ p ∃ k ∃ g ∃ l ∃ r ∃ x (((pNat p ∧ lc_taken S G M A p q) ∧ (lc_body O W Y F v n k g p d ∧ lc_held M A k g l x)) ∧ ((rl_regs M A r ∧ rbe_Regs r) ∧ lc_open W M A H B C U Z s v d (single_class (rbe_node l r x i)))))")
 
+		# --What layer 1 knows at `go`, in the letters of the invariant
+		(define letters '(("K" "All") ("E" "Exit") ("J" "Ends") ("H" "Tr") ("Blocks" "C") ("Count" "(natv Z)") ("Opens" "U") ("Opens_end" "J") ("Out" "H")))
+		(define (mine t) (rename letters (term->text t)))
+		(define go-facts
+			(let ((facts (facts-at 'go 'M '(A))))
+				(list (list 'kn (cat "Q → " (mine facts)) (list 'Lsyl (list 'ax_mp 'l (ilist '!! 'lk_go (append (sets (variables-of (block-of 'go))) '(su sh)))) 'inn))
+					'(m "Q → yi_memory M" (Lsyl anl kn)) (list 's (cat "Q → yv_state M A" run-text) '(Lsyl (Lsyl anl anr) kn)) (list 'b "Q → yb_bits u40 A" (list 'Lsyl (found facts bits-A) 'kn)))))
+
 		# --Any record
 		(define (R k) (if (= k 0) "(pAdd In P)" (cat "(pAdd (pAdd In P) #" (dec k) ")")))
 		(define (of-8 x) (cat "((" (x 0) " ∧ " (x 1) ") ∧ (" (x 2) " ∧ " (x 3) ")) ∧ ((" (x 4) " ∧ " (x 5) ") ∧ (" (x 6) " ∧ " (x 7) "))"))
@@ -67,10 +79,11 @@
 		(define F
 			(add-decls F
 				(list
+					(lemma 'lc_read_self 'local '((Q wff) (Source A In Stop class)) "Q → yj_read Source Source A In Stop" '(iand (iand yv_alike_self (iand yv_alike_self (iand yv_alike_self yv_alike_self))) yv_alike_self))
 					(lemma 'lc_word_same 'local
 						(append (list '(Q wff) (append '(J X E) reading-classes) '(bound a v z k b c j set)) (append reading '((w "Q → br_word O P J X") (jn "pNat J") (e "Q → pAdd In (pAdd P (pMul u8 J)) = E"))))
 						"Q → (yw_get M E = yw_get Source E ∧ ¬ paLT Stop (pAdd E u8)) ∧ pNat (yw_get Source E)"
-						'(rs "Q → yj_read Source Source A In Stop" (iand (iand yv_alike_self (iand yv_alike_self (iand yv_alike_self yv_alike_self))) yv_alike_self))
+						'(rs "Q → yj_read Source Source A In Stop" lc_read_self)
 						'(g1 "Q → yw_get M E = X ∧ ¬ paLT Stop (pAdd E u8)" (!! lc_word_read a v z k b c j src o i0 rd np w jn e)) '(g2 "Q → yw_get Source E = X ∧ ¬ paLT Stop (pAdd E u8)" (!! lc_word_read a v z k b c j src o i0 rs np w jn e))
 						'(d "br_word O P J X → (mem_raw_size u8 ∧ bytes_seq (bytes_slice O (pAdd P (pMul u8 J)) u8) u8) ∧ (yb_bits (pMul u8 u8) X ∧ bytes_slice O (pAdd P (pMul u8 J)) u8 = mem_raw_le u8 X)" Lid)
 						'(nx "Q → pNat X" (yz_nat (Lsyl (Lsyl anl anr) (Lsyl d w)))) '(cg "yw_get Source E = X → (pNat (yw_get Source E) ↔ pNat X)" (by congr)) '(ns "Q → pNat (yw_get Source E)" (by taut g2 nx cg))
@@ -291,6 +304,16 @@
 						(list 'n1 "¬ u1 = mz" (bkM-ne 1 0)) '(c1 "yp_field M A blf_body = u1 → (yp_field M A blf_body = mz ↔ u1 = mz)" Teqeq1) (list 'nb (cat "Q → ¬ " between) '(by taut bo n1 c1 b0))
 						(list 'g4 (cat "Q ∧ (" between " ∨ " within ") → R") '(by taut nb iu g3)) (list 'g5 (cat "Q → ∃ v ∃ c ∃ e ∃ d ∃ p ∃ i (" between " ∨ " within ") → R") (over '(v c e d p i) 'g4))
 						(list 'iw (cat "lc_next O W Y F Z In A H B C U J M → ∃ v ∃ c ∃ e ∃ d ∃ p ∃ i (" between " ∨ " within ")") 'Lid) '(by taut iv iw g5))
+					# what an op has of the record
+					(lemma 'lc_item_op 'local '((M A X0 X1 X2 X3 X4 X5 X6 X7 X8 class)) "lc_item M A X0 X1 X2 X3 X4 X5 X6 X7 X8 → yw_get M (pAdd A #16) = pAdd A #24 ∧ yw_get M (pAdd A #24) = X0"
+						'(by taut (lc_item M A X0 X1 X2 X3 X4 X5 X6 X7 X8)))
+					(lemma 'lc_taken_is 'local '((M A In Source P T class)) (cat "lc_taken Source In M A P T → " (item "M" "Source" "(pAdd In P)") " ∧ T = " (behind "Source" "P" "(pAdd In P)")) 'Lid)
+					(lemma 'lc_taken_op 'local '((M A In Source P T class)) "lc_taken Source In M A P T → yw_get M (pAdd A #16) = pAdd A #24 ∧ yw_get M (pAdd A #24) = yw_get Source (pAdd In P)" '(Lsyl lc_item_op (Lsyl anl lc_taken_is)))
+					(lemma 'lc_taken_behind 'local '((M A In Source P T V class)) (cat "(pNat P ∧ lc_taken Source In M A P T) ∧ (" (word-of "Source" "(pAdd In P)" 16) " = mz ∧ V = pAdd P #64) → T = V")
+						(list 'c (cat (word-of "Source" "(pAdd In P)" 16) " = mz → " (behind "Source" "P" "(pAdd In P)") " = pAdd (pAdd P #64) (pMul mz #8)") '(by congr)) '(z "pNat P → pAdd (pAdd P #64) (pMul mz #8) = pAdd P #64" (by lia))
+						'(mEqTrd (Lsyl (Lsyl anr lc_taken_is) (Lsyl anr anl)) (mEqTrd (Lsyl c (Lsyl anl anr)) (mEqTrd (Lsyl z (Lsyl anl anl)) (opsSym (Lsyl anr anr))))))
+					(lemma 'lc_go_short 'local '((I class)) "paLT I (pAdd blc_most u1000) → paLT I #2143293440"
+						(list 'mo "pAdd blc_most u1000 = #2143293440" (bkM-add 2143289344 4096)) '(c "pAdd blc_most u1000 = #2143293440 → (paLT I (pAdd blc_most u1000) ↔ paLT I #2143293440)" (by congr)) '(by taut mo c))
 					# an op has this where no comparison waits
 					(lemma 'lc_go_case 'local
 						(list '(Q R wff) '(O W Y F Z In A H B C U J Source M class) '(bound v c e d q i p k g s1 r x set) '(hm "Q → yp_field M A blf_held = mz") '(iv "Q → lc_go O W Y F Z In A H B C U J Source M") (list 'to (cat "(Q ∧ " go-state ") ∧ " go-inside " → R")))

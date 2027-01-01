@@ -1,21 +1,20 @@
-# An op of `sums` from `next` to `next`
+# An op of `sums` from `go` to `next`
 #
 #   lc_name_up, lc_width_fits  what the checks of the row say of a name and of the width
+#   lc_row_start               what the walk of any row starts from
 #   lc_NAME_walk               the whole row, from its 1st block to `next`
 #   lc_NAME_done               `lc_next` behind it
-#   lc_NAME_row, lc_NAME_at    from the row's memory, and from `next`, with the record read
+#   lc_NAME_row, lc_NAME_at    from the row, and from `go`, with the record read
 #   lc_NAME                    the theorem
 (define-library (backend baseline proof loop-add)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
-		(only (model amd64 mem sem) bkM-nat bkM-ne bkM-lt)
+		(only (model amd64 mem sem) bkM-nat bkM-lt)
 		(only (model yair raw area) pow2-num)
 		(only (backend baseline proof regs-calls) not-below)
 		(only (backend baseline proof log) lemma)
 		(only (backend baseline proof formulas) add-decls)
-		(only (backend baseline proof states) sets variables-of)
-		(only (backend baseline proof closed) block-of set-of-block)
 		(only (backend baseline proof loop-inside) keeps-All)
 		(only (backend baseline proof loop-gone) laid-text state-hyps run-text)
 		(only (backend baseline proof loop-does) lift-by)
@@ -23,12 +22,13 @@
 		(only (backend baseline proof loop-binary) binaries at-binary-in)
 		(only (backend baseline proof loop-codes) sums wide?)
 		(only (backend baseline proof loop-sum) names-text row-hyps ran-classes tail-bounds tail-code tail-most memories-of specs known goal at)
-		(only (backend baseline proof loop-body) state-text open-text)
-		(prefix (only (backend baseline proof loop-body) F) backend/baseline/proof/loop-body:))
-	(export F bl inn known-of next next-facts parts-of-state program reading-hyps rename rows run-classes state to zs)
+		(only (backend baseline proof loop-body) open-text)
+		(only (backend baseline proof loop-go) go-state go-inside go-facts rename)
+		(prefix (only (backend baseline proof loop-go) F) backend/baseline/proof/loop-go:))
+	(export F Q1 at-go at-hyps bl go-hyps inn item-classes known-of next parts-of-state program public-hyps read-hyps record-step record-steps row-facts run-classes start-steps state to-row zs)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-add"))
-		(import-unit F backend/baseline/proof/loop-body:F)
+		(import-unit F backend/baseline/proof/loop-go:F)
 		(define cat string-append)
 		(define dec number->string)
 		(define (sym . s) (string->symbol (apply cat s)))
@@ -36,14 +36,6 @@
 		(define (same x n m) (cat (f n x) " = " (f m x)))
 		(define (of s p) (list 'Lsyl s p))
 		(define (path . ps) (let loop ((ps ps)) (if (null? (cdr ps)) (car ps) (of (car ps) (loop (cdr ps))))))
-		# S with the words of TABLE replaced
-		(define (rename table s)
-			(define (out w) (let* ((x (list->string (reverse w))) (p (find (λ (p) (equal? (car p) x)) table))) (string->list (if p (cadr p) x))))
-			(let loop ((cs (string->list s)) (w '()) (done '()))
-				(cond
-					((null? cs) (list->string (reverse (append (reverse (out w)) done))))
-					((memq (car cs) (string->list " ()")) (loop (cdr cs) '() (cons (car cs) (append (reverse (out w)) done))))
-					(else (loop (cdr cs) (cons (car cs) w) done)))))
 		(define with-sets (λ (s) (rename '(("R" "r") ("NY" "y") ("NA" "a") ("NB" "b0")("NW" "w")) s)))
 		(define name-of car)
 		(define binary-of (λ (o) (find (λ (x) (equal? (cadr x) (name-of o))) binaries)))
@@ -51,8 +43,8 @@
 		(define (next m) (at "next" "(yp_1 A)" m))
 		(define (state m) (cat "yv_state " m " A" run-text))
 		(define zs '(z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16))
-		(define used '(v c e d p i k g r x y w a b0 h u)) # `b` is a hypothesis
-		(define (record-of o) (rename '(("b" "b0")) (at-binary-in (binary-of o) "v c")))
+		(define used '(v c e d p i k g r x y w a b0 h u f)) # `b` is a hypothesis
+		(define (record-of o) (rename '(("b" "b0") ("M" "Source")) (at-binary-in (binary-of o) "v c")))
 
 		# --The whole row
 		(define (word k) (cat "(yw_get D (pAdd (yw_get D (pAdd A #16)) #" (dec k) "))"))
@@ -100,45 +92,45 @@
 						(list (word-step 24 'e3) (word-step 32 'e4) (word-step 40 'e5)
 							(append (list '!! (sym "yu_sink_" name) 'n8 'has 'keeps 'links '(La1i (iani su sh)) 'kn (tail from-place) (tail from-none)) (map refusal refusals)))))))
 
-		# --Behind the row: N is the memory at its block, E that at `next`
+		# --Behind the row: M is the memory at its block, where the state stands at f, behind the record at p; E is that at `next`
 		(define names (with-sets names-text))
 		(define (code-of o) (with-sets (whole-code o)))
-		(define (ran-to o) (rename '(("D" "N") ("K" "c") ("X0" "e") ("I" "i")) (ran "E" "G9" (tail-most o) "(bl_take r y)")))
+		(define (ran-to o) (rename '(("D" "M") ("K" "c") ("X0" "e") ("I" "i")) (ran "E" "G9" (tail-most o) "(bl_take r y)")))
 		(define (ran-text o) (rename (list (list "G9" (code-of o))) (ran-to o)))
-		(define (here-hyps o) (list (list 'st (cat "Q → " state-text)) '(hm "Q → yp_field M A blf_held = mz") (list 'ot (cat "Q → " open-text)) (list 'ab (cat "Q → " (record-of o)))))
+		(define go-hyps (list '(st "Q → lc_state O W Y F Z In A H B C U J M v c e d f i u1") '(li "Q → paLT i (pAdd blc_most u1000)") '(hm "Q → yp_field M A blf_held = mz") (list 'ot (cat "Q → " open-text))))
+		(define (here-hyps o) (append go-hyps (list (list 'ab (cat "Q → " (record-of o))) '(pu "Q → f = u"))))
 		(define bl '(bl "Q → pr z1 z3 ∈ W → word_below (natv Z) z1"))
 		(define (done-hyps o)
 			(append (state-hyps "M") (cons bl (append (here-hyps o)
-				(list '(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End") '(go "Q → lc_gone M N A C U J Z c H B e e") (list 'px (cat "Q → " (same "pos" "N" "M"))) (list 'nn (cat "Q → " (f "N" "next") " = pAdd In u"))
-					'(mn "Q → yi_memory N") (list 'sn (cat "Q → " (state "N"))) '(me "Q → yi_memory E") (list 'se (cat "Q → " (state "E"))) (list 'rn (cat "Q → " (ran-text o))) (list 'nm (cat "Q → " names)))))))
+				(list '(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End")
+					'(me"Q → yi_memory E") (list 'se (cat "Q → " (state "E"))) (list 'rn (cat "Q → " (ran-text o))) (list 'nm (cat "Q → " names)))))))
 		(define nats-of '(Lsyl (Lsyl anl anl) ab)) (define words-of '(Lsyl (Lsyl anr anl) ab))
 		(define nat-y (of '(Lsyl anl anl) nats-of)) (define nat-w (of '(Lsyl anr anl) nats-of)) (define nat-a (of '(Lsyl anl anr) nats-of)) (define nat-b (of '(Lsyl anr anr) nats-of))
 		(define (lift s) (list 'yz_lift s))
 		(define open-rl '(Lsyl (Lsyl anl (Lsyl anl anr)) ot)) (define open-rr '(Lsyl (Lsyl anr (Lsyl anl anr)) ot))
 		(define (parts-of-state)
 			(define S '(Lsyl lc_state_is st))
-			(list (list 'pn "Q → pNat p" (of (path 'anl 'anl 'anl) S)) (list 'nx "Q → yp_field M A blf_next = pAdd In p" (of (path 'anr 'anl 'anl) S)) (list 'ni "Q → pNat i" (of (path 'anl 'anr 'anl) S)) (list 'pm "Q → yp_field M A blf_pos = pAdd H i" (of (path 'anr 'anr 'anl) S))
-				(list 'tl "Q → ll_state M A H B C (natv Z) e" (of (path 'anl 'anr) S)) (list 'om "Q → yp_field M A blf_open = lc_record_at U c" (of (path 'anl 'anl 'anl 'anr 'anr) S)) (list 'bo "Q → yp_field M A blf_body = u1" (of (path 'anr 'anl 'anl 'anr 'anr) S))
-				(list 'lg "Q → yp_field M A blf_longest = blc_most" (of (path 'anr 'anr 'anl 'anr 'anr) S)) (list 'nc "Q → pNat c" (of 'lc_waiting_nat (of (path 'anl 'anl 'anl 'anr 'anr 'anr) S)))))
+			(list (list 'pn "Q → pNat f" (of (path 'anl 'anl 'anl) S)) (list 'nx "Q → yp_field M A blf_next = pAdd In f"(of (path 'anr 'anl 'anl) S)) (list 'ni "Q → pNat i" (of (path 'anl 'anr 'anl) S)) (list 'pm "Q → yp_field M A blf_pos = pAdd H i" (of (path 'anr 'anr 'anl) S))
+				(list 'tl "Q → ll_state M A H B C (natv Z) e" (of (path 'anl 'anr) S)) (list 'om "Q → yp_field M A blf_open = lc_record_at U c" (of (path 'anl 'anl 'anl 'anr 'anr) S))
+				(list 'nc "Q → pNat c" (of 'lc_waiting_nat (of (path 'anl 'anl 'anl 'anr 'anr 'anr) S)))))
 		(define (done-theorem o)
 			(define name (name-of o))
 			(define form (cat "(sx_b" (cadr o) (if (wide? o) "" " w") " a b0)"))
 			(define most (tail-most o))
 			(define term (cat "(yb_" name " (natv a) (natv b0))"))
 			(define G (code-of o))
-			(define piece (cat "lc_piece N E A C U J Z c H B e o " G " i j " most))
+			(define piece (cat "lc_piece M E A C U J Z c H B e o " G " i j " most))
 			(define Q2 (cat "(Q ∧ " piece ")"))
 			(define let-k (cat "(yb_let (natv y) " term " h)"))
 			(define (pc . ps) (of (apply path ps) 'pi))
 			(apply lemma
 				(append
 					(list (sym "lc_" name "_done") 'local
-						(append (list '(O W Y F A In Stop C Z U J H End Source B M N E class) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) (append '(bound o j) (append zs '(set)))) (done-hyps o))
+						(append (list '(O W Y F A In Stop C Z U J H End Source B M E class) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) (append '(bound o j) (append zs '(set)))) (done-hyps o))
 						"Q → lc_next O W Y F Z In A H B C U J E")
 					(append (parts-of-state)
 						(list
-							(list 'w1 (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) (list 'w2 (cat "Q → " (laid-text "N")) '(lc_laid_where mn b sn)) (list 'w3 (cat "Q → " (laid-text "E")) '(lc_laid_where me b se)) '(nb "Q → pNat A" (yz_nat b)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b))
-							'(n1 "Q → pNat A ∧ pNat J" (by taut w1)) (list 'n2 (cat "Q → (pNat " (f "M" "change") " ∧ pNat " (f "N" "change") ") ∧ pNat " (f "E" "change")) '(by taut w1 w2 w3)) '(nh "Q → pNat H" (by taut w1))
+							(list 'w1 (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) '(nb "Q → pNat A" (yz_nat b)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b)) '(nh "Q → pNat H" (by taut w1))
 							(list 'hf "Q → ((sx_isNat (sx_arg1 (rl_head_of r)) ∧ sx_isNat (sx_arg2 (rl_head_of r))) ∧ abl_num (sx_arg1 (rl_head_of r))) ∧ ((sx_isPlaces (sx_arg1 r) ∧ sx_isPlaces (sx_arg1 (rl_freed r))) ∧ ¬ sx_head (sx_arg2 r) = sym_Nil)" (list 'lc_head_facts 'm 'ar open-rl open-rr))
 							# the op
 							(list 'oe (cat "Q → bl_op r " form " = " G) (list (sym "lc_code_" name) '(Lsyl (Lsyl anr anr) hf) '(Lsyl (Lsyl anl anr) hf) '(Lsyl (Lsyl anl anl) hf) (list 'iand (list 'iand nat-w nat-a) nat-b)))
@@ -158,120 +150,124 @@
 							(list 'ru (cat (ran-text o) " → (rl_regs E A (bl_take r y) ∧ sx_isList sxt_Ins " G ") ∧ ∃ o ∃ j " piece) '(!! lc_ran_is o j)) '(rg "Q → rl_regs E A (bl_take r y)" (Lsyl (Lsyl (Lsyl anl anl) ru) rn))
 							(list 'rk "Q → rbe_Regs (bl_take r y)" (list 'Lsyl 'lc_regs_take (list 'iand open-rr 'ys))) '(r1 "rl_regs E A (bl_take r y) → sx_isRegs (bl_take r y)" anl) '(r2 "sx_isRegs (bl_take r y) → is_set (bl_take r y)" sx_indSet)
 							# what the calls wrote
-							(list 'pi (cat Q2 " → ((lc_gone N E A C U J Z c H B e o ∧ (e ⊆ o ∧ ∀ z1 ∀ z2 ∀ z3 (pair z1 (pair z2 z3) ∈ o → pair z1 (pair z2 z3) ∈ e ∨ paLT z2 (natv Z)))) ∧ (yv_alike N E (pAdd A #8) (pAdd A #128) ∧ (yp_field N A blf_pos = pAdd H i ∧ yp_field E A blf_pos = pAdd H j))) ∧ (((pNat i ∧ pNat j) ∧ (¬ paLT j i ∧ ¬ paLT (pAdd i " most ") j)) ∧ lc_puts E o A H B C Z i " G " j)") '(Lsyl (!! lc_piece_is z1 z2 z3) anr))
-							(list 'gg (cat Q2 " → lc_gone M E A C U J Z c H B e o") (list '!! 'lc_gone_then 'z1 'z2 'z3 'z4 'z5 'z6 'z7 '(yz_lift n1) '(yz_lift n2) '(yz_lift go) (pc 'anl 'anl 'anl)))
+							(list 'pi (cat Q2 " → ((lc_gone M E A C U J Z c H B e o ∧ (e ⊆ o ∧ ∀ z1 ∀ z2 ∀ z3 (pair z1 (pair z2 z3) ∈ o → pair z1 (pair z2 z3) ∈ e ∨ paLT z2 (natv Z)))) ∧ (yv_alike M E (pAdd A #8) (pAdd A #128) ∧ (yp_field M A blf_pos = pAdd H i ∧ yp_field E A blf_pos = pAdd H j))) ∧ (((pNat i ∧ pNat j) ∧ (¬ paLT j i ∧ ¬ paLT (pAdd i " most ") j)) ∧ lc_puts E o A H B C Z i " G " j)") '(Lsyl (!! lc_piece_is z1 z2 z3) anr))
+							'(cf "f = u → pAdd In f = pAdd In u" (by congr)) '(nn "Q → yp_field M A blf_next = pAdd In u" (mEqTrd nx (Lsyl cf pu)))
 							'(i8 "pNat A → yv_inside (pAdd A #8) #8 (pAdd A #8) (pAdd A #128)" lc_ahead_8) (list 'ne (cat Q2 " → yp_field E A blf_next = pAdd In u") (list 'mEqTrd (list 'yv_alike_at (pc 'anl 'anr 'anl) '(Lsyl i8 (yz_lift nb))) '(yz_lift nn)))
-							'(c4 "u = pAdd p #64 → (pNat u ↔ pNat (pAdd p #64))" (by congr)) '(c5 "u = pAdd p #64 → (paLT u p ↔ paLT (pAdd p #64) p)" (by congr)) '(c6 "pNat p → pNat (pAdd p #64) ∧ ¬ paLT (pAdd p #64) p" lc_behind) '(uq "Q → u = pAdd p #64" (Lsyl (Lsyl anl (Lsyl anr (Lsyl anr anr))) ab))
-							'(pl "Q → (pNat p ∧ pNat u) ∧ ¬ paLT u p" (by taut pn uq c4 c5 c6))
+							'(pl "Q → (pNat f ∧ pNat u) ∧ ¬ paLT u f" (Lsyl lc_same_place (iand pn pu)))
 							(list 'op (cat "Q → lc_open W M A H B C U Z e v d (single_class (rbe_node " let-k " r x i))") '(mpbid (Lsyl lc_node_as (Lsyl (Lsyl anr (Lsyl anl anr)) ab)) (Lsyl (Lsyl anr anr) ot)))
 							(list 'cd (cat Q2 " → lc_code E o A H B C Z i " G " j") (list '!! 'lc_puts_code 'z1 'z2 'z3 'z4 'z5 'z6 'z7 'z8 'z9 'z10 (pc 'anr 'anr) (list 'iand '(yz_lift nh) (pc 'anr 'anl 'anl 'anr)) (pc 'anr 'anr 'anr 'anl) '(yz_lift gi)))
 							(list 'z (cat Q2 " → lc_next O W Y F Z In A H B C U J E")
 								(append '(!! lc_let_sites y h v c e d u j o) (append zs
-									(list '(yz_lift m) '(yz_lift b) '(yz_lift s) '(yz_lift mk) '(yz_lift bl) '(yz_lift st) '(yz_lift hm) 'gg (pc 'anl 'anr 'anl 'anl) '(!! lc_piece_at z2 z3 z4 anr) 'ne (pc 'anr 'anr 'anr 'anl) '(yz_lift pl) (list 'iand (pc 'anl 'anl 'anr) (pc 'anl 'anr 'anl 'anr)) '(yz_lift op) 'cd
+									(list '(yz_lift m) '(yz_lift b) '(yz_lift s) '(yz_lift mk) '(yz_lift bl) '(yz_lift st) '(yz_lift hm) (pc 'anl 'anl 'anl) (pc 'anl 'anr 'anl 'anl) '(!! lc_piece_at z2 z3 z4 anr) 'ne (pc 'anr 'anr 'anr 'anl) '(yz_lift pl) (list 'iand (pc 'anl 'anl 'anr) (pc 'anl 'anr 'anl 'anr)) '(yz_lift op) 'cd
 										(list 'yz_lift (list 'iand (list 'iand open-rr 'xl) 'ys)) '(yz_lift oe) '(La1i ae) '(yz_lift te) '(yz_lift (yz_lift fo)) '(yz_lift (Lsyl sx_indSet fi)) '(La1i ym_pair_set) '(yz_lift (Lsyl (Lsyl anl (Lsyl anr anr)) ab)) '(yz_lift t2) '(yz_lift (iand rg rk)) '(La1i (ax_mp set_is_set yn_set_set))
 										'(yz_lift (Lsyl r2 (Lsyl r1 rg))) '(yz_lift (Lsyl sl (Lsyl l2 t2)))))))
 							(list 'zz (cat "Q → ∃ o ∃ j " piece " → lc_next O W Y F Z In A H B C U J E") '(!! opsElim o (!! opsElim j (exp z)))) '(by taut ru rn zz))))))
 
-		# --From the memory at the row
+		# --From the row
 		(define run-classes '(P L Exit All Ends Tr O W Y F A In Stop C Z U J H End Source B))
 		(define program (list '(has "blb_has P") keeps-All '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(su "is_set M") '(sh "is_set Tr") (list 'l (cat "lc_layer All L A" run-text))))
-		(define inn (list 'inn (cat "Q → " (next "M") " ∈ All")))
+		(define at-go (at "go" "(yp_1 A)" "M"))
+		(define inn (list 'inn (cat "Q → " at-go " ∈ All")))
 		(define (known-of m) (cat "(yi_memory " m " ∧ " (state m) ")"))
 		(define to (list 'to (cat "Q ∧ (" (known-of "q") " ∧ (lc_next O W Y F Z In A H B C U J q ∧ " (next "q") " ∈ All)) → " (next "q") " ∈ " goal)))
-		(define short "paLT (yw_sub u40 (yp_field N A blf_pos) (yp_field N A blf_out)) (yp_field N A blf_longest)")
-		(define item "lc_item N A V0 V1 V2 V3 V4 V5 V6 V7 V8")
-		(define (row-facts o)
-			(append (list (list 'kn (cat "Q → yi_memory N ∧ (" (state "N") " ∧ (yv_at_sink_" (name-of o) " N A" run-text " ∧ yb_bits u40 A))")) '(ns "is_set N") '(wy "Q → lc_way M N A") (list 'it (cat "Q → " item)))
-				(append (if (wide? o) '() '((e1 "Q → V1 = natv w")))
-					(list '(e3 "Q → V3 = natv y") '(e4 "Q → V4 = natv a") '(e5 "Q → V5 = natv b0") (list 'nn (cat "Q → " (f "N" "next") " = pAdd In u")) (list 'lo (cat "Q → " short))))))
+		(define item-classes '(V0 V1 V2 V3 V4 V5 V6 V7 V8 (class p)))
+		(define (row-facts name) (list (list 'kn (cat "Q → yi_memory M ∧ (" (state "M") " ∧ (yv_at_sink_" name " M A" run-text " ∧ yb_bits u40 A))")) '(it "Q → lc_item M A V0 V1 V2 V3 V4 V5 V6 V7 V8")))
+		(define (words-hyps o) (append (if (wide? o) '() '((e1 "Q → V1 = natv w"))) '((e3 "Q → V3 = natv y") (e4 "Q → V4 = natv a") (e5 "Q → V5 = natv b0"))))
+		# what each row starts from: nothing is written, and the output is short enough
+		(define start-parts
+			(list (list 'rn (rename '(("D" "M") ("K" "c") ("X0" "e") ("I" "i")) (ran "M" "sx_Nil" "mz" "r")) '(Lsyl anl anl)) '(ls "(pNat i ∧ ¬ paLT i #168) ∧ paLT i #2143293440" (Lsyl anr anl)) '(dn "pNat (yp_field M A blf_change)" (Lsyl anl anr)) '(mk "yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End" (Lsyl anr anr))))
+		(define start-hyps (append (state-hyps "M") (append '((su "is_set M") (sh "is_set Tr")) (list (list 'l (cat "lc_layer All L A" run-text)) inn (car go-hyps) (cadr go-hyps) '(rl "Q → rl_regs M A r")))))
+		(define start-text (let ((part (λ (k) (cadr (list-ref start-parts k))))) (cat "((" (part 0) ") ∧ (" (part 1) ")) ∧ ((" (part 2) ") ∧ (" (part 3) "))")))
+		(define start-steps
+			(append (parts-of-state)
+				(ilist '(nb "Q → pNat A" (yz_nat b)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b)) (list 'sa (cat "Q → " start-text) (append '(!! lc_row_start z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 m b s su sh l inn st li) (list open-rl)))
+					(map (λ (part) (list (car part) (cat "Q → " (cadr part)) (of (caddr part) 'sa))) start-parts))))
+		(define (start-theorem)
+			(apply lemma
+				(append
+					(list 'lc_row_start 'local (append (list '(Q wff) '(L All Tr O W Y F A In Stop C Z U J H End Source B M class) '(v c e d f i r set) '(bound z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 set)) start-hyps) (cat "Q → " start-text))
+					(append (parts-of-state)
+						(list (list 'w1 (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) '(hi "Q → pNat H ∧ pNat i" (by taut w1 ni)) '(dn "Q → pNat (yp_field M A blf_change)" (by taut w1))
+							(list 'g (cat "Q → lc_gone M M A C U J Z c H B e e ∧ ((rl_regs M A r ∧ " (same "change" "M" "M") ") ∧ " (same "pos" "M" "M") ")") '(!! lc_quiet_way z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 m b s m rl_same_self om nc tl rl))
+							(list 'rn (cat "Q → " (cadr (car start-parts))) '(!! lc_ran_start z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 hi pm (Lsyl anl g) rl))
+							'(l1 "Q → ¬ paLT i #168" (Lsyl lc_code_low (iand hi (iand pm (lc_code_start m b s)))))
+							'(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End" (lc_marks_go (yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) su sh (La1i l) inn om))
+							'(iand (iand rn (iand (iand ni l1) (Lsyl lc_go_short li))) (iand dn mk)))))))
 		(define (row-theorem o)
 			(define name (name-of o))
-			(define way "(union_class (ym_window (pAdd A #8) #152) empty_class)")
-			(define (gone m n) (cat "lc_gone " m " " n " A C U J Z c H B e e"))
-			(define (quiet tag m n . how)
-				(list tag (cat "Q → " (gone m n) " ∧ ((rl_regs " n " A r ∧ " (same "change" n m) ") ∧ " (same "pos" n m) ")") (append '(!! lc_quiet_way z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15) how)))
 			(define ctx (cat "(Q ∧ (" names " ∧ (" (known-of "q") " ∧ (" (rename '(("E" "q")) (ran-text o)) " ∧ " (next "q") " ∈ All))))"))
 			(apply lemma
 				(append
 					(list (sym "lc_" name "_row") 'local
-						(append (list (append run-classes '(M N V0 V1 V2 V3 V4 V5 V6 V7 V8 class)) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) (append '(bound q o j) (append zs '(set))))
-							(append program (append (state-hyps "M") (cons bl (cons inn (append (here-hyps o) (append (row-facts o) (list to))))))))
-						(cat "Q → " (here o "N") " ∈ " goal))
-					(append (parts-of-state)
+						(append (list (append run-classes '(M class)) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) item-classes (append '(bound q o j) (append zs '(set))))
+							(append program (append (state-hyps "M") (cons bl (cons inn (append (here-hyps o) (append (row-facts name) (append (words-hyps o) (list to)))))))))
+						(cat "Q → " (here o "M") " ∈ " goal))
+					(append start-steps
 						(list
-							'(mn "Q → yi_memory N" (Lsyl anl kn)) (list 'sn (cat "Q → " (state "N")) '(Lsyl (Lsyl anl anr) kn)) '(nb "Q → pNat A" (yz_nat b)) '(ar "Q → ya_area M A blc_size_arena" (lw_arena s b))
-							'(mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End" (lc_marks (yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) su sh (La1i l) inn om))
-							'(wu "lc_way M N A → yi_memory N ∧ ya_same_but M N (ym_window (pAdd A #8) #152)" Lid) (list 'sw (cat "Q → ya_same_but M N " way) '(ya_same_wider (yz_always yp_left) (Lsyl (Lsyl anr wu) wy)))
-							(quiet 'g1 "M" "N" 'm 'b 's 'mn 'sw 'om 'nc 'tl open-rl)
-							(list 'gu (cat (gone "M" "N") " → (lc_calm M N A C U Z c ∧ lc_past M N A J) ∧ (ll_state N A H B C (natv Z) e ∧ ll_less N (yp_field N A blf_pos) e M (yp_field M A blf_pos) e H B C (natv Z))") 'Lid)
-							'(ca "Q → lc_calm M N A C U Z c" (Lsyl (Lsyl (Lsyl anl anl) gu) (Lsyl anl g1))) '(o2 "Q → yp_field N A blf_open = lc_record_at U c" (mEqTrd (lc_kept_open nb ca) om)) '(l2 "Q → yp_field N A blf_longest = blc_most" (mEqTrd (lc_kept_longest nb ca) lg))
-							'(px "Q → yp_field N A blf_pos = yp_field M A blf_pos" (Lsyl (Lsyl anr anr) g1)) '(p2 "Q → yp_field N A blf_pos = pAdd H i" (mEqTrd px pm)) '(rl "Q → rl_regs N A r" (Lsyl (Lsyl anl (Lsyl anl anr)) g1))
-							(quiet 'g2 "N" "N" 'mn 'b 'sn 'mn 'rl_same_self 'o2 'nc '(Lsyl (Lsyl (Lsyl anl anr) gu) (Lsyl anl g1)) 'rl)
-							(list 'w1 (cat "Q → " (laid-text "M")) '(lc_laid_where m b s)) (list 'w2 (cat "Q → " (laid-text "N")) '(lc_laid_where mn b sn)) (list 'dn (cat "Q → pNat " (f "N" "change")) '(by taut w2)) '(hi "Q → pNat H ∧ pNat i" (by taut w1 ni))
-							(list 'rn (cat "Q → " (rename '(("D" "N") ("K" "c") ("X0" "e") ("I" "i")) (ran "N" "sx_Nil" "mz" "r"))) '(!! lc_ran_start z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 hi p2 (Lsyl anl g2) rl))
-							'(l1 "Q → ¬ paLT i #168" (Lsyl lc_code_low (iand hi (iand pm (lc_code_start m b s))))) '(l3 "Q → paLT i #2143289344" (lc_short_out mn b sn p2 hi l2 lo))
 							(list 'xr "Q → abl_num (sx_arg1 (rl_head_of r))" (list 'Lsyl '(Lsyl anr anl) (list 'lc_head_facts 'm 'ar open-rl open-rr)))
 							(list 'dd (cat ctx " → lc_next O W Y F Z In A H B C U J q")
 								(append (ilist '!! (sym "lc_" name "_done") (append used (ilist 'o 'j zs)))
-									(map (λ (h) (case (car h) ((go) '(yz_lift (Lsyl anl g1))) ((me) (path 'anl 'anl 'anr 'anr)) ((se) (path 'anr 'anl 'anr 'anr)) ((rn) (path 'anl 'anr 'anr 'anr)) ((nm) (path 'anl 'anr)) (else (lift (car h))))) (done-hyps o))))
+									(map (λ (h) (case (car h) ((me) (path 'anl 'anl 'anr 'anr)) ((se) (path 'anr 'anl 'anr 'anr)) ((rn) (path 'anl 'anr 'anr 'anr)) ((nm) (path 'anl 'anr)) (else (lift (car h))))) (done-hyps o))))
 							(list 'tt (cat ctx " → " (next "q") " ∈ " goal) (list 'Lsyl 'to (list 'iand 'anl (list 'iand (path 'anl 'anr 'anr) (list 'iand 'dd (path 'anr 'anr 'anr 'anr))))))
-							(append (list '!! (sym "lc_" name "_walk") 'q 'has 'keeps 'links 'alone 'refuses 'sh 'l 'b 'dn 'o2 'nc '(iand (iand ni l1) l3) 'it)
+							(append (list '!! (sym "lc_" name "_walk") 'q 'has 'keeps 'links 'alone 'refuses 'sh 'l 'b 'dn 'om 'nc 'ls 'it)
 								(append (if (wide? o) '() '(e1))
 									(append (list 'e3 'e4 'e5 (list 'iand (list 'iand nat-w nat-y) (list 'iand nat-a nat-b)))
-										(append (if (wide? o) (list (of (path 'anr 'anl 'anl) words-of)) '()) '(ns mn sn rn xr kn tt))))))))))
+										(append (if (wide? o) (list (of (path 'anr 'anl 'anl) words-of)) '()) '(su m s rn xr kn tt))))))))))
 
-		# --From `next`
-		(define (hd o) (list 'hd (cat "Q → yw_get M (yw_get M (pAdd A #8)) = #" (dec (car (binary-of o))))))
+		# --From `go`. K is the number of the op
+		(define (hd k) (list 'hd (cat "Q → yw_get M (pAdd A #24) = #" (dec k))))
 		(define rows '(rows "yj_rows L Source A"))
-		(define at-next (list 'Lsyl (list 'ax_mp 'l (ilist '!! 'lk_next (append (sets (variables-of (block-of 'next))) '(su sh)))) 'inn))
-		(define next-facts
-			(list (list 'kn (cat "Q → yi_memory M ∧ (" (state "M") " ∧ yb_bits u40 A)") at-next) '(m "Q → yi_memory M" (Lsyl anl kn)) (list 's (cat "Q → " (state "M")) '(Lsyl (Lsyl anl anr) kn)) '(b "Q → yb_bits u40 A" (Lsyl (Lsyl anr anr) kn))))
-		(define (rec n) (cat "yw_get M (pAdd (yw_get M (pAdd A #8)) #" n ")"))
-		(define (word-theorem n v . ps) (list (sym "r" n) (cat "Q → " (rec n) " = " v) (list (sym "lc_rec_" n) 'nx (of (apply path ps) words-of))))
+		(define (at-hyps k here) (append program (append (list rows bl inn (hd k)) (append here '((tk "Q → lc_taken Source In M A p f"))))))
+		# from `go` to the row of NAME, whose theorem has the SETS and, of the item, the WORDS
+		(define (to-row name sets words)
+			(list (sym "lw_row_sink_" name) 'has 'keeps 'links 'alone 'su 'sh 'l 'rows 'kn (path 'anl 'lc_taken_op 'tk) 'hd
+				(append (ilist '!! (sym "lc_" name "_row") sets)
+					(append '(has keeps (yz_lift links) (yz_lift alone) refuses su sh l) (append (map lift '(m b s bl inn st li hm ot ab pu)) (append (list 'anr (lift (path 'anl 'lc_taken_is 'tk))) (append (map lift words) '((Lsyl to (iand (Lsyl anl anl) anr))))))))))
+		(define (number-of o) (car (binary-of o)))
 		(define (at-theorem o)
 			(define name (name-of o))
 			(apply lemma
 				(append
 					(list (sym "lc_" name "_at") 'local
-						(append (list (append run-classes '(M class)) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) (append '(bound n q o j) (append zs '(set))))
-							(append program (append (list rows bl inn (hd o)) (append (here-hyps o) (list to)))))
-						(cat "Q → " (next "M") " ∈ " goal))
-					(append next-facts (append (parts-of-state) (append (if (wide? o) '() (list (word-theorem "8" "natv w" 'anr 'anl 'anl)))
-						(list (list 'n1 "¬ u1 = mz" (bkM-ne 1 0)) '(c1 "yp_field M A blf_body = u1 → (yp_field M A blf_body = mz ↔ u1 = mz)" Teqeq1) '(b1 "Q → ¬ yp_field M A blf_body = mz" (by taut bo n1 c1)) '(open "Q → ¬ yw_get M (pAdd A blf_body) = mz" b1)
-							'(more "Q → ¬ yw_get M (pAdd A #8) = yw_get M A" (lc_not_end_at m b s nx pn (Lsyl (Lsyl anr (Lsyl anr (Lsyl anr anr))) ab)))
-							(word-theorem "24" "natv y" 'anl 'anl 'anl) (word-theorem "32" "natv a" 'anl 'anr 'anl) (word-theorem "40" "natv b0"'anr 'anr 'anl) (word-theorem "16" "mz" 'anr)
-							(list 'pl (cat "Q → pAdd (pAdd (yw_get M (pAdd A #8)) #64) (pMul (" (rec "16") ") #8) = pAdd In u") '(lc_behind_op (iand (lc_in_nat m b s) pn) nx r16 (Lsyl (Lsyl anl (Lsyl anr (Lsyl anr anr))) ab)))
-							(list '!! (sym "lw_start_sink_" name) 'n 'has 'keeps 'links 'alone 'refuses 'su 'sh 'l 'rows 'inn 'more 'hd 'open 'hm
-								(append (ilist '!! (sym "lc_" name "_row") (append used (ilist 'q 'o 'j zs)))
-									(append '(has keeps (yz_lift links) (yz_lift alone) refuses su sh l (yz_lift m) (yz_lift b) (yz_lift s) (yz_lift bl) (yz_lift inn) (yz_lift st) (yz_lift hm) (yz_lift ot) (yz_lift ab))
-										(append '((Lsyl anl (Lsyl anr anr)) set_is_set (Lsyl (Lsyl anl anl) (Lsyl anl anr)) (Lsyl anr (Lsyl anl anr)))
-											(append (if (wide? o) '() '((yz_lift r8)))
-												'((yz_lift r24) (yz_lift r32) (yz_lift r40) (mEqTrd (Lsyl (Lsyl anr anl) (Lsyl anl anr)) (yz_lift pl)) (Lsyl (Lsyl anr anr) anr)
-													(Lsyl to (iand (Lsyl anl anl) anr)))))))))))))))
+						(append (list (append run-classes '(M class)) (append '(bound) (append used '(set))) (list 'Q (cons 'wff used)) (append '(bound q o j) (append zs '(set))))
+							(append (at-hyps (number-of o) (here-hyps o)) (list to)))
+						(cat "Q → " at-go " ∈ " goal))
+					(append go-facts
+						(list
+							(to-row name (append used (ilist 'q 'o 'j zs))
+								(append (if (wide? o) '() (list (of (path 'anr 'anl 'anl) words-of))) (list (of (path 'anl 'anl 'anl) words-of) (of (path 'anl 'anr 'anl) words-of) (of (path 'anr 'anr 'anl) words-of)))))))))
+
+		# --With the record read
+		(define Q1 (rename '(("q" "f")) (cat "((Q ∧ " go-state ") ∧ " go-inside ")")))
 		(define reading-hyps '((src "yi_memory Source") (ob "bytes_seq O Y") (i0 "lc_moved O In Source ∧ Stop = pAdd In Y")))
+		(define (public-hyps k) (append program (append (list rows) (append reading-hyps (list bl inn '(hm "Q → yp_field M A blf_held = mz") (hd k) '(iv "Q → lc_go O W Y F Z In A H B C U J Source M") to)))))
+		(define (record-steps k)
+			(append go-facts
+				(list (list 'rd (cat Q1 " → yj_read Source Source A In Stop") 'lc_read_self) (list 'pt (cat Q1 " → pNat p ∧ lc_taken Source In M A p f") (path 'anl 'anl 'anr))
+					(list 'ho (cat Q1 " → yw_get Source (pAdd In p) = #" (dec k)) (list 'mEqTrd (list 'opsSym (path 'anr 'lc_taken_op 'anr 'pt)) '(yz_lift (yz_lift hd)))))))
+		(define read-hyps (list 'src 'ob 'i0 'rd '(iand (yz_lift (yz_lift (lc_in_nat m b s))) (Lsyl anl pt)) (path 'anl 'anr 'anl 'anr) 'ho)) # of `lc_read_NAME`
+		# the step to the theorem THEOREM of `at-hyps` if the record is HERE, where NEXT is behind it; LIST and BEHIND are the proofs that it has no list and ends there
+		(define (record-step tag theorem here next list-0 behind)
+			(define C (cat Q1 " ∧ (" here ")"))
+			(define (up3 s) (lift (lift (lift s))))
+			(list
+				(list 'ab (cat C " → " here) 'anr)
+				(list 'pu (cat C " → f = " next) (list 'Lsyl 'lc_taken_behind (list 'iand (lift 'pt) (list 'iand list-0 behind))))
+				(list tag (cat C " → " at-go " ∈ " goal)
+					(append theorem
+						(append (list 'has 'keeps (up3 'links) (up3 'alone) 'refuses 'su 'sh 'l 'rows (up3 'bl) (up3 'inn) (up3 'hd) (path 'anl 'anr 'anl 'anl) (path 'anr 'anr 'anl 'anl) (up3 'hm) (list 'iand (path 'anr 'anl 'anr 'anl) (path 'anr 'anr 'anl)))
+							'(ab pu (Lsyl anr (yz_lift pt)) (Lsyl to (iand (Lsyl (Lsyl anl (Lsyl anl anl)) anl) anr))))))))
 		(define (public-theorem o)
 			(define name (name-of o))
-			(define Q1 (cat "((Q ∧ " state-text ") ∧ " open-text ")"))
-			(define here (record-of o))
-			(define (up3 s) (lift (lift (lift s))))
 			(apply lemma
 				(append
-					(list (sym "lc_" name) 'pub
-						(append (list '(Q wff) (append run-classes '(M class)) '(bound z1 z3 q set))
-							(append program (append (list rows) (append reading-hyps (list bl inn '(hm "Q → yp_field M A blf_held = mz") (hd o) '(iv "Q → lc_next O W Y F Z In A H B C U J M") '(bo "Q → yp_field M A blf_body = u1") to)))))
-						(cat "Q → " (next "M") " ∈ " goal))
-					(append next-facts
-						(list
-							(list 'rd "Q → yj_read Source M A In Stop" (list 'lw_reads (set-of-block 'next) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'su 'sh 'l 'lw_not_left_next 'inn))
-							(list 'nx (cat Q1 " → yw_get M (pAdd A #8) = pAdd In p") (path 'anr 'anl 'anl 'lc_state_is 'anr 'anl)) (list 'pn (cat Q1 " → pNat p") (path 'anl 'anl 'anl 'lc_state_is 'anr 'anl))
-							(list 'ho (cat Q1 " → yw_get M (pAdd In p) = #" (dec (car (binary-of o)))) '(mEqTrd (opsSym (yx_get_at nx)) (yz_lift (yz_lift hd))))
-							(list 'go (cat Q1 " ∧ (" here ") → " (next "M") " ∈ " goal)
-								(append (ilist '!! (sym "lc_" name "_at") (append used '(n0 q o0 j0 z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16)))
-									(list 'has 'keeps (up3 'links) (up3 'alone) 'refuses 'su 'sh 'l 'rows (up3 'bl) (up3 'inn) (up3 'hd) '(Lsyl (Lsyl anr anl) anl) (up3 'hm) '(Lsyl anr anl) 'anr '(Lsyl to (iand (Lsyl (Lsyl anl (Lsyl anl anl)) anl) anr)))))
-							(list 'rr (cat Q1 " → " (next "M") " ∈ " goal)
-								(append (list '!! (sym "lc_read_" name) 'x2 'f2 'r2 't2 'nj 'nn 'na 'nb 'nc 'nd 'nv 'y 'w 'a 'b0 'h 'u) (append (append zs '(n0 q o0 j0))
-									'(src ob i0 (yz_lift (yz_lift rd)) (iand (yz_lift (yz_lift (lc_in_nat m b s))) pn) (Lsyl (Lsyl anl anl) anr) ho go))))
-							'(!! lc_open_case v c e d p i k g s1 r x hm iv bo rr))))))
+					(list (sym "lc_" name) 'pub (cons '(Q wff) (cons (append run-classes '(M class)) (cons '(bound z1 z3 q set) (public-hyps (number-of o))))) (cat "Q → " at-go " ∈ " goal))
+					(append (record-steps (number-of o))
+						(append (record-step 'go (ilist '!! (sym "lc_" name "_at") (append used (ilist 'q 'o0 'j0 zs))) (record-of o) "u" (of 'anr words-of) '(Lsyl (Lsyl anl (Lsyl anr (Lsyl anr anr))) ab))
+							(list
+								(list 'rr (cat Q1 " → " at-go " ∈ " goal)
+									(append (list '!! (sym "lc_read_" name) 'x2 'f2 'r2 't2 'nj 'nn 'na 'nb 'nc 'nd 'nv 'y 'w 'a 'b0 'h 'u) (append zs (append '(n0 q o0 j0) (append read-hyps '(go))))))
+								'(!! lc_go_case v c e d f i p k g s1 r x hm iv rr)))))))
 		(define F
 			(add-decls F
 				(append
@@ -297,5 +293,6 @@
 								(list 'z "yb_bits u10 mz" (list 'iani (list 'iani (list 'iani (bkM-nat 16) (bkM-lt 0 16)) (not-below 64 16)) (list 'iani 'pZeroNat (list 'mpbir (list 'ordLtCongR (pow2-num 16)) (bkM-lt 0 65536)))))
 								(list 't (cat "Q → yb_bits u10 " x) (list 'yx_trunc_bits 'z (not-below 64 16) '(yz_word_bits (yz_get m a)))) (list 'u (cat "yb_bits u10 " x " → pNat " x " ∧ paLT " x " (pow2 u10)") 'anr)
 								(list 'p (cat "paLT " x " (pow2 u10) ↔ paLT " x " #65536") (list 'ordLtCongR (pow2-num 16))) (list 'g (cat "Q → pNat " x " ∧ paLT " x " #65536") '(by taut t u p)) '(Lsyl lc_octet g))))
+					(list (start-theorem))
 					(foldr append '() (map (λ (o) (list (walk-theorem o) (done-theorem o) (row-theorem o) (at-theorem o) (public-theorem o))) sums)))))
 		))

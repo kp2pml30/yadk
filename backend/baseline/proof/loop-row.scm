@@ -80,6 +80,6 @@
 						(list 'at (cat "pr bln_go (pr (" (text (types-of go)) ") blb_go) ∈ P") '(ax_mp has blb_at_go))
 						(list 'Lsyl '(ob_to_if ym_pair_set)
 							(list 'exp (list 'ob_to_block (set-of-block 'go) (set-of-list (arguments-of go)) '(yz_set_from1 (yz_set_cons ym_pair_set (ax_mp pZeroNat yn_number))) 'ym_pair_set 'keeps 'at (old 'links) '(La1i (iani sn sh)) '(lc_there lg_go) 'body)))))))
-		(define (row-theorems blocks) (append (list (not-left 'go)) (append (known-theorems blocks) (map row-theorem blocks))))
+		(define (row-theorems blocks) (append (list (not-left 'go)) (append (known-theorems (ilist 'next 'go blocks)) (map row-theorem blocks))))
 		(define F (add-decls F (row-theorems (map car rows))))
 		))
