@@ -1,0 +1,22 @@
+# What the blocks of `arguments` but `bring` do, with all that layer 1 has at their starts and ends: ag_d_BLOCK and ag_u_BLOCK by args-to.scm
+# `bring` returns, for which `path-blocks` has no form
+(define-library (backend baseline proof args-walks)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof safe) path-blocks)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof args-to) names to-theorems)
+		(prefix (only (backend baseline proof invariant) F) backend/baseline/proof/invariant:)
+		(prefix (only (backend baseline proof targets) F) backend/baseline/proof/targets:)
+		(prefix (only (backend baseline proof walk-control) F) backend/baseline/proof/walk-control:)
+		(prefix (only (backend baseline proof args-to) F) backend/baseline/proof/args-to:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/args-walks"))
+		(import-unit F backend/baseline/proof/invariant:F)
+		(import-unit F backend/baseline/proof/targets:F)
+		(import-unit F backend/baseline/proof/walk-control:F)
+		(import-unit F backend/baseline/proof/args-to:F)
+		(define inner (filter (λ (b) (not (eq? b 'bring))) names))
+		(define F (path-blocks F (get backend/baseline/proof/walk-control:F 'decls '()) inner))
+		(define F (add-decls F (to-theorems (get F 'decls '()) inner)))))
