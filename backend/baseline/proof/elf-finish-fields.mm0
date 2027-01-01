@@ -1,0 +1,12 @@
+import "elf-finish-header.mm0";
+import "elf-finish-quad.mm0";
+
+--| The fixed header, the patched code segment and the zero-filled data segment
+theorem ef_file_fields (Q: wff) (M Out N: class)
+  (m: $ Q → yi_memory M $) (a: $ Q → ya_area M Out N $)
+  (l: $ Q → ¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) $) (h: $ Q → ef_header M Out $)
+  (s: $ Q → yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) = N $)
+  (z: $ Q → yw_get M (pAdd Out (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2))))))) = N $):
+  $ Q → elf_header (bytes_slice M Out N) ∧
+    (elf_segment (bytes_slice M Out N) x_elf78 (Tb1 u2) u400000 (x_len (bytes_slice M Out N)) (x_len (bytes_slice M Out N)) ∧
+     elf_segment (bytes_slice M Out N) u40 (Tb0 (Tb1 u1)) elf_cells mz u10000) $;
