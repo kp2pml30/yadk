@@ -72,9 +72,9 @@
 				(definition (car (ok-of b)) (list (append (cdr (ok-of b)) '(class))) (text (all-of (parts-of b))))
 				(definition (name-with "yr_is_" (name-of b)) (list run-binder (cons 'dummy (append vars '(set))))
 					(str "B = " (text (block-name b)) " ∧ " (foldr (λ (v r) (str "∃ " (symbol->string v) " " r)) (str "(Z = " (text (as-sets (state-pair b))) " ∧ " (text (as-sets (ok-of b))) ")") vars)))))
-		# what `yr_ok_B` is made of, for `congr-lemmas`: else each block unfolds all of the state again
+		# what `yr_ok_B` is made of, for `congr-lemmas`: else each block unfolds all of the state again. The contracts come with the lemma for `yb_bits`
 		(define parts-to-congr
-			(append '((yw_get 2 #false) (yb_bits 2 #true) (yw_eq 3 #false) (yw_ltu 3 #false) (yw_trunc 3 #false) (yl_m 3 #false) (yl_le 2 #true) (yv_kind 3 #true) (yv_table 4 #true) (yl_div 3 #true) (yv_op 1 #true) (yv_state 11 #true))
+			(append '((yw_get 2 #false) (yw_eq 3 #false) (yw_ltu 3 #false) (yw_trunc 3 #false) (yl_m 3 #false) (yl_le 2 #true) (yv_kind 3 #true) (yv_table 4 #true) (yl_div 3 #true) (yv_op 1 #true) (yv_state 11 #true))
 				(map (λ (p) (list (back-name p) (- (length (back-of p)) 1) #true)) the-procedures)))
 		# yr_left_P: what is left has 64 bits
 		(define (left p)

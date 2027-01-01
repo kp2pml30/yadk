@@ -1,0 +1,12 @@
+import "regs-labels.mm0";
+import "loop-path.mm0";
+
+--| The item is `current`, and it has the record with the words `I N E X Y C D V` and the list at `T`; no slots of its parameters were taken yet, and its blocks are as they are
+def lc_item (M A I N E X Y C D V T: class): wff = $ (((yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = I ∧ yw_get M (pAdd A u20) = N) ∧
+  (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u2))))) = E ∧ yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) = X)) ∧
+  ((yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) = Y ∧ yw_get M (pAdd A u40) = C) ∧
+    (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u4))))) = D ∧ yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))) = V))) ∧
+  ((yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u2)))))) = mz ∧ yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 u1))))))) = T) ∧
+    (yw_get M (pAdd A u80) = mz ∧ yw_get M (pAdd A u10) = pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1)))))) $;
+--| From `next` to the row of an op nothing is written but `next`, `item`, `current` and `records`, which are 1 piece of the arena
+def lc_way (M N A: class): wff = $ yi_memory N ∧ ya_same_but M N (ym_window (pAdd A u8) (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) $;
