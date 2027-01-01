@@ -14,7 +14,7 @@
 		(prefix (only (backend baseline proof labels-end) F) backend/baseline/proof/labels-end:)
 		(prefix (only (backend baseline proof log) F) backend/baseline/proof/log:)
 		(prefix (only (backend baseline proof regs-contracts) F) backend/baseline/proof/regs-contracts:))
-	(export F in-A arena-end number off-le nat-field le lt avoids body e8 idle loose quiet tables)
+	(export F in-A arena-end number off-le nat-field le lt avoids within body e8 idle loose quiet tables)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-loose"))
 		(import-unit F backend/baseline/proof/labels-end:F)
@@ -51,6 +51,9 @@
 		# the addresses from F up to T are not in it
 		(define (avoids middles f t g)
 			(cat "(¬ paLT " f " " (in-A "blocks") " ∧ ¬ paLT " g " " t ") ∧ " (joined "∧" (map (λ (m) (cat "(¬ paLT " (in-A (car m)) " " t " ∨ ¬ paLT " f " " (in-A (cadr m)) ")")) middles))))
+		# they are
+		(define (within middles f t g)
+			(joined "∨" (append (list (cat "¬ paLT " (in-A "blocks") " " t)) (append (map (λ (m) (cat "(¬ paLT " f " " (in-A (car m)) " ∧ ¬ paLT " (in-A (cadr m)) " " t ")")) middles) (list (cat "¬ paLT " f " " g))))))
 		(define (fields-of middles) (cons "blocks" (foldr (λ (m r) (append m r)) '() middles)))
 		(define (body middles) (joined "∨" (append (list (cat "paLT a " (in-A "blocks"))) (append (map (λ (m) (cat "(¬ paLT a " (in-A (car m)) " ∧ paLT a " (in-A (cadr m)) ")")) middles) (list "¬ paLT a G")))))
 		(define (maps f . lists) (let loop ((ls lists)) (if (null? (car ls)) '() (cons (apply f (map car ls)) (loop (map cdr ls))))))
@@ -110,7 +113,7 @@
 						(append
 							(list (thm "in") 'local
 								(list '(Q wff) '(A G X K class) '(bound a set) '(n "Q → (pNat A ∧ pNat G) ∧ (pNat X ∧ pNat K)")
-									(list 'h (cat "Q → " (joined "∨" (append (list (cat "¬ paLT " (in-A "blocks") " (pAdd X K)")) (append (map (λ (m) (cat "(¬ paLT X " (in-A (car m)) " ∧ ¬ paLT " (in-A (cadr m)) " (pAdd X K))")) middles) (list "¬ paLT X G")))))))
+									(list 'h (cat "Q → " (within middles "X" "(pAdd X K)" "G"))))
 								(cat "Q → ym_window X K ⊆ " set)
 								(list 'm (cat "a ∈ " set " ↔ (pNat a → " (body middles) ")") '(by member)) '(b "a ∈ ym_window X K → pNat X ∧ pNat K → (pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K))" lc_window)
 								'(k "Q ∧ a ∈ ym_window X K → ((pNat A ∧ pNat G) ∧ (pNat X ∧ pNat K)) ∧ ((pNat a ∧ pNat (pAdd X K)) ∧ (¬ paLT a X ∧ paLT a (pAdd X K)))" (by taut b n)))
