@@ -1,0 +1,33 @@
+(define-library (backend baseline proof raw-elf-fusedsite)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend object proof tac) fst snd pth same)
+		(prefix (only (backend baseline proof raw-elf-fuseddecode) F) backend/baseline/proof/raw-elf-fuseddecode:)
+		(prefix (only (backend baseline proof raw-elf-arms) F) backend/baseline/proof/raw-elf-arms:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-fusedsite"))
+		(import-unit F backend/baseline/proof/raw-elf-fuseddecode:F)
+		(import-unit F backend/baseline/proof/raw-elf-arms:F)
+
+		(theorem F rbe_testArms ((E Ls P S I F O U V A B D T C class))
+			#"F = T ∧ O = C → (rbe_arms E Ls P S I F O U V A B D ↔ rbe_arms E Ls P S I T C U V A B D)"
+			(let ((test `(Lsyl rbe_chunkEq (iand ,same (sylc bl_testEq ,same anl))))
+					(op '(aneq2d (Lsyl Teqeq2 anr))))
+				`(!! exeqd j @ !! exeqd k @ aneq1d (aneqd (aneq1d ,test) (aneq1d (aneq2d ,op))))))
+		(define (select decode arm)
+			(let* ((site (pth 'anlr 'anll)) (body (fst site))
+					(facts `(Lsyl ,decode (iand ,(snd site) anrl)))
+					(term `(mEqTrd ,(fst body) (Lsyl rbe_siteOp ,(pth facts 'anrl))))
+					(types `(iand ,(pth facts 'anll) ,(pth facts 'anrr)))
+					(arms `(mpbid (Lsyl rbe_testArms (iand ,(pth facts 'anlr) anrr)) (anrd anlr))))
+				`(exp (Lsyl ,arm (iand anll (iand (iand (iand ,term ,(snd body)) ,types) ,arms))))))
+		(theorem F pub rbe_openFusedSite ((G A wff) (W E L Ls Z P K S D I class) (bound x f i j set)
+				(hs #"G → rbe_fused W E L Ls Z P K S D I")
+				(hEq #"G ∧ (((K = yb_let (natv x) (sxd_op (sx_bEq (sx_arg1 f) (sx_arg2 f))) (yb_branch (natv x) i j) ∧ rbe_name x) ∧ ((sx_isNat (sx_arg1 f) ∧ sx_isNat (sx_arg2 f)) ∧ ab_fits_op (sx_bEq (sx_arg1 f) (sx_arg2 f)) Z D = sx_True)) ∧ rbe_arms E Ls P S I (sx_bEq (sx_arg1 f) (sx_arg2 f)) cpu_x85 i j (bl_set S x (sx_pConst (sx_B1 sx_Z))) (bl_set S x (sx_pConst sx_Z)) (sx_Cons (sx_bind x (sx_B1 sx_Z)) D)) → A")
+				(hLtu #"G ∧ (((K = yb_let (natv x) (sxd_op (sx_bLtu (sx_arg1 f) (sx_arg2 f))) (yb_branch (natv x) i j) ∧ rbe_name x) ∧ ((sx_isNat (sx_arg1 f) ∧ sx_isNat (sx_arg2 f)) ∧ ab_fits_op (sx_bLtu (sx_arg1 f) (sx_arg2 f)) Z D = sx_True)) ∧ rbe_arms E Ls P S I (sx_bLtu (sx_arg1 f) (sx_arg2 f)) cpu_x83 i j (bl_set S x (sx_pConst (sx_B1 sx_Z))) (bl_set S x (sx_pConst sx_Z)) (sx_Cons (sx_bind x (sx_B1 sx_Z)) D)) → A"))
+			#"G → A"
+			`(Lmpd hs @ !! opsElim x @ !! opsElim f @ !! opsElim v @ !! opsElim o @ !! opsElim i @ !! opsElim j @ exp
+				@ Lmpd (Lsyl anlr anr) (eord ,(select 'rbe_decodeFusedEq 'hEq) ,(select 'rbe_decodeFusedLtu 'hLtu))))
+	))

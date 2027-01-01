@@ -1,0 +1,15 @@
+import "raw-elf-source.mm0";
+import "../../amd64-baseline/proof/jumpargs.mm0";
+import "../../amd64-baseline/proof/knownops.mm0";
+
+--| The shuffle may write private cells while the raw memory stays fixed
+def rbe_jumpBank (N E M R: class) (.k: set): class = $ {k | abl_mem N E M R k} $;
+theorem rbe_jumpFrame (N E Ls S D G M R: class) (K: set):
+  $ ((abl_regsOk S ∧ abl_now N E Ls (sx_arg1 S) G M R K) ∧ (sx_isList sxt_Bind D ∧ abl_widths D G)) ∧
+    abl_set N E Ls sx_Nil K →
+    (sx_isPlaces (sx_arg1 S) ∧ (abj_free (rbe_jumpBank N E M R) ∧ K ∈ rbe_jumpBank N E M R)) ∧
+    ((abl_known Ls (sx_arg1 S) R K G ∧ abl_typed G) ∧ abl_words (sx_arg1 S) R) $;
+
+theorem rbe_jumpNow (N E Ls S G M R Q B: class):
+  $ (B ∈ rbe_jumpBank N E M R ∧ (pNat (x_reg R x_rax) → pNat (x_reg Q x_rax))) ∧
+    (abl_names Ls S Q B G ∧ abl_words (sx_arg1 S) Q) → abl_now N E Ls (sx_arg1 S) G M Q B $;

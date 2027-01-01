@@ -1,0 +1,12 @@
+import "raw-elf-loaddecode.mm0";
+import "raw-elf-rowshape.mm0";
+
+--| A comparison head rules out both explicit alternatives of letOp
+theorem rbe_decodeFusedEq (W L Ls Z D F V: class):
+  $ rbe_letOp W L Ls Z D F V ∧ sx_head F = sym_bEq →
+    ((sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bEq (sx_arg1 F) (sx_arg2 F)) ∧
+    (V = sxd_op (sx_bEq (sx_arg1 F) (sx_arg2 F)) ∧ ab_fits_op (sx_bEq (sx_arg1 F) (sx_arg2 F)) Z D = sx_True) $;
+theorem rbe_decodeFusedLtu (W L Ls Z D F V: class):
+  $ rbe_letOp W L Ls Z D F V ∧ sx_head F = sym_bLtu →
+    ((sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bLtu (sx_arg1 F) (sx_arg2 F)) ∧
+    (V = sxd_op (sx_bLtu (sx_arg1 F) (sx_arg2 F)) ∧ ab_fits_op (sx_bLtu (sx_arg1 F) (sx_arg2 F)) Z D = sx_True) $;

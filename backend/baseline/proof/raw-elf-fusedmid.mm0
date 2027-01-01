@@ -1,0 +1,13 @@
+import "raw-elf-fusededge.mm0";
+import "raw-elf-quiet.mm0";
+
+--| The branch tail has a raw step without an intermediate machine site
+theorem rbe_fusedMid (G Q: wff) (W E Ls Z X F T Y B: class) (l s g d c e t n k m h mid i j: set) {b g2 d2 u: set}
+  (ht: $ is_set T $) (h9: $ ¬ T = Tb1 u4 $) (h10: $ ¬ T = Tb0 (Tb1 u2) $)
+  (h18: $ ¬ T = Tb0 (Tb1 u4) $) (h19: $ ¬ T = Tb1 (Tb1 u4) $)
+  (hdec: $ sxd_op F = pr u1 (pr T (pr Y B)) $)
+  (hr: $ G → rbe_Basis W E l Ls Z ∧ rbe_Raw W l s g d c t n k m h $)
+  (hs: $ G → e = mz ∧ (s = ym_state g d c e t n k ∧ related (ym_step W l m) s mid) $)
+  (hi: $ G → k = yb_let (natv X) (sxd_op F) (yb_branch (natv X) i j) $)
+  (ha: $ G ∧ (rbe_Raw W l mid g2 d2 c t n b m h ∧ related (ym_step W l m) mid u) → Q $):
+  $ G → Q $;

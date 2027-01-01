@@ -1,0 +1,15 @@
+import "raw-elf-fuseddecode.mm0";
+import "raw-elf-arms.mm0";
+
+--| One comparison and opcode select both arms in the original support
+theorem rbe_openFusedSite (G A: wff) (W E L Ls Z P K S D I: class) {x f i j: set}
+  (hs: $ G → rbe_fused W E L Ls Z P K S D I $)
+  (hEq: $ G ∧ (((K = yb_let (natv x) (sxd_op (sx_bEq (sx_arg1 f) (sx_arg2 f))) (yb_branch (natv x) i j) ∧ rbe_name x) ∧
+    ((sx_isNat (sx_arg1 f) ∧ sx_isNat (sx_arg2 f)) ∧ ab_fits_op (sx_bEq (sx_arg1 f) (sx_arg2 f)) Z D = sx_True)) ∧
+    rbe_arms E Ls P S I (sx_bEq (sx_arg1 f) (sx_arg2 f)) cpu_x85 i j
+      (bl_set S x (sx_pConst (sx_B1 sx_Z))) (bl_set S x (sx_pConst sx_Z)) (sx_Cons (sx_bind x (sx_B1 sx_Z)) D)) → A $)
+  (hLtu: $ G ∧ (((K = yb_let (natv x) (sxd_op (sx_bLtu (sx_arg1 f) (sx_arg2 f))) (yb_branch (natv x) i j) ∧ rbe_name x) ∧
+    ((sx_isNat (sx_arg1 f) ∧ sx_isNat (sx_arg2 f)) ∧ ab_fits_op (sx_bLtu (sx_arg1 f) (sx_arg2 f)) Z D = sx_True)) ∧
+    rbe_arms E Ls P S I (sx_bLtu (sx_arg1 f) (sx_arg2 f)) cpu_x83 i j
+      (bl_set S x (sx_pConst (sx_B1 sx_Z))) (bl_set S x (sx_pConst sx_Z)) (sx_Cons (sx_bind x (sx_B1 sx_Z)) D)) → A $):
+  $ G → A $;

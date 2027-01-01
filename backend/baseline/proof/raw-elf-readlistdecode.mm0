@@ -1,0 +1,14 @@
+import "raw-elf-constdecode.mm0";
+import "raw-elf-rowshape.mm0";
+
+theorem rbe_decodeRead (E Ls Z P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ sx_head F = sym_bRead)) →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F) ∧ sx_isNat (sx_arg3 F)) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bRead (sx_arg1 F) (sx_arg2 F) (sx_arg3 F)) (sxd_op (sx_bRead (sx_arg1 F) (sx_arg2 F) (sx_arg3 F))) B J ∧
+      ab_fits_op (sx_bRead (sx_arg1 F) (sx_arg2 F) (sx_arg3 F)) Z D = sx_True) $;
+
+theorem rbe_decodeList (E Ls Z P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ sx_head F = sym_bList)) →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F) ∧ sx_isNat (sx_arg3 F)) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bList (sx_arg1 F) (sx_arg2 F) (sx_arg3 F)) (sxd_op (sx_bList (sx_arg1 F) (sx_arg2 F) (sx_arg3 F))) B J ∧
+      ab_fits_op (sx_bList (sx_arg1 F) (sx_arg2 F) (sx_arg3 F)) Z D = sx_True) $;
