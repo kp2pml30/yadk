@@ -1,0 +1,18 @@
+import "raw-elf-ih.mm0";
+
+--| A do keeps both the register placement and the widths at the supported child
+def rbe_DoSite (E Ls P K S D I F V B J: class): wff = $
+  K = yb_do V B ∧ (rbe_Chunk E Ls I (bl_op S F) J ∧ rbe_node B S D J ∈ P) $;
+theorem rbe_openDo (G A: wff) (E Ls Z P K S D I: class) {f v b j: set}
+  (hs: $ G → rbe_do E Ls Z P K S D I $)
+  (h: $ G ∧ (rbe_DoSite E Ls P K S D I f v b j ∧ rbe_doOp Z D f v) → A $):
+  $ G → A $;
+theorem rbe_doSiteEq (E Ls P K S D I F V B J U T: class):
+  $ F = U ∧ V = T → (rbe_DoSite E Ls P K S D I F V B J ↔ rbe_DoSite E Ls P K S D I U T B J) $;
+theorem rbe_doBody (E Ls P K S D I F V B J: class):
+  $ rbe_DoSite E Ls P K S D I F V B J → K = yb_do V B $;
+theorem rbe_doNode (E Ls P K S D I F V B J: class):
+  $ rbe_DoSite E Ls P K S D I F V B J → rbe_node B S D J ∈ P $;
+theorem rbe_doCode (W E L Ls Z P K S D I F V B J: class):
+  $ P ⊆ rbe_Good W E L Ls Z ∧ rbe_DoSite E Ls P K S D I F V B J →
+    rbe_Chunk E Ls I (bl_op S F) J ∧ rbe_Code W E L Ls Z B S D J $;
