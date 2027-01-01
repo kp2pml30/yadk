@@ -1,0 +1,16 @@
+import "raw-elf-child.mm0";
+import "raw-elf-landing.mm0";
+import "../../amd64-baseline/proof/silent.mm0";
+
+theorem rbe_ioReached (W L: class) (s g d c t n k m h: set):
+  $ rbe_Raw W L s g d c t n k m h → rbe_Reached W L h $;
+theorem rbe_ioSets (S D X F: class):
+  $ (abl_regsOk S ∧ sx_isList sxt_Bind D) ∧ (sx_isNat X ∧ sx_isBOp F) →
+    xSet (bl_after S X F) ∧ xSet (sx_Cons (sx_bind X (ab_ty F D)) D) $;
+
+--| The return move lands in the computed placement with this result and memory
+theorem rbe_ioLand (W E L Ls Z S D G: class) (s g d c t n k m h I p R K: set):
+  $ ((xSet S ∧ xSet D) ∧ (g = G ∧ rbe_Raw W L s g d c t n k m h)) ∧
+    ((rbe_Code W E L Ls Z k S D I ∧ p = x_addr I) ∧
+     (abl_set (x_len E) E Ls sx_Nil K ∧ (abl_now (x_len E) E Ls (sx_arg1 S) G m R K ∧ abl_widths D G))) →
+    abl_go (x_len E) (rbe_Ready W E L Ls Z h) p R K $;
