@@ -1,6 +1,7 @@
 # What a call that may write a label leaves for the sites
 #
-#   lc_lab                     the hypothesis `lab` of the contracts, with all that the row needs as the class `lc_told`(define-library (backend baseline proof loop-label)
+#   lc_lab                     the hypothesis `lab` of the contracts, with all that the row needs as the class `lc_told`
+(define-library (backend baseline proof loop-label)
 	(import (owl toplevel)
 		(core file)
 		(core mm1)
