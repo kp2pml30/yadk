@@ -1,0 +1,38 @@
+import "raw-elf-ready.mm0";
+import "../../amd64-baseline/proof/sure.mm0";
+
+--| The two cases are exactly the history update of an actual run step
+def rbe_Update (h e r: set): wff = $ (e = mz ∧ r = h) ∨ (¬ e = mz ∧ r = pr e h) $;
+def rbe_Outcome (W E L Ls Z: class) (h e c .r: set): wff = $
+  ∀ r (rbe_Update h e r → rbe_Reached W L r ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z r) c) $;
+theorem rbe_outcomeAt (W E L Ls Z: class) (h e c r: set):
+  $ rbe_Outcome W E L Ls Z h e c ∧ rbe_Update h e r →
+    rbe_Reached W L r ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z r) c $;
+
+def rbe_Cut (W E L Ls Z: class) (h .a .p .e .c: set): class = $
+  {a | (a = mz ∧ rbe_Ended W L h) ∨ ((∃ p pr a p ∈ elf_regStep (x_len E)) ∧
+    ∀ e ∀ c (pr a (pr e c) ∈ elf_regStep (x_len E) → rbe_Outcome W E L Ls Z h e c))} $;
+theorem rbe_cutIs (W E L Ls Z: class) (h a: set) {p e c: set}:
+  $ a ∈ rbe_Cut W E L Ls Z h ↔ (a = mz ∧ rbe_Ended W L h) ∨ ((∃ p pr a p ∈ elf_regStep (x_len E)) ∧
+    ∀ e ∀ c (pr a (pr e c) ∈ elf_regStep (x_len E) → rbe_Outcome W E L Ls Z h e c)) $;
+theorem rbe_cutI (G: wff) (W E L Ls Z: class) (h a: set) {p e c: set}
+  (hp: $ G → ∃ p pr a p ∈ elf_regStep (x_len E) $)
+  (ho: $ G ∧ pr a (pr e c) ∈ elf_regStep (x_len E) → rbe_Outcome W E L Ls Z h e c $):
+  $ G → a ∈ rbe_Cut W E L Ls Z h $;
+theorem rbe_endedCut (W E L Ls Z: class) (h a: set):
+  $ a = mz ∧ rbe_Ended W L h → a ∈ rbe_Cut W E L Ls Z h $;
+
+--| Reaching the raw history is separate from the silent approach to a cut
+def rbe_Inv (W E L Ls Z: class) (a h: set): wff = $
+  rbe_Reached W L h ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $;
+def rbe_Closed (W E L Ls Z: class) (.h .a: set): wff = $
+  ∀ h ∀ a (a ∈ rbe_Ready W E L Ls Z h → abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a) $;
+theorem rbe_closedI (G: wff) (W E L Ls Z: class) {h a: set}
+  (hc: $ G ∧ a ∈ rbe_Ready W E L Ls Z h → abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $):
+  $ G → rbe_Closed W E L Ls Z $;
+theorem rbe_closedAt (W E L Ls Z: class) (h a: set):
+  $ rbe_Closed W E L Ls Z ∧ a ∈ rbe_Ready W E L Ls Z h →
+    abp_simSure (elf_regStep (x_len E)) (rbe_Cut W E L Ls Z h) a $;
+theorem rbe_viaReady (W E L Ls Z: class) (a h: set):
+  $ rbe_Closed W E L Ls Z ∧ (rbe_Reached W L h ∧ abp_simSure (elf_regStep (x_len E)) (rbe_Ready W E L Ls Z h) a) →
+    rbe_Inv W E L Ls Z a h $;

@@ -1,0 +1,12 @@
+import "raw-elf-cutinv.mm0";
+import "../../amd64-baseline/proof/old.mm0";
+
+theorem rbe_moveInv (W E L Ls Z: class) (a h b r: set):
+  $ (b = a ∧ r = h) ∧ rbe_Inv W E L Ls Z a h → rbe_Inv W E L Ls Z b r $;
+theorem rbe_invSafe (W E L Ls Z: class) (a h: set):
+  $ rbe_Inv W E L Ls Z a h → ¬ run_ub (elf_regStep (x_len E)) a $;
+
+--| Outside the cut the actual step is silent; inside it the outcome supplies the new history
+theorem rbe_invStep (W E L Ls Z: class) (a h e c r: set):
+  $ (rbe_Closed W E L Ls Z ∧ rbe_Inv W E L Ls Z a h) ∧
+    (pr a (pr e c) ∈ elf_regStep (x_len E) ∧ rbe_Update h e r) → rbe_Inv W E L Ls Z c r $;
