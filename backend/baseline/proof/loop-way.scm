@@ -21,7 +21,7 @@
 		(prefix (only (backend baseline proof loop-path) F) backend/baseline/proof/loop-path:)
 		(prefix (only (backend baseline proof loop-known) F) backend/baseline/proof/loop-known:)
 		(prefix (only (backend baseline proof loop-item) F) backend/baseline/proof/loop-item:))
-	(export F)
+	(export F run V layer found gathered facts-at rest-at state-at goes at off same never below place came item-of record-fields not-left bits-A)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-way"))
 		(import-unit F backend/baseline/proof/loop-known:F)
