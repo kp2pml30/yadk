@@ -31,10 +31,14 @@
 				(sink_and (sink_and_93) (sink_and_84 sink_and_71 sink_and_62 sink_and_57))
 				(sink_or (sink_or_93) (sink_or_84 sink_or_71 sink_or_62 sink_or_57))
 				(sink_xor (sink_xor_125) (sink_xor_116 sink_xor_103 sink_xor_90 sink_xor_85))))
-		(define control-rows '((sink_exit () (sink_exit_26))))
+		(define control-rows
+			'((sink_exit () (sink_exit_26))
+				(sink_branch (sink_branch_70 first_arm save first_arm_82 first_arm_100) (sink_branch_73 sink_branch_49 first_arm_113))))
+		# the row of the 2nd arms, to which `second_arm` goes and not `go`
+		(define arm-rows '((sink_arm (restore sink_arm_34) (sink_arm_48))))
 		(define rows (append number-rows control-rows))
 		(define (blocks-of rows) (foldr (λ (r bs) (cons (car r) (append (cadr r) (append (caddr r) bs)))) '() rows))
-		(define row-blocks (blocks-of rows))
-		(define return-blocks (foldr (λ (r bs) (append (caddr r) bs)) '() rows))
+		(define row-blocks (blocks-of (append rows arm-rows)))
+		(define return-blocks (foldr (λ (r bs) (append (caddr r) bs)) '() (append rows arm-rows)))
 		(define F (path-blocks F (get backend/baseline/proof/walk-numbers:F 'decls '()) (blocks-of number-rows)))
-		(define F (path-blocks F (get backend/baseline/proof/walk-control:F 'decls '()) (blocks-of control-rows)))))
+		(define F (path-blocks F (get backend/baseline/proof/walk-control:F 'decls '()) (blocks-of (append control-rows arm-rows))))))
