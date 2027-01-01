@@ -1,0 +1,14 @@
+import "raw-elf-entry.mm0";
+import "raw-elf-cutinv.mm0";
+
+theorem rbe_seedReady (W E L Ls Z: class) (k i S D s z h b: set):
+  $ b ∈ rbe_Seed W E L Ls Z k i S D s z h → b ∈ rbe_Ready W E L Ls Z h $;
+
+--| Nullary supplies the reached history before any silent landing
+theorem rbe_seedInv (W E L Ls Z: class) (k i S D s z h a: set):
+  $ (rbe_Closed W E L Ls Z ∧ rbe_Nullary W E L Ls Z k i S D s z h) ∧
+    abp_simSure (elf_regStep (x_len E)) (rbe_Seed W E L Ls Z k i S D s z h) a → rbe_Inv W E L Ls Z a h $;
+theorem rbe_initial (W E L Ls Z: class) (k i S D s z h: set) {a: set}:
+  $ (rbe_Closed W E L Ls Z ∧ rbe_Nullary W E L Ls Z k i S D s z h) ∧
+    ∀ a (a ∈ elf_start E → abp_simSure (elf_regStep (x_len E)) (rbe_Seed W E L Ls Z k i S D s z h) a) →
+    h = mz ∧ ∀ a (a ∈ elf_start E → rbe_Inv W E L Ls Z a h) $;
