@@ -18,3 +18,8 @@ theorem ll_unknown (Q: wff) (M N A O B C Z S L K: class) (mm: $ Q → yi_memory 
   (s: $ Q → ya_same_but M N (union_class (ym_window (pAdd C (pMul L u8)) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class))) $)
   (k: $ Q → K = mz ∨ K = u1 $) (kl: $ Q → ll_link O (ll_site S L) (ll_entry M C L) $) (w: $ Q → yw_low N (yp_field M A blf_pos) u4 (pAdd (ll_entry M C L) K) $)
   (v: $ Q → pNat (ll_entry N C L) ∧ pAdd (ll_entry N C L) (pAdd O O) = pAdd (yp_field M A blf_pos) (yp_field M A blf_pos) $): $ Q → ll_after M N A O B C Z S L K $;
+--| `ll_after`, and no site is new but that at the old `pos`, and no entry got an address
+def ll_more (M N A O B C Z S L K: class) (.h .l .y: set): wff = $
+  (∃ h ((ll_state N A O B C Z h ∧ ll_less N (yp_field N A blf_pos) h M (yp_field M A blf_pos) S O B C Z) ∧
+    ((S ⊆ h ∧ h ⊆ adjoin_class S (pair (yp_field M A blf_pos) (pair L K))) ∧ ll_has N (yp_field N A blf_pos) h O B C Z (yp_field M A blf_pos) L K))) ∧
+  ∀ l ∀ y (pNat l ∧ paLT l Z → (ll_set (ll_entry N C l) y ↔ ll_set (ll_entry M C l) y)) $;

@@ -216,7 +216,7 @@
 				(b "(pNat P ∧ pNat z) ∧ ¬ paLT P (pAdd z u4) → paLT z P" ll_site_before)
 				(h "pair z (pair l k) ∈ S → Q → paLT z P" (by taut np sp p0 p1 b))
 				(!! ll_site_use l k sl h)))
-		(rule F ll_unknown_top ((Q wff) (M N A O B C Z S L K class) (bound l q z set) ,@unknown) (cat "Q → ll_named O (ll_site " added " L) " new)
+		(rule F ll_unknown_link ((Q wff) (M N A O B C Z S L K class) (bound l q z set) ,@unknown) (cat "Q → ll_link O (ll_site " added " L) " new)
 			`(:steps
 				,@facts
 				(ks "K = mz ∨ K = u1 → is_set K" ll_flag_set) (y3 "pNat L → is_set L" yn_number)
@@ -226,6 +226,10 @@
 				(t ,(cat "Q → ll_top (ll_site " added " L) " pos) (!! ll_add_top z n b))
 				(j ,(cat "ll_top (ll_site " added " L) " pos " ∧ (pNat " new " ∧ pAdd " new " (pAdd O O) = pAdd " pos " " pos ") → ll_link O (ll_site " added " L) " new) ll_link_of)
 				(j1 ,(cat "Q → ll_link O (ll_site " added " L) " new) (by taut t v j))
+				j1))
+		(rule F ll_unknown_top ((Q wff) (M N A O B C Z S L K class) (bound l q z set) ,@unknown) (cat "Q → ll_named O (ll_site " added " L) " new)
+			`(:steps
+				(j1 ,(cat "Q → ll_link O (ll_site " added " L) " new) (!! ll_unknown_link l q z ,@all))
 				(a ,(cat "Q → (∃ l ll_set " new " l ∧ ∀ z ¬ z ∈ ll_site " added " L) ∨ ll_link O (ll_site " added " L) " new) (by taut j1))
 				a))
 		(rule F ll_unknown_state ((Q wff) (M N A O B C Z S L K class) (bound a l q z set) ,@unknown) (cat "Q → ll_state N A O B C Z " added)
@@ -290,4 +294,52 @@
 				(j0 ,(cat "is_set a → (a ∈ " added " ↔ a ∈ S ∨ a = " this ")") ll_in_add) (j1 "is_set a" set_is_set) (j2 ,(cat "Q → a ∈ S → a ∈ " added) (by taut j0 j1)) (r4 ,(cat "Q → S ⊆ " added) (!! yk_sub a j2))
 				(by taut d as ps r1 r2 r3 r4 f st)))
 		(rule F pub ll_unknown ((Q wff) (M N A O B C Z S L K class) ,@unknown) "Q → ll_after M N A O B C Z S L K" '(!! ll_unknown_at a l q z y u t mm st x p g s k kl w v))
+
+		# --The same with the sites and the entries as they are: no site is new but that at `pos`, and no entry gets an address
+		(define (more-with s) (cat "((ll_state N A O B C Z " s " ∧ ll_less N " npos " " s " M " pos " S O B C Z) ∧ ((S ⊆ " s " ∧ " s " ⊆ " added ") ∧ ll_has N " npos " " s " O B C Z " pos " L K))"))
+		(define same-set "(ll_set (ll_entry N C l) y ↔ ll_set (ll_entry M C l) y)")
+		(define same-sets (cat "∀ l ∀ y (pNat l ∧ paLT l Z → " same-set ")"))
+		(def F ll_more ((M N A O B C Z S L K class) (dummy h l y set)) wff (cat "(∃ h " (more-with "h") ") ∧ " same-sets))
+		(rule F ll_more_at ((M N A O B C Z S L K V class) (v set) (bound h set)) (cat "v = V → " (more-with "V") " → ∃ h " (more-with "h"))
+			`(:steps
+				(c ,(cat "v = V → (" (more-with "v") " ↔ " (more-with "V") ")") (by congr))
+				(i ,(cat "v = V ∧ " (more-with "V") " → " (more-with "v")) (by taut c))
+				(j ,(cat "v = V ∧ " (more-with "V") " → ∃ h " (more-with "h")) (by exi i v))
+				(by taut j)))
+		(rule F ll_more_of ((M N A O B C Z S L K V class) (bound v h set)) (cat "is_set V → " (more-with "V") " → ∃ h " (more-with "h")) '(!! yi_val0 v (!! ll_more_at h)))
+		(define in-added
+			`((as ,(cat "is_set (" this ") → is_set S → is_set " added) ll_add_set) (ps ,(cat "is_set (" this ")") ym_pair_set)
+				(j0 ,(cat "is_set a → (a ∈ " added " ↔ a ∈ S ∨ a = " this ")") ll_in_add) (j1 "is_set a" set_is_set) (j2 ,(cat "Q → a ∈ S → a ∈ " added) (by taut j0 j1)) (r4 ,(cat "Q → S ⊆ " added) (!! yk_sub a j2))))
+		(define (more-end v)
+			`((f ,(cat "is_set " v " → " (more-with v) " → ∃ h " (more-with "h")) (!! ll_more_of q h))
+				(g1 ,(cat "Q → ∃ h " (more-with "h")) (by taut d as ps r1 r2 r3 r4 r5 f st))
+				(g2 ,(cat "Q → " same-sets) (!! iald l (!! iald y sy)))
+				(g3 ,(cat "Q → (∃ h " (more-with "h") ") ∧ " same-sets) (iand g1 g2))
+				g3))
+		(define same-entry (λ (l) (cat "ll_entry N C " l " = ll_entry M C " l " → (ll_set (ll_entry N C " l ") y ↔ ll_set (ll_entry M C " l ") y)")))
+		(rule F ll_known_more_at ((Q wff) (M N A O B C Z S L K V class) (bound a b i j l y u t q h set) ,@known) "Q → ll_more M N A O B C Z S L K"
+			`(:steps
+				(d ,(cat "ll_state M A O B C Z S → " (state "M" "S" pos)) Lid) ,@in-added (r5 "Q → S ⊆ S" rl_refl)
+				(r1 "Q → ll_state N A O B C Z S" (!! ll_known_state a l ,@given-names s v w))
+				(r2 ,(cat "Q → ll_less N " npos " S M " pos " S O B C Z") (!! ll_known_less a l y u t ,@given-names s v w))
+				(r3 ,(cat "Q → ll_has N " npos " S O B C Z " pos " L K") (!! ll_known_has a b i j u t ,@given-names s v w))
+				(e1 "Q → pNat l ∧ paLT l Z → ll_entry N C l = ll_entry M C l" (ll_known_entry ,@given-names s v w))
+				(c ,(same-entry "l") (by congr)) (sy ,(cat "Q → pNat l ∧ paLT l Z → " same-set) (by taut e1 c))
+				,@(more-end "S")))
+		(rule F ll_unknown_more_at ((Q wff) (M N A O B C Z S L K class) (bound a l q z y u t h set) ,@unknown) "Q → ll_more M N A O B C Z S L K"
+			`(:steps
+				(d ,(cat "ll_state M A O B C Z S → " (state "M" "S" pos)) Lid) ,@in-added (r5 ,(cat "Q → " added " ⊆ " added) rl_refl)
+				(r1 ,(cat "Q → ll_state N A O B C Z " added) (!! ll_unknown_state a l q z ,@all))
+				(r2 ,(cat "Q → ll_less N " npos " " added " M " pos " S O B C Z") (!! ll_unknown_less a l y u t ,@all))
+				(r3 ,(cat "Q → ll_has N " npos " " added " O B C Z " pos " L K") (!! ll_unknown_has q l z u t ,@all))
+				(e1 "Q → (pNat l ∧ paLT l Z) ∧ ¬ l = L → ll_entry N C l = ll_entry M C l" (ll_unknown_entry ,@all))
+				(c ,(same-entry "l") (by congr))
+				(c1 "l = L → (ll_set (ll_entry M C l) y ↔ ll_set (ll_entry M C L) y)" (by congr)) (c3 "l = L → (ll_set (ll_entry N C l) y ↔ ll_set (ll_entry N C L) y)" (by congr))
+				(c2 "pNat O ∧ ll_set (ll_entry M C L) y → ¬ ll_link O (ll_site S L) (ll_entry M C L)" ll_set_link)
+				(ln ,(cat "Q → ll_link O (ll_site " added " L) " new) (!! ll_unknown_link l q z ,@all)) (c4 ,(cat "pNat O ∧ ll_set " new " y → ¬ ll_link O (ll_site " added " L) " new) ll_set_link)
+				(ft ,(cat q0 " → (yb_bits u40 " pos " ∧ yb_bits u40 O) ∧ ((pNat " pos " ∧ pNat O) ∧ " lay ")") ll_facts) (no "Q → pNat O" (by taut mm st d ft))
+				(sy ,(cat "Q → pNat l ∧ paLT l Z → " same-set) (by taut e1 c c1 c2 c3 c4 ln kl no))
+				,@(more-end added)))
+		(rule F ll_known_more ((Q wff) (M N A O B C Z S L K V class) ,@known) "Q → ll_more M N A O B C Z S L K" '(!! ll_known_more_at a b i j l y u t q h mm st x p g s v w))
+		(rule F ll_unknown_more ((Q wff) (M N A O B C Z S L K class) ,@unknown) "Q → ll_more M N A O B C Z S L K" '(!! ll_unknown_more_at a l q z y u t h mm st x p g s k kl w v))
 ))
