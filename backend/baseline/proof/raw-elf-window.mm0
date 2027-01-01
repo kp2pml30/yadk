@@ -1,0 +1,10 @@
+import "raw-elf-raw.mm0";
+import "../../../model/yair/raw/backing.mm0";
+
+theorem rbe_cleanMemory (M: class): $ rbe_Clean M → yi_memory M $;
+theorem rbe_cleanAt (M: class) (a v: set):
+  $ rbe_Clean M → bytes_at M a v → word_below word_mod64 a ∧ word_below word_mod8 v $;
+
+--| Only the addresses in the window need a mapping
+theorem rbe_window (M P K: class):
+  $ (rbe_Clean M ∧ ym_mapped M P K) ∧ (pNat P ∧ pNat K) → mem_raw_readable M P K ∧ mem_raw_writable M P K $;
