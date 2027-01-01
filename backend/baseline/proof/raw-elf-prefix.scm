@@ -1,0 +1,32 @@
+(define-library (backend baseline proof raw-elf-prefix)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof raw-elf-past) F) backend/baseline/proof/raw-elf-past:)
+		(prefix (only (model yair raw simulate) F) model/yair/raw/simulate:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-prefix"))
+		(import-unit F backend/baseline/proof/raw-elf-past:F)
+		(import-unit F model/yair/raw/simulate:F)
+
+		(theorem F rbe_includedPrefix ((T I W J class))
+			#"seq_of T I seq_univ ∧ seq_of W J seq_univ ∧ yq_included T W → rbe_Prefix T I W"
+			(proof
+				(n #"seq_of W J seq_univ → bytes_at W x z → finiteNat x" (syl6 anll seq_bound))
+				(o #"seq_of T I seq_univ → finiteNat x ∧ paLT x I → ∃ v bytes_at T x v" (!! seq_total v))
+				(p #"yq_included T W → bytes_at T x v → bytes_at W x v" yq_included_at)
+				(u #"seq_of W J seq_univ → bytes_at W x v → bytes_at W x z → v = z" (exp (syl6 (bi2i mSetEq) (sylc seq_unique anl anr))))
+				(b #"v = z → (bytes_at T x v ↔ bytes_at T x z)" (by subst))
+				(h #"(seq_of W J seq_univ ∧ yq_included T W) ∧ bytes_at W x z → bytes_at T x v → bytes_at T x z" (by taut p u b))
+				(q #"(seq_of W J seq_univ ∧ yq_included T W) ∧ bytes_at W x z → (∃ v bytes_at T x v) → bytes_at T x z" (!! opsElim v h))
+				(r #"seq_of T I seq_univ ∧ seq_of W J seq_univ ∧ yq_included T W → paLT x I ∧ bytes_at W x z → bytes_at T x z" (by taut n o q))
+				(!! iald x @ !! iald z r)))
+		(theorem F pub rbe_stepPrefix ((P L M class) (s u g d c e t i k f a b p w j l set))
+			#"(ym_inv s ∧ related (ym_step P L M) s u) ∧ (s = ym_state g d c e t i k ∧ u = ym_state f a b p w j l) → ym_inv u ∧ (seq_of w j seq_univ ∧ rbe_Prefix t i w)"
+			(let* ((inv '(Lsyl ym_inv_step anl))
+					(old '(Lsyl (anld ym_ok_seq) (sylc ym_inv_at anll anrl)))
+					(new `(Lsyl (anld ym_ok_seq) (sylc ym_inv_at ,inv anrr)))
+					(keeps '(Lmpd anlr (sylc yq_target_keeps (Lsyl yq_target_of anrl) (Lsyl yq_target_of anrr)))))
+				`(iand ,inv (iand ,new (Lsyl rbe_includedPrefix (iand (iand ,old ,new) ,keeps))))))
+	))

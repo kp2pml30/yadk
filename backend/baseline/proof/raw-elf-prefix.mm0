@@ -1,0 +1,8 @@
+import "raw-elf-past.mm0";
+import "../../../model/yair/raw/simulate.mm0";
+
+--| The step supplies the full sequence and its agreement below the old count
+theorem rbe_stepPrefix (P L M: class) (s u g d c e t i k f a b p w j l: set):
+  $ (ym_inv s ∧ related (ym_step P L M) s u) ∧
+    (s = ym_state g d c e t i k ∧ u = ym_state f a b p w j l) →
+    ym_inv u ∧ (seq_of w j seq_univ ∧ rbe_Prefix t i w) $;
