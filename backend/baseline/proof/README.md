@@ -98,7 +98,19 @@ what `yv_tables` says. The `.mm0` are written by `../tests/safe.sh` too
 | `start-whole` | `ys_ready_goes`: such a state is one that `yh_keeps_all` starts from |
 
 `ys_header` has all words of the ELF header, of its 2 program headers and the first 2 moves of the code but those at 152 and 160, the sizes that `sink-finish` writes. It is no `elf_file` yet.
-That `start` gives `compile` what `ys_given` says isn't proved here
+
+## From `start` to `compile`
+
+For any input. Its octets are what the calls of `read` gave, and they may give anything, so nothing is asked of them but at `compile`
+
+| Unit | |
+|---|---|
+| `start-areas` | Areas from `mmap`, which may be at address 0: what was there before is beside them, and keeps its octets |
+| `start-front` | `ys_front_safe`: from `start` the compiler comes to `compile`, or exits with 2: an area isn't given, a `read` fails, or the input has 2^32 octets or more. There `ys_input T M In N H` holds: the input in memory is what the reads gave, and `H` is the trace `T`, these reads, and a last one that gave nothing. If the input has a header (`ys_headed`: at least 64 octets, rank 0, an ELF), `ys_given` holds too |
+| `start-trace` | `ys_trace_safe`: between `compile` and the 1st `next` no block adds to the trace, but those of a refusal |
+| `start-program` | **`ys_from_start`: from `start` the compiler comes to the 1st `next` in a state of `ys_begun`, or to `compile` with an input that has no such header (`ys_foreign`), or exits with 1 or 2, or doesn't end.** `ys_begun` is `ys_ready` with the trace of the reads. `ys_start_safe`: it is never stuck on the way |
+
+What the compiler does with an input of `ys_foreign` isn't proved here. That the input has a header is for its author to prove. Of the trace at an exit nothing is said
 
 ## What holds at a block
 

@@ -13,7 +13,7 @@
 		(prefix (only (model yair raw compose) F) model/yair/raw/compose:)
 		(prefix (only (backend baseline proof members) F) backend/baseline/proof/members:)
 		(prefix (only (backend baseline proof start-blocks) F) backend/baseline/proof/start-blocks:))
-	(export F mm0)
+	(export F mm0 begun groups safe)
 	(begin
 		(define F (unit "backend/baseline/proof/start-keeps"))
 		(import-unit F model/yair/raw/compose:F)
@@ -34,14 +34,6 @@
 		(define F (add-decls F (states:tree-of 'ys_done groups)))
 		(define F (add-decls F (class-of-tree 'ys_D 'ys_done)))
 		(define F (add-decls F (class-of-tree 'ys_N 'yr_is_start_next)))
-		(theorem F ys_in_or ((X A B class) (x #"is_set X")) #"X ∈ A ∨ X ∈ B → X ∈ union_class A B"
-			(proof
-				(m #"q ∈ union_class A B ↔ q ∈ A ∨ q ∈ B" in_union)
-				(c #"q = X → (q ∈ union_class A B ↔ X ∈ union_class A B)" (by congr))
-				(a #"q = X → (q ∈ A ↔ X ∈ A)" (by congr))
-				(b #"q = X → (q ∈ B ↔ X ∈ B)" (by congr))
-				(k #"q = X → X ∈ A ∨ X ∈ B → X ∈ union_class A B" (by taut m c a b))
-				(ax_mp x (!! yi_val0 q k))))
 		# ys_at_B: such a state is one of `ys_D`, or for the last block of `ys_N`
 		(define (member b)
 			(define name (states:name-of b))

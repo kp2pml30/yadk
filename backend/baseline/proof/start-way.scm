@@ -13,7 +13,7 @@
 		(prefix (only (backend baseline proof start-arena) F) backend/baseline/proof/start-arena:)
 		(prefix (only (backend baseline proof start-next) F) backend/baseline/proof/start-next:)
 		(prefix (only (backend baseline proof start-entry) F) backend/baseline/proof/start-entry:))
-	(export F mm0 run arguments with-run ready)
+	(export F mm0 run arguments with-run ready run-of-given)
 	(begin
 		(define F (unit "backend/baseline/proof/start-way"))
 		(import-unit F backend/baseline/proof/start-arena:F)
@@ -25,7 +25,10 @@
 		(define full (str run " Source"))
 		(define arguments "(sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz))")
 		(define with-run (append run-names '(class)))
-		(define from-given "A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M")
+		# the run for these arguments of `compile`
+		(define (run-of-given M A In N Room)
+			(str A " " In " (pAdd " In " " N ") (pAdd " A " blc_size_arena) (ys_count " M " " In " " N ") (ys_opens " A " " N ") (ys_opens_end " A " " N ") (ys_out " A " " N ") (pAdd " A " " Room ") " M))
+		(define from-given (run-of-given "M" "A" "In" "N" "Room"))
 		(define found (str "yi_memory M ∧ (ys_state M " full " ∧ (yv_at_start_next L M " full " ∧ yb_bits u40 A))"))
 		# where Source is the memory that `compile` was started with, and M the one at the first `next`
 		(define ready
@@ -92,15 +95,18 @@
 							(list 'i (str "pair x y ∈ ys_N L " full " → pair x y ∈ ys_first L " full) '(by taut a b u v e))
 							(list 'p (str "yi_pairs (ys_N L " full ")") '(!! yi_rel_pairs c d))
 							'(!! ys_pairs_in x y s p i)))
-					(named 'ys_to_next0 'local
-						(list '(P L M H A In N Room class) '(bound x y s m h c d x1 x2 x3 set) '(has "blb_has P") '(links "yw_links P L ∧ yw_alone L") '(sm "is_set M") '(sh "is_set H"))
-						(str "ys_given M A In N Room → " start " ∈ " until)
+					(named 'ys_given_at 'local (list '(L M H A In N Room class) '(bound x1 x2 x3 set) '(sm "is_set M") '(sh "is_set H")) (str "ys_given M A In N Room → " start " ∈ " region)
 						(list ':steps
 							'(g "ys_given M A In N Room → ys_given M A In N Room" Lid)
 							'(m0 "ys_given M A In N Room → yi_memory M" (Lsyl anl (Lsyl anl anl)))
 							(list 'e (str "ys_given M A In N Room → ys_state M " from-given " ∧ yv_at_compile L M " from-given " A In N Room") '(!! ys_entry x1 x2 x3 g))
 							'(b "ys_given M A In N Room → yb_bits u40 A ∧ (yb_bits u40 In ∧ (yb_bits u40 N ∧ yb_bits u40 Room))" (ys_given_bits g))
-							(list 'i (str "ys_given M A In N Room → " start " ∈ " region) '(ys_at_compile sm sh (iand m0 (iand (Lsyl anl e) (iand (Lsyl anr e) b)))))
+							'(ys_at_compile sm sh (iand m0 (iand (Lsyl anl e) (iand (Lsyl anr e) b))))))
+					(named 'ys_to_next0 'local
+						(list '(P L M H A In N Room class) '(bound x y s m h c d x1 x2 x3 set) '(has "blb_has P") '(links "yw_links P L ∧ yw_alone L") '(sm "is_set M") '(sh "is_set H"))
+						(str "ys_given M A In N Room → " start " ∈ " until)
+						(list ':steps
+							(list 'i (str "ys_given M A In N Room → " start " ∈ " region) '(!! ys_given_at x1 x2 x3 sm sh))
 							(list 'u (str region " ⊆ yk_until P L " region " ys_refused (ys_N L " from-given ")") '(ys_until has links))
 							(list 'n (str "ys_N L " from-given " ⊆ ys_first L " from-given) '(!! ys_first_from x y s m h c d))
 							(list 'v (str "yk_until P L " region " ys_refused (ys_N L " from-given ") ⊆ " until) '(ax_mp (iani (iani sub_refl sub_refl) n) yk_until_more))

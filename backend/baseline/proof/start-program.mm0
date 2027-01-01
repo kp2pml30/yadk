@@ -1,0 +1,26 @@
+import "start-front.mm0";
+import "start-trace.mm0";
+import "start-way.mm0";
+
+--| Written by `../tests/safe.sh`: the compiler program from its entry block to the first `next`
+def ys_is_begun (L T B Z: class) (.s .a .i .n .r .h .m: set) : wff = $ B = bln_next ∧ ∃ s ∃ a ∃ i ∃ n ∃ r ∃ h (∃ m (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) a) mz)) (pair m h) ∧ ((ys_input T s i n h ∧ ys_given s a i n r) ∧ ys_ready L m a i (pAdd i n) (pAdd a blc_size_arena) (ys_count s i n) (ys_opens a n) (ys_opens_end a n) (ys_out a n) (pAdd a r) s))) $;
+def ys_is_foreign (T B Z: class) (.s .a .i .n .r .h: set) : wff = $ B = bln_compile ∧ ∃ s ∃ a ∃ i ∃ n ∃ r ∃ h ((Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) a) (sxd_cons (pr (yb_bv u40) i) (sxd_cons (pr (yb_bv u40) n) (sxd_cons (pr (yb_bv u40) r) mz))))) (pair s h) ∧ (ys_input T s i n h ∧ ¬ ys_headed s i n))) $;
+def ys_way (L T: class) (.x .s .a .i .n .r .h: set) : class = $ {x | ∃ s ∃ a ∃ i ∃ n ∃ r ∃ h ((ys_input T s i n h ∧ ys_given s a i n r) ∧ x ∈ inter_class (ys_D L a i (pAdd i n) (pAdd a blc_size_arena) (ys_count s i n) (ys_opens a n) (ys_opens_end a n) (ys_out a n) (pAdd a r) s) (ys_traced h))} $;
+def ys_begun (L T: class) (.x .y: set) : class = $ relationClass x y (ys_is_begun L T x y) $;
+def ys_foreign (T: class) (.x .y: set) : class = $ relationClass x y (ys_is_foreign T x y) $;
+def ys_before (L T: class) : class = $ union_class (ys_front T) (ys_way L T) $;
+def ys_after (L T: class) : class = $ union_class (ys_begun L T) (ys_foreign T) $;
+def ys_exits  : class = $ union_class ys_failed ys_refused $;
+theorem ys_start_safe (P L T: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (ys_before L T) (union_class (ys_before L T) (ys_after L T)) ys_exits $;
+theorem ys_to_compile (P L M T: class) (has: $ blb_has P $)
+  (env: $ yi_env P $)
+  (sm: $ is_set M $)
+  (st: $ is_set T $):
+  $ yi_memory M → pair bln_start (pair mz (pair M T)) ∈ yk_until P L (union_class (ys_front T) (ys_compiles T)) ys_failed (ys_compiles T) $;
+theorem ys_from_start (P L M T: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (sm: $ is_set M $)
+  (st: $ is_set T $):
+  $ yi_memory M → pair bln_start (pair mz (pair M T)) ∈ yk_until P L (union_class (ys_before L T) (ys_after L T)) ys_exits (ys_after L T) $;

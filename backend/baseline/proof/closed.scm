@@ -6,6 +6,7 @@
 # GIVEN is the proof of a hypothesis of the theorem of the block NAME, or #false for those that all blocks have, where FROM gives what holds at its start; END is the proof of an end;
 # SAME proves `B = C ∧ (X = Y ∧ M = N) → (PREMISE ↔ PREMISE)`. By a theorem, as `by congr` takes variables for the dummies of definitions, and a block has few to spare.
 # A KIND for which not each exit will do has EXITS DOES EXIT behind these: the class of the exits, what is `yr_does` with it, and the proof of an exit by its status
+# With #true behind them PREMISE gets a trace as its last argument too, and SAME has `B = C ∧ (X = Y ∧ (M = N ∧ H = K))`
 (define-library (backend baseline proof closed)
 	(import (owl toplevel)
 		(only (core form) def-text)
@@ -16,7 +17,7 @@
 		(only (backend baseline proof formulas) ghost-words run-names state-term)
 		(only (backend baseline proof start-shape) start-base)
 		(backend baseline proof states))
-	(export goes-theorems state-end joined-goes class-of-tree state-class keeps-theorem kind-of-state run-text end-parts set-of-block set-of-list set-proof
+	(export goes-theorems state-end joined-goes class-of-tree class-of state-class keeps-theorem kind-of-state run-text end-parts set-of-block set-of-list set-proof
 		picked list-proof member-proof list-terms block-of)
 	(begin
 		(define str string-append)
@@ -64,6 +65,8 @@
 		(define (exits? kind) (> (vector-length kind) 7))
 		(define (exits-of kind) (if (exits? kind) (vector-ref kind 7) all))
 		(define (does-of kind) (list (if (exits? kind) (vector-ref kind 8) 'yr_does) 'P 'L (vector-ref kind 2) 'q 't 'y 'v 'w))
+		(define (traced? kind) (> (vector-length kind) 10))
+		(define (premise-at kind name b args mem trace) (if (traced? kind) ((vector-ref kind 3) name b args mem trace) ((vector-ref kind 3) name b args mem)))
 		(define (exit-of kind status) (if (exits? kind) ((vector-ref kind 9) status) (list 'yg_end (bkM-nat status))))
 		# what is said of a state (q, (y, (v, w))) by theorems with these binders
 		(define (goes-binders kind) (list (append '(P L) (append (vector-ref kind 1) (append run-names '(class)))) '(q t y v w set)))
@@ -74,7 +77,6 @@
 		(define (goes-theorems kind d b)
 			(define prefix (vector-ref kind 0))
 			(define I (vector-ref kind 2))
-			(define premise-of (vector-ref kind 3))
 			(define given (vector-ref kind 4))
 			(define end-of (vector-ref kind 5))
 			(define parsed (theorem-of (list-ref d 3)))
@@ -83,8 +85,8 @@
 			(define more (filter (λ (x) (not (eq? x 'n))) (vector-ref parsed 2)))
 			(define ok (as-sets (ok-of b)))
 			(define E (as-sets (arguments-of b)))
-			(define premise (premise-of (name-of b) (block-name b) E '(cv vm))) # of the state itself
-			(define premise-any (premise-of (name-of b) '(cv q) '(cv y) '(cv v)))
+			(define premise (premise-at kind (name-of b) (block-name b) E '(cv vm) '(cv vh))) # of the state itself
+			(define premise-any (premise-at kind (name-of b) '(cv q) '(cv y) '(cv v) '(cv w)))
 			(define R (let ((r (list 'wa ok links))) (if premise (list 'wa r premise) r)))
 			(define base (start-base (name-of b))) # what the code calls it
 			(define exits (exits-of kind))
@@ -143,7 +145,7 @@
 									(if (not premise) '()
 										(list
 											(step 'same (list 'wi eq (list 'wa (list 'wceq '(cv y) E) (list 'wa '(wceq (cv v) (cv vm)) '(wceq (cv w) (cv vh))))) (list 'yg_same_state (types-set-proof xs)))
-											(list 'there (str (text (list 'wa at-block (list 'wa (list 'wceq '(cv y) E) '(wceq (cv v) (cv vm))))) " → ((" (text premise-any) ") ↔ (" (text premise) "))") (vector-ref kind 6))))
+											(list 'there (str (text (list 'wa at-block (list 'wa (list 'wceq '(cv y) E) (if (traced? kind) '(wa (wceq (cv v) (cv vm)) (wceq (cv w) (cv vh))) '(wceq (cv v) (cv vm)))))) " → (("(text premise-any) ") ↔ (" (text premise) "))") (vector-ref kind 6))))
 									(cons (step 'g0 (list 'wi (list 'wa eq ok) goal) (append (if premise '(by taut use same there) '(by taut use)) (list does)))
 										(append (cdr opened)
 											(list
@@ -153,18 +155,19 @@
 
 		# --Classes of states by a tree
 		(define run-text (foldr (λ (x r) (str " " (symbol->string x) r)) "" (cons 'L run-names)))
-		# the class D of the states of the tree TOP, and D_at: when a state is in it
-		(define (class-of-tree D top)
+		# the class D of the states (B, Z) for which TOP holds, a wff with PARAMS in front of them, and D_at: when a state is in it
+		(define (class-of D top params)
 			(define d (symbol->string D))
 			(define t (symbol->string top))
-			(define run (list (append (cons 'L run-names) '(class))))
-			(define (in x y) (str "pair " x " " y " ∈ " d run-text))
-			(define (at x y) (str t run-text " " x " " y))
+			(define run (list (append params '(class))))
+			(define of-params (foldr (λ (x r) (str " " (symbol->string x) r)) "" params))
+			(define (in x y) (str "pair " x " " y " ∈ " d of-params))
+			(define (at x y) (str t of-params " " x " " y))
 			(define (same b y c z) (str "(" (at b y) " ↔ " (at c z) ")"))
-			(define binders (list (append (cons 'L run-names) '(B Z class))))
+			(define binders (list (append params '(B Z class))))
 			(list
 				(list 'def D 'pub (def-text D (append run '((dummy x y set))) 'class (str "relationClass x y (" (at "x" "y") ")")) #false)
-				(theorem (name-with t "_same") 'local (list (append (cons 'L run-names) '(B C Y Z class))) (str "B = C ∧ Y = Z → " (same "B" "Y" "C" "Z")) '(:steps (by congr)))
+				(theorem (name-with t "_same") 'local (list (append params '(B C Y Z class))) (str "B = C ∧ Y = Z → " (same "B" "Y" "C" "Z")) '(:steps (by congr)))
 				(theorem (name-with d "_is0") 'local (append run '((x y set) (bound c d set))) (str (in "x" "y") " ↔ " (at "x" "y"))
 					(list ':steps
 						(list 'r (str "c = x ∧ d = y → " (same "c" "d" "x" "y")) (name-with t "_same"))
@@ -179,64 +182,65 @@
 						(list 'k1 (str "x = B → y = Z → (" (in "B" "Z") " ↔ " (at "B" "Z") ")") '(by taut a c d))
 						(list 'k2 (str "y = Z → (" (in "B" "Z") " ↔ " (at "B" "Z") ")") '(ax_mp b (!! yi_val0 x k1)))
 						'(ax_mp z (!! yi_val0 y k2))))))
-		# the class NAME of the states (b, (a, (m, h))) where (GOOD b a m) holds, a formula with ARGS, with NAME_at: when a state is in it, NAME_on for one of sets, and NAME_in
+		(define (class-of-tree D top) (class-of D top (cons 'L run-names)))
+		# the class NAME of the states (b, (a, (m, h))) where (GOOD b a m h) holds, a formula with ARGS, with NAME_at: when a state is in it, NAME_on for one of sets, and NAME_in
 		(define (state-class name args good)
 			(define (named s) (name-with (str (symbol->string name) "_") s))
 			(define C (text (cons name args)))
 			(define classes (append args '(class)))
 			(define (z b a m h) (str "pair " b " (pair " a " (pair " m " " h "))"))
 			(define (all vs x) (foldr (λ (v r) (str "∀ " v " " r)) x vs))
-			(define (is x b a m h) (str x " ∈ " C " ↔ " (all (list b a m h) (str "(" x " = " (z b a m h) " → " (good b a m) ")"))))
+			(define (is x b a m h) (str x " ∈ " C " ↔ " (all (list b a m h) (str "(" x " = " (z b a m h) " → " (good b a m h) ")"))))
 			(define sets-of '((b "is_set B") (x "is_set X") (n "is_set N") (h "is_set H")))
-			(define at-statement (str (z "B" "X" "N" "H") " ∈ " C " ↔ " (good "B" "X" "N")))
+			(define at-statement (str (z "B" "X" "N" "H") " ∈ " C " ↔ " (good "B" "X" "N" "H")))
 			(define z1 (z "b" "a" "m" "h"))
 			(define z2 (z "c" "e" "n" "k"))
 			(define zq (z "q" "y" "v" "w"))
-			(define same (str "(" (z "B" "X" "N" "H") " ∈ " C " ↔ " (good "B" "X" "N") ")"))
+			(define same (str "(" (z "B" "X" "N" "H") " ∈ " C " ↔ " (good "B" "X" "N" "H") ")"))
 			(define x-in (str "(x ∈ " C " ↔ " z1 " ∈ " C ")"))
 			(list
-				(list 'def name 'pub (def-text name (list classes '(dummy p b a m h set)) 'class (str "{p | " (all '("b" "a" "m" "h") (str "(p = " z1 " → " (good "b" "a" "m") ")")) "}")) #false)
+				(list 'def name 'pub (def-text name (list classes '(dummy p b a m h set)) 'class (str "{p | " (all '("b" "a" "m" "h") (str "(p = " z1 " → " (good "b" "a" "m" "h") ")")) "}")) #false)
 				(theorem (named 'is) 'local (list classes '(x set) '(bound b a m h set)) (is "x" "b" "a" "m" "h") '(:steps (by member)))
-				(theorem (named 'to) 'local (list classes '(bound x b a m h set)) (str z1 " ∈ " C " → " (good "b" "a" "m"))
+				(theorem (named 'to) 'local (list classes '(bound x b a m h set)) (str z1 " ∈ " C " → " (good "b" "a" "m" "h"))
 					(list ':steps
 						(list 'i (is "x" "b" "a" "m" "h") (list '!! (named 'is) 'b 'a 'm 'h))
-						(list 'e (str (all '("b" "a" "m" "h") (str "(x = " z1 " → " (good "b" "a" "m") ")")) " → x = " z1 " → " (good "b" "a" "m")) '(Lsyl (!! eal h) (Lsyl (!! eal m) (Lsyl (!! eal a) (!! eal b)))))
+						(list 'e (str (all '("b" "a" "m" "h") (str "(x = " z1 " → " (good "b" "a" "m" "h") ")")) " → x = " z1 " → " (good "b" "a" "m" "h")) '(Lsyl (!! eal h) (Lsyl (!! eal m) (Lsyl (!! eal a) (!! eal b)))))
 						(list 'c (str "x = " z1 " → " x-in) '(by congr))
-						(list 'j (str "x = " z1 " → " z1 " ∈ " C " → " (good "b" "a" "m")) '(by taut i e c))
+						(list 'j (str "x = " z1 " → " z1 " ∈ " C " → " (good "b" "a" "m" "h")) '(by taut i e c))
 						'(ax_mp ym_pair_set (!! eex x j))))
-				(theorem (named 'of) 'local (list classes '(bound x b a m h c e n k set)) (str (good "b" "a" "m") " → " z1 " ∈ " C)
+				(theorem (named 'of) 'local (list classes '(bound x b a m h c e n k set)) (str (good "b" "a" "m" "h") " → " z1 " ∈ " C)
 					(list ':steps
 						(list 'i (is "x" "c" "e" "n" "k") (list '!! (named 'is) 'c 'e 'n 'k))
 						(list 'p (str z1 " = " z2 " → b = c ∧ (a = e ∧ (m = n ∧ h = k))") '(by cases))
-						(list 'g (str "b = c ∧ (a = e ∧ m = n) → (" (good "b" "a" "m") " ↔ " (good "c" "e" "n") ")") '(by congr))
+						(list 'g (str "b = c ∧ (a = e ∧ (m = n ∧ h = k)) → (" (good "b" "a" "m" "h") " ↔ " (good "c" "e" "n" "k") ")") '(by congr))
 						(list 't (str "x = " z1 " → x = " z2 " → " z1 " = " z2) '(exp (mEqTrd (opsSym anl) anr)))
-						(list 'q (str (good "b" "a" "m") " ∧ x = " z1 " → x = " z2 " → " (good "c" "e" "n")) '(by taut p g t))
-						(list 'r (str (good "b" "a" "m") " ∧ x = " z1 " → " (all '("c" "e" "n" "k") (str "(x = " z2 " → " (good "c" "e" "n") ")"))) '(!! iald c (!! iald e (!! iald n (!! iald k q)))))
+						(list 'q (str (good "b" "a" "m" "h") " ∧ x = " z1 " → x = " z2 " → " (good "c" "e" "n" "k")) '(by taut p g t))
+						(list 'r (str (good "b" "a" "m" "h") " ∧ x = " z1 " → " (all '("c" "e" "n" "k") (str "(x = " z2 " → " (good "c" "e" "n" "k") ")"))) '(!! iald c (!! iald e (!! iald n (!! iald k q)))))
 						(list 'd (str "x = " z1 " → " x-in) '(by congr))
-						(list 'j (str "x = " z1 " → " (good "b" "a" "m") " → " z1 " ∈ " C) '(by taut i r d))
+						(list 'j (str "x = " z1 " → " (good "b" "a" "m" "h") " → " z1 " ∈ " C) '(by taut i r d))
 						'(ax_mp ym_pair_set (!! eex x j))))
 				(theorem (named 'at0) 'local
 					(list (append args '(B X N H class)) '(bound q y v w x c e n k set) '(hb "is_set B") '(hx "is_set X") '(hn "is_set N") '(hh "is_set H")) at-statement
 					(list ':steps
-						(list 'f (str zq " ∈ " C " → " (good "q" "y" "v")) (list '!! (named 'to) 'x))
-						(list 'b (str (good "q" "y" "v") " → " zq " ∈ " C) (list '!! (named 'of) 'x 'q 'y 'v 'w 'c 'e 'n 'k))
+						(list 'f (str zq " ∈ " C " → " (good "q" "y" "v" "w")) (list '!! (named 'to) 'x))
+						(list 'b (str (good "q" "y" "v" "w") " → " zq " ∈ " C) (list '!! (named 'of) 'x 'q 'y 'v 'w 'c 'e 'n 'k))
 						(list 's (str "q = B ∧ (y = X ∧ (v = N ∧ w = H)) → (" zq " ∈ " C " ↔ " (z "B" "X" "N" "H") " ∈ " C ")") '(by congr))
-						(list 'g (str "q = B ∧ (y = X ∧ v = N) → (" (good "q" "y" "v") " ↔ " (good "B" "X" "N") ")") '(by congr))
+						(list 'g (str "q = B ∧ (y = X ∧ (v = N ∧ w = H)) → (" (good "q" "y" "v" "w") " ↔ " (good "B" "X" "N" "H") ")") '(by congr))
 						(list 'k1 (str "q = B → y = X → v = N → w = H → " same) '(by taut f b s g))
 						(list 'k2 (str "y = X → v = N → w = H → " same) '(ax_mp hb (!! yi_val0 q k1)))
 						(list 'k3 (str "v = N → w = H → " same) '(ax_mp hx (!! yi_val0 y k2)))
 						(list 'k4 (str "w = H → " same) '(ax_mp hn (!! yi_val0 v k3)))
 						'(ax_mp hh (!! yi_val0 w k4))))
 				(theorem (named 'at) 'pub (cons (append args '(B X N H class)) sets-of) at-statement (list ':steps (list '!! (named 'at0) 'q 'y 'v 'w 'p 'c 'e 's 'k 'b 'x 'n 'h)))
-				(theorem (named 'on) 'local (list classes '(q y v w set)) (str zq " ∈ " C " → " (good "q" "y" "v"))
-					(list ':steps (list 'a (str zq " ∈ " C " ↔ " (good "q" "y" "v")) (list (named 'at) 'set_is_set 'set_is_set 'set_is_set 'set_is_set)) '(by taut a)))
-				(theorem (named 'in) 'local (append (list '(Q wff) (append args '(B X N H class))) (append sets-of (list (list 'g (str "Q → " (good "B" "X" "N")))))) (str "Q → " (z "B" "X" "N" "H") " ∈ " C)
+				(theorem (named 'on) 'local (list classes '(q y v w set)) (str zq " ∈ " C " → " (good "q" "y" "v" "w"))
+					(list ':steps (list 'a (str zq " ∈ " C " ↔ " (good "q" "y" "v" "w")) (list (named 'at) 'set_is_set 'set_is_set 'set_is_set 'set_is_set)) '(by taut a)))
+				(theorem (named 'in) 'local (append (list '(Q wff) (append args '(B X N H class))) (append sets-of (list (list 'g (str "Q → " (good "B" "X" "N" "H")))))) (str "Q → " (z "B" "X" "N" "H") " ∈ " C)
 					(list ':steps (list 'a at-statement (list (named 'at) 'b 'x 'n 'h)) '(by taut a g)))))
 		# NAME: from the states of D, the class of TOP, that are in all of CONDITIONS too, the blocks go to the class of KIND, by the theorems of `goes-theorems`. A condition is
 		# (CLASS THEOREM FORMULA): what the theorem says of a state in it; all of the formulas, and GIVEN, further hypotheses, give the premise
 		(define (keeps-theorem name kind D top conditions given)
 			(define I (vector-ref kind 2))
-			(define premise ((vector-ref kind 3) #false '(cv q) '(cv y) '(cv v)))
+			(define premise (premise-at kind #false '(cv q) '(cv y) '(cv v) '(cv w)))
 			(define has '((has "blb_has P") (links "yw_links P L ∧ yw_alone L")))
 			(define z "pair q (pair y (pair v w))")
 			(define base (str "(" (symbol->string D) run-text ")"))
@@ -273,7 +277,7 @@
 		# the theorems of `goes-theorems` for a tree as 1
 		(define (joined-goes kind top groups)
 			(define I (vector-ref kind 2))
-			(define premise ((vector-ref kind 3) #false '(cv q) '(cv y) '(cv v)))
+			(define premise (premise-at kind #false '(cv q) '(cv y) '(cv v) '(cv w)))
 			(define does (does-of kind))
 			(joined-up (name-with (vector-ref kind 0) "_goes") (append (goes-binders kind) '((has "blb_has P"))) '(has) goes-state (if premise (str "(" (text premise) ") → " (text does)) (text does)) top groups))
 ))

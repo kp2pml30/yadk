@@ -15,13 +15,6 @@
 		(import-unit F backend/baseline/proof/start-way:F)
 		(define str string-append)
 		(define full (str run " Source"))
-		(theorem F ys_in_both0 ((Q wff) (X A B class) (bound q set) (x #"is_set X") (a #"Q → X ∈ A") (b #"Q → X ∈ B")) #"Q → X ∈ inter_class A B"
-			(proof
-				(m #"q ∈ inter_class A B ↔ q ∈ A ∧ q ∈ B" in_inter)
-				(c #"q = X → (q ∈ inter_class A B ↔ X ∈ inter_class A B)" (by congr)) (d #"q = X → (q ∈ A ↔ X ∈ A)" (by congr)) (e #"q = X → (q ∈ B ↔ X ∈ B)" (by congr))
-				(k #"q = X → Q → X ∈ inter_class A B" (by taut m c d e a b))
-				(ax_mp x (!! yi_val0 q k))))
-		(theorem F ys_in_both ((Q wff) (X A B class) (x #"is_set X") (a #"Q → X ∈ A") (b #"Q → X ∈ B")) #"Q → X ∈ inter_class A B" (proof (!! ys_in_both0 q x a b)))
 		(define F
 			(add-decls F
 				(list

@@ -162,7 +162,7 @@
 									(lemma (name-with "yj_fine_of_" name) 'pub (list '(Q wff) classes (list 'h (str "Q → " (fine b "X" "M")))) at-start is same '(by taut d r h))
 									r))
 							'() specials)))))
-		(define F (add-decls F (state-class 'yj_J2 run (λ (b a m) (fine b a m)))))
+		(define F (add-decls F (state-class 'yj_J2 run (λ (b a m _) (fine b a m)))))
 		(define J2 (cons 'yj_J2 run))
 		(define (fine-at b x mem) (ilist 'yj_fine b x mem run))
 		(define in-J2 (list (str "(" (text J2) ")") 'yj_J2_on (text (fine-at '(cv q) '(cv y) '(cv v)))))
