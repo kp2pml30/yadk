@@ -13,7 +13,7 @@
 		(only (backend baseline proof loop-loose) in-A arena-end off-le nat-field le lt avoids body e8 idle loose quiet tables number)
 		(prefix (only (backend baseline proof loop-state) F) backend/baseline/proof/loop-state:)
 		(prefix (only (backend baseline proof loop-loose) F) backend/baseline/proof/loop-loose:))
-	(export F change lay-parts calm-parts)
+	(export F change lay-parts calm-parts kept)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-calm"))
 		(import-unit F backend/baseline/proof/loop-state:F)

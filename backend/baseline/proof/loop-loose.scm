@@ -14,7 +14,7 @@
 		(prefix (only (backend baseline proof labels-end) F) backend/baseline/proof/labels-end:)
 		(prefix (only (backend baseline proof log) F) backend/baseline/proof/log:)
 		(prefix (only (backend baseline proof regs-contracts) F) backend/baseline/proof/regs-contracts:))
-	(export F in-A arena-end number off-le nat-field le lt avoids within body e8 idle loose quiet tables)
+	(export F in-A arena-end number off-le nat-field le lt avoids within body e8 idle loose quiet tables kit set-text)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-loose"))
 		(import-unit F backend/baseline/proof/labels-end:F)
