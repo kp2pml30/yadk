@@ -1,0 +1,10 @@
+import "read.mm0";
+import "logged.mm0";
+import "loop-steps.mm0";
+
+--| What layer 1 says of the class `K` of `lc_to`
+--| The blocks of ops that aren't covered: layer 1 says nothing of their states
+def lc_left (B: class): wff = $ (B = bln_sink_float_1 ∨ B = bln_sink_float_2) ∨ (B = bln_sink_float_compare ∨ (B = bln_sink_float_to ∨ B = bln_sink_image)) $;
+--| `K` has only states of the run with these places, in which the tables, the input and the changes are as they should be
+def lc_layer (K L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.q .z: set): wff = $ (K ⊆ yj_J1 A Source ∧ K ⊆ yj_J2 A Count Opens Opens_end Out End) ∧
+  ∀ q ∀ z (pair q z ∈ K → yr_any L A In Stop Blocks Count Opens Opens_end Out End Source q z ∨ lc_left q) $;
