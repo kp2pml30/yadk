@@ -1,0 +1,12 @@
+import "raw-elf-window.mm0";
+import "raw-elf-loadedge.mm0";
+
+theorem rbe_accessNat (P K T O: class):
+  $ ym_access P K T O → pNat P ∧ pNat K $;
+theorem rbe_rawWindow (W L P K T O: class) (s g d c t n i m h: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ (ym_access P K T O ∧ ym_mapped m P K) →
+    mem_raw_readable m P K ∧ mem_raw_writable m P K $;
+theorem rbe_loadAccess (M G A K T O P: class):
+  $ rbe_loadArgs M G A K T O P → ym_access P K T O ∧ ym_mapped M P K $;
+theorem rbe_loadWindow (W L A K T O P: class) (s g d c t n i m h: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ rbe_loadArgs m g A K T O P → mem_raw_readable m P K $;
