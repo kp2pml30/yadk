@@ -1,0 +1,5 @@
+import "start-way.mm0";
+import "start-tables.mm0";
+
+--| Written by `../tests/safe.sh`: the registers at the first `next`, as the proofs on registers say it
+theorem ys_ready_registers (L M A In Stop Blocks Count Opens Opens_end Out End Source: class) : $ ys_ready L M A In Stop Blocks Count Opens Opens_end Out End Source → rl_order_ok M A ∧ rl_places M A sx_noPlace $;

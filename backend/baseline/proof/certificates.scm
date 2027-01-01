@@ -6,7 +6,7 @@
 	(import (owl toplevel)
 		(backend baseline proof facts)
 		(only (backend baseline proof number-proofs) num power-of-2? number-proof))
-	(export sorted sides side-term merged scaled plus-proof times-proof le-proof absurd-proof with-proof proof-of name-of nat-proof start-proofs all-lets)
+	(export sorted with-pointers sides side-term merged scaled plus-proof times-proof le-proof absurd-proof with-proof proof-of name-of nat-proof start-proofs all-lets)
 	(begin
 		(define str string-append)
 		(define start-proofs (cons empty '()))
@@ -41,6 +41,9 @@
 		(define (sorted s)
 			(define (inner a) (cond ((symbol? a) a) ((word-atom? a) (cons 'W (sorted (cdr a)))) (else (ilist (car a) (cadr a) (map sorted (cddr a))))))
 			(cons (car s) (sort (λ (p q) (atom<? (car p) (car q))) (map (λ (p) (cons (inner (car p)) (cdr p))) (cdr s)))))
+		# FACTS behind those that say what each of PS, (PARAMETER . ADDRESS), is. Called where the addresses are made: a library that negates a large number of another one isn't cached
+		(define (with-pointers ps facts)
+			(foldr (λ (p r) (ilist (list 'le (sorted (sum- (car p) (cdr p)))) (list 'le (sorted (sum- (cdr p) (car p)))) r)) facts ps))
 		# the sides N and P of the fact that S isn't negative: N is at most P
 		(define (sides s)
 			(define (side f) (cons (max 0 (f (car s))) (foldr (λ (p r) (if (> (f (cdr p)) 0) (cons (cons (car p) (f (cdr p))) r) r)) '() (cdr s))))

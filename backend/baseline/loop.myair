@@ -119,11 +119,11 @@
 		(word! rows op-arm (word-of args 1))
 		(word! rows op-finish (word-of args 2))
 		(state! pos (+ out (size header))))
-	(when (= (state shift) 0) (jump next (A)))
 	(let first (field A arena current))
+	(state! item first)
+	(when (= (state shift) 0) (jump next (A)))
 	(set first work op op-start)
 	(set first work e 0)
-	(state! item first)
 	(jump enter (A)))
 
 (macro (moved p f) (set (field A arena current) work f (get p work f)))

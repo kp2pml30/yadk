@@ -2979,10 +2979,10 @@ def blb_compile_1297  : class = $ (yb_let (Tb1 u2) (yb_const u40 u1) (yb_let (Tb
   (Tb0 (Tb1 u1)) (sxd_cons u1 (sxd_cons u2 (sxd_cons (Tb1 u1) mz)))))))) $;
 def blb_compile_1252  : class = $ (yb_let u2 (yb_const u40 mz) (yb_let (Tb1 u1) (yb_const u40 u10) (yb_let u4 (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 u1))))) (yb_let
   (Tb1 u2) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) (yb_let (Tb0 (Tb1 u1)) (yb_const u40 (Tb0 (Tb0 (Tb0
-  (Tb0 (Tb1 u2)))))) (yb_let (Tb1 (Tb1 u1)) (yb_add u1 (Tb1 u2)) (yb_let u8 (ym_load (Tb1 (Tb1 u1)) u8 u1 ord_na) (yb_let (Tb1 u4) (yb_eq u8 u2) (yb_branch (Tb1
-  u4) (yb_jump bln_next (sxd_from1 (sxd_cons u1 mz))) (yb_let (Tb0 (Tb1 u2)) (yb_add u1 u4) (yb_do (ym_store (Tb0 (Tb1 u2)) u8 u1 (Tb0 (Tb1 u1)) ord_na) (yb_let
-  (Tb1 (Tb1 u2)) (yb_add (Tb0 (Tb1 u2)) (Tb1 u1)) (yb_do (ym_store (Tb1 (Tb1 u2)) u8 u1 u2 ord_na) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add u1 (Tb1 u1)) (yb_do
-  (ym_store (Tb0 (Tb0 (Tb1 u1))) u8 u1 (Tb0 (Tb1 u2)) ord_na) (yb_jump bln_enter (sxd_from1 (sxd_cons u1 mz)))))))))))))))))) $;
+  (Tb0 (Tb1 u2)))))) (yb_let (Tb1 (Tb1 u1)) (yb_add u1 u4) (yb_let u8 (yb_add u1 (Tb1 u1)) (yb_do (ym_store u8 u8 u1 (Tb1 (Tb1 u1)) ord_na) (yb_let (Tb1 u4)
+  (yb_add u1 (Tb1 u2)) (yb_let (Tb0 (Tb1 u2)) (ym_load (Tb1 u4) u8 u1 ord_na) (yb_let (Tb1 (Tb1 u2)) (yb_eq (Tb0 (Tb1 u2)) u2) (yb_branch (Tb1 (Tb1 u2))
+  (yb_jump bln_next (sxd_from1 (sxd_cons u1 mz))) (yb_do (ym_store (Tb1 (Tb1 u1)) u8 u1 (Tb0 (Tb1 u1)) ord_na) (yb_let (Tb0 (Tb0 (Tb1 u1))) (yb_add (Tb1 (Tb1
+  u1)) (Tb1 u1)) (yb_do (ym_store (Tb0 (Tb0 (Tb1 u1))) u8 u1 u2 ord_na) (yb_jump bln_enter (sxd_from1 (sxd_cons u1 mz)))))))))))))))))) $;
 def blb_next  : class = $ (yb_let u2 (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))) (yb_let (Tb1 u1) (yb_add u1 u2) (yb_let u4 (ym_load (Tb1 u1) u8
   u1 ord_na) (yb_let (Tb1 u2) (yb_const u40 (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 u1)))))))) (yb_let (Tb0 (Tb1 u1)) (yb_add u1 (Tb1 u2)) (yb_let (Tb1 (Tb1 u1))
   (yb_eq u4 (Tb0 (Tb1 u1))) (yb_branch (Tb1 (Tb1 u1)) (yb_let u8 (yb_const u40 u8) (yb_let (Tb1 u4) (yb_add u1 u8) (yb_let (Tb0 (Tb1 u2)) (ym_load (Tb1 u4) u8

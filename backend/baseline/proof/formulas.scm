@@ -14,10 +14,11 @@
 		(backend baseline proof facts)
 		(only (backend baseline proof shape) run-facts core-facts fixed-fields the-tables the-pointers)
 		(only (backend baseline proof shape-facts) shape-facts)
-		(only (backend baseline proof shape-calls) shape-calls))
+		(only (backend baseline proof shape-calls) shape-calls)
+		(only (backend baseline proof start-shape) start? start-shapes start-pointers start-splits))
 	(export sym dec run-words run-names the-lists the-places arena-size most
 		mm0-of parameter? index-of difference op-names op-term atom-term fact->wff kind-body all-of any-of bits-of pieces the-fixed fixed-wffs moving-wffs table-wffs state-parts part-term state-wffs state-term
-		block-facts block-count facts-name facts-term facts-wffs op-wff
+		start-parts parts-of-state state-body state-at pointers-of def-of facts-def block-facts block-count facts-name facts-term facts-wffs op-wff
 		procedure-of the-procedure returns-of back-words back-name back-term back-bits back-cases back-body case-facts budgets-of-return entry-budgets ghosts-of ghosted ghost-words word-names word-term
 		the-procedures gap-theorems invariant-defs add-decls decls-text)
 	(begin
@@ -30,13 +31,12 @@
 		(define run-names (append run-words '(Source)))
 		(define arena-size (number-of "blc_size_arena"))
 		(define most (- (expt 2 64) 1))
+		(define (pointers-of name) (get (if (start? name) start-pointers the-pointers) name '()))
 		# first what the parameters are that are addresses
 		(define facts-of-block
-			(fold
-				(λ (ff b)
-					(put ff (car b)
-						(foldr (λ (p r) (ilist (list 'le (sorted (sum- (car p) (cdr p)))) (list 'le (sorted (sum- (cdr p) (car p)))) r)) (cdr b) (get the-pointers (car b) '()))))
-				empty shape-facts))
+			(fold (λ (ff b) (put ff (car b) (with-pointers (pointers-of (car b)) (cdr b))))
+				(fold (λ (ff b) (put ff (car b) (cdr b))) empty start-shapes)
+				shape-facts))
 
 		# --Terms and formulas
 		(define (block-word? a) (let ((cs (string->list (symbol->string a)))) (and (> (length cs) 4) (equal? (take cs 4) '(#\b #\l #\n #\_)))))
@@ -68,11 +68,16 @@
 					((word-atom? a) (list 'yw_get mem (difference term (cdr a))))
 					(else (op-term term a))))
 			term)
+		(define (in-arena n) (list 'pAdd 'A (num n)))
 		# (le S) is a formula by the sides of S
 		(define (fact->wff term f)
 			(define (of s) (side-term term (sorted s)))
 			(define (condition s) (list 'wceq (of s) '(mz)))
+			(define (memory) (cadr (term '(W 0)))) # that of TERM
 			(case (car f)
+				((is) (let ((v (sorted (caddr f)))) (list 'wceq (term (caadr (cadr f))) (if (and (pair? (cdr v)) (symbol? (caadr v)) (block-word? (caadr v))) (term (caadr v)) (side-term term v)))))
+				((table) (list 'yv_table (memory) (in-arena (cadr f)) (in-arena (caddr f)) (num (cadddr f))))
+				((rows) (list 'yj_rows 'L (memory) 'A))
 				((le) (lets ((n p (sides (sorted (cadr f))))) (list 'yl_le (side-term term n) (side-term term p))))
 				((op) (list 'yv_op (of (cadr f))))
 				((kind) (list 'yv_kind (of (cadr f)) (of (caddr f)) 'Count))
@@ -100,7 +105,6 @@
 		(define (moving-wffs mem) (map (λ (f) (fact->wff (atom-term mem '()) f)) core-facts))
 		(define the-lists (foldr (λ (t r) (let ((b (last t #false))) (if (number? b) (cons (list (car t) (cadr t) b) r) r))) '() the-tables)) # (START END LARGEST) of each table of numbers
 		(define the-places (find (λ (t) (eq? 'place (caddr t))) the-tables))
-		(define (in-arena n) (list 'pAdd 'A (num n)))
 		(define (table-wffs mem)
 			(append (map (λ (t) (list 'yv_table mem (in-arena (car t)) (in-arena (cadr t)) (num (caddr t)))) the-lists)
 				(list (list 'yv_places mem (in-arena (car the-places)) (in-arena (cadr the-places)) 'Count) (list 'yv_alike 'Source mem 'In 'Stop))))
@@ -111,6 +115,12 @@
 		(define (part-term p mem) (cons (car p) (map (λ (x) (if (eq? x 'M) mem x)) (cadr p))))
 		(define (state-wffs mem) (map (λ (p) (part-term p mem)) state-parts))
 		(define (state-term mem) (ilist 'yv_state mem run-names))
+		# from `compile` to the first `next` the fields aren't as in `yv_fixed` and `yv_moving` yet: each block says which are written
+		(define start-parts (list (car state-parts) (cadr state-parts) (list 'ys_split run-words (λ (mem) (map (λ (f) (fact->wff plain f)) start-splits))) (last state-parts #false)))
+		# of the block NAME
+		(define (parts-of-state name) (if (start? name) start-parts state-parts))
+		(define (state-body name mem) (map (λ (p) (part-term p mem)) (parts-of-state name)))
+		(define (state-at name mem) (ilist (if (start? name) 'ys_state 'yv_state) mem run-names))
 
 		# --Procedures
 		(define calls-of (fold (λ (ff p) (put ff (car p) p)) empty shape-calls))
@@ -191,11 +201,12 @@
 			(largest (block-facts name)))
 		(define (facts-name name) (sym "yv_at_" (symbol->string name)))
 		# GHOSTS has the terms for what is left, of a block in a procedure
-		(define (facts-term name mem ghosts xs) (ilist (facts-name name) mem (append run-names (append ghosts (take xs (block-count name))))))
+		(define (facts-term name mem ghosts xs) (cons (facts-name name) (append (if (start? name) '(L) '()) (cons mem (append run-names (append ghosts (take xs (block-count name))))))))
 		(define (facts-wffs name mem ghosts xs)
 			(define term (atom-term mem xs))
 			(map (λ (f) (fact->wff (if (null? ghosts) term (ghosted term (car ghosts) (cadr ghosts))) f)) (block-facts name)))
 		(define (own-parameters name) (map (λ (i) (sym "X" (dec i))) (iota 1 1 (+ 1 (block-count name)))))
+		(define (facts-def name) (def-of (facts-name name) (cdr (facts-term name 'M (ghost-words name) (own-parameters name))) (all-of (facts-wffs name 'M (ghost-words name) (own-parameters name)))))
 		(define (add-decls F ds) (put F 'decls (append (reverse ds) (get F 'decls '()))))
 		(define (op-wff x ranges) # whether X is in one of these
 			(define (one r) (list 'wa (list 'yl_le (num (car r)) x) (list 'yl_le x (num (cdr r)))))
@@ -245,12 +256,7 @@
 				(append (cons (list 'def 'yv_op 'pub (def-text 'yv_op '((X class)) 'wff (term->text (op-wff 'X ops))) #false) (map (λ (p) (def-of (car p) (cadr p) (all-of ((caddr p) 'M)))) state-parts))
 					(cons (def-of 'yv_state (cons 'M run-names) (all-of (state-wffs 'M)))
 						(append (map back-def the-procedures)
-							(foldr
-								(λ (b r)
-									(define n (car b))
-									(if (null? (block-facts n)) r
-										(cons (def-of (facts-name n) (cons 'M (append run-names (append (ghost-words n) (own-parameters n)))) (all-of (facts-wffs n 'M (ghost-words n) (own-parameters n)))) r)))
-								'() shape-facts))))))
+							(foldr (λ (b r) (if (null? (block-facts (car b))) r (cons (facts-def (car b)) r))) '() shape-facts))))))
 		# the text of the declarations of F as an .mm0
 		(define (decls-text F imports comment)
 			(joined

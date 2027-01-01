@@ -535,7 +535,7 @@ theorem yw_compile_1252 (Q: wff) (P L I F E M H A: class) {n: set} (has: $ blb_h
   (p1: $ Q → yz_is E u1 u40 A $)
   (r1: $ Q → ya_area M A blc_size_arena $)
   (w6: $ Q → ya_word M (pAdd A blf_shift) u8 mz $)
-  (to_next_7: $ Q → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ I $):
+  (to_next_7: $ Q ∧ (yi_memory n ∧ (ya_same_but M n (union_class (ym_window (pAdd A blf_item) u8) empty_class) ∧ ya_word n (pAdd A blf_item) u8 (pAdd A blf_current))) → pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair n H)) ∈ I $):
   $ Q → yi_body P L I F E blb_compile_1252 M H $;
 theorem yw_head (Q: wff) (P L I F E M H A Out Head_frame B1: class) {n: set} (has: $ blb_has P $)
   (e: $ Q → yi_env E $)

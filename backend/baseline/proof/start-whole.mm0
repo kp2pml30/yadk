@@ -1,0 +1,8 @@
+import "whole.mm0";
+import "start-way.mm0";
+
+--| Written by `../tests/safe.sh`: the loop goes on from the first `next`
+theorem ys_ready_goes (P L M H A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (sm: $ is_set M $)
+  (sh: $ is_set H $):
+  $ ys_ready L M A In Stop Blocks Count Opens Opens_end Out End Source → pr bln_next (pr (yb_types (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz))) blb_next) ∈ P ∧ pair bln_next (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair M H)) ∈ inter_class (yr_D L A In Stop Blocks Count Opens Opens_end Out End M) (inter_class (yj_J1 A M) (yj_J2 A Count Opens Opens_end Out End)) $;

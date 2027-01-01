@@ -1,0 +1,13 @@
+import "start-arena.mm0";
+import "start-next.mm0";
+import "start-entry.mm0";
+
+--| Written by `../tests/safe.sh`: from `compile` for an input of rank 0 that becomes an ELF to the first `next` of the loop, or to the exit of `refused` with code 1
+def ys_ready (L M A In Stop Blocks Count Opens Opens_end Out End Source: class) : wff = $ (yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End M ∧ yb_bits u40 A)) ∧ (((yv_alike Source M In Stop ∧ yj_rows L M A) ∧ (ys_arena M A ∧ ya_area M A blc_size_arena)) ∧ ((ys_header M Out ∧ yw_get M (pAdd A blf_pos) = pAdd Out (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) ∧ (yj_all M A Count Opens Opens_end Out End ∧ yv_op (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))) $;
+def ys_is_first (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) (.m .h: set) : wff = $ B = bln_next ∧ ∃ m ∃ h (Z = pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) mz)) (pair m h) ∧ ys_ready L m A In Stop Blocks Count Opens Opens_end Out End Source) $;
+def ys_first (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .y: set) : class = $ relationClass x y (ys_is_first L A In Stop Blocks Count Opens Opens_end Out End Source x y) $;
+theorem ys_to_next (P L M H A In N Room: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $)
+  (sm: $ is_set M $)
+  (sh: $ is_set H $):
+  $ ys_given M A In N Room → pair bln_compile (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) In) (sxd_cons (pr (yb_bv u40) N) (sxd_cons (pr (yb_bv u40) Room) mz))))) (pair M H)) ∈ yk_until P L (union_class (ys_D L A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M) (ys_N L A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M)) ys_refused (ys_first L A In (pAdd In N) (pAdd A blc_size_arena) (ys_count M In N) (ys_opens A N) (ys_opens_end A N) (ys_out A N) (pAdd A Room) M) $;
