@@ -1,0 +1,14 @@
+import "raw-elf-writefacts.mm0";
+import "raw-elf-loadpost.mm0";
+import "raw-elf-wrong.mm0";
+import "../../../model/yair/raw/shapelist.mm0";
+
+theorem rbe_ioResultSets (R N: class) (g d x: set):
+  $ is_set (yb_set g x (pr (yb_bv u40) R)) ∧ is_set (ym_deps_set d x (ym_new N u1)) $;
+
+--| The result depends on the first action of the emit after all k reads
+theorem rbe_writeFields (W L: class) (s g d c t n i m h e x j f v p k q r l z a w u: set):
+  $ rbe_Raw W L s g d c t n i m h ∧ rbe_writeEffect g d c e t n x j f v p k q h r l m z a w u →
+    (is_set (yb_set g x (pr (yb_bv u40) r)) ∧ is_set (ym_deps_set d x (ym_new (pAdd n k) u1))) ∧
+    (is_set (bytes_cat t n (bytes_cat w k (ym_emit h (linux_amd64_writeEvent v z r) (union_class q (ym_new n k)) c))) ∧
+      is_set (pAdd n (pAdd k u2))) $;
