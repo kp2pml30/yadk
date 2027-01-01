@@ -1,6 +1,6 @@
 # The record of `exit` at `next`
 #
-#   lc_op_not_exit             no `let` has its number
+#   (no-let-theorems NAME K)   no `let` has the number K: lc_let_not_NAME
 #   lc_read_exit               what follows from its name and from what is behind the body follows
 (define-library (backend baseline proof loop-leave)
 	(import (owl toplevel)
@@ -13,7 +13,7 @@
 		(only (backend baseline proof loop-kinds) small at-sets here word-at kinds-classes small-reading let-body is-nat nats-2 Q1 Q2 R0)
 		(prefix (only (backend baseline proof loop-ops) set-of binary-unfold binary-is goal all-binary number-list not-these record-vars reads is) ops:)
 		(prefix (only (backend baseline proof loop-kinds) F) backend/baseline/proof/loop-kinds:))
-	(export F exit-at)
+	(export F exit-at no-let-theorems vars zs-to lift put words)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-leave"))
 		(import-unit F backend/baseline/proof/loop-kinds:F)
@@ -41,31 +41,34 @@
 		(define same (cat "((#22 = nj ∧ #0 = nn) ∧ #0 = na) ∧ ((c = nb ∧ #0 = nc) ∧ (#0 = nd ∧ #0 = nv))"))
 		(define op-names '(n m a b c k l o q u s i w v wa wb e g h j))
 		(define op-sets '(x f r t nj nn na nb nc nd nv set))
-		(define not-binary (ops:not-these 22 ops:all-binary))
-		(define not-other (ops:not-these 22 (cons 1 ops:number-list)))
-		(define F
-			(add-decls F
+		# no `let` has the number K, which is that of NAME
+		(define (no-let-theorems name k)
+			(define (is-k x) (cat x " = #" (dec k)))
+			(let ((not-binary (ops:not-these k ops:all-binary)) (not-other (ops:not-these k (cons 1 ops:number-list))))
 				(list
-					(apply lemma (append (list 'lc_binary_exit 'local '((nj nn f nb nc n m set)) "nj = #22 → ¬ br_binary nj nn f nb nc n m") (cons ops:binary-unfold (append (car not-binary) (list (append '(by taut unf) (cdr not-binary)))))))
-					(apply lemma (append (list 'lc_op_not_exit 'local (list '(W G class) op-sets (append '(bound) (append op-names '(set)))) (cat ops:reads ops:is " → ¬ nj = #22"))
+					(apply lemma (append (list (sym "lc_binary_" name) 'local '((nj nn f nb nc n m set)) (cat (is-k "nj") " → ¬ br_binary nj nn f nb nc n m")) (cons ops:binary-unfold (append (car not-binary) (list (append '(by taut unf) (cdr not-binary)))))))
+					(apply lemma (append (list (sym "lc_op_not_" name) 'local (list '(W G class) op-sets (append '(bound) (append op-names '(set)))) (cat ops:reads ops:is " → ¬ " (is-k "nj")))
 						(append (car not-other)
-							(list (list 'rd (cat ops:reads ops:is " → " ops:goal) (ilist '!! 'lc_op_reads op-names)) '(b1 "nj = #22 → ¬ br_binary nj nn f nb nc n m" lc_binary_exit)
-								(list 'l2 (cat ops:binary-is " → ¬ nj = #22") '(by taut b1)) (list 'l3 (cat "∃ n ∃ m " ops:binary-is " → ¬ nj = #22") '(!! eex n (!! eex m l2)))
+							(list (list 'rd (cat ops:reads ops:is " → " ops:goal) (ilist '!! 'lc_op_reads op-names)) (list 'b1 (cat (is-k "nj") " → ¬ br_binary nj nn f nb nc n m") (sym "lc_binary_" name))
+								(list 'l2 (cat ops:binary-is " → ¬ " (is-k "nj")) '(by taut b1)) (list 'l3 (cat "∃ n ∃ m " ops:binary-is " → ¬ " (is-k "nj")) '(!! eex n (!! eex m l2)))
 								(append '(by taut rd l3) (cdr not-other))))))
-					# a `let` has another number
-					(lemma 'lc_let_not_exit 'local
+					(lemma (sym "lc_let_not_" name) 'local
 						(append (list '(Q R wff) kinds-classes at-sets (append '(bound) (append '(x f h r t u) (append vars (append (zs-to 20) '(set))))))
-							(append small-reading (list (list 'at (cat "Q → " number)))))
+							(append small-reading (list (list 'at (cat "Q → " (is-k here))))))
 						"Q → lc_reads_let O W Y F V N k g p d → R"
 						(list 'le (cat "lc_reads_let O W Y F V N k g p d → ∃ x ∃ f ∃ h ∃ r ∃ t ∃ u (" let-body ")") 'Lid)
 						(list 'rs (cat "br_record O p r mz u → ∃ nj ∃ nn ∃ na ∃ nb ∃ nc ∃ nd ∃ nv (" ops:is " ∧ (" nats-2 "))") (ilist '!! 'lc_record_some vars))
 						(list 'c0 (cat ops:is " → (br_record O p r mz u ↔ br_record O p " put " #0 u)") '(by congr)) (list 'rc (cat Q2 " → br_record O p " put " #0 u") '(by taut c0))
 						(list 'ws (cat Q2 " → " words) (ilist '!! 'lc_record_words (append (zs-to 15) (list 'src 'o 'i0 (lift 2 'rd) (lift 2 'np) 'rc))))
-						(list 'j (cat here " = nj ∧ " number " → nj = #22") '(mEqTrd (opsSym anl) anr)) (list 'rx (cat "br_op W g x f r t → " ops:is " → ¬ nj = #22") (ilist '!! 'lc_op_not_exit (zs-to 20)))
+						(list 'j (cat here " = nj ∧ " (is-k here) " → " (is-k "nj")) '(mEqTrd (opsSym anl) anr)) (list 'rx (cat "br_op W g x f r t → " ops:is " → ¬ " (is-k "nj")) (ilist '!! (sym "lc_op_not_" name) (zs-to 20)))
 						(list 'e6 (cat Q2 " → R") '(by taut ws j rx at))
 						(list 'e7 (cat Q1 " → ∃ nj ∃ nn ∃ na ∃ nb ∃ nc ∃ nd ∃ nv (" ops:is " ∧ (" nats-2 ")) → R") (foldr (λ (z s) (list '!! 'opsElim z s)) '(exp e6) vars))
 						(list 'e8 (cat Q1 " → R") '(by taut e7 rs)) (list 'e9 (cat "Q → ∃ x ∃ f ∃ h ∃ r ∃ t ∃ u (" let-body ") → R") (foldr (λ (z s) (list '!! 'opsElim z s)) '(exp e8) '(x f h r t u)))
-						'(by taut le e9))
+						'(by taut le e9)))))
+		(define F (add-decls F (no-let-theorems "exit" 22)))
+		(define F
+			(add-decls F
+				(list
 					(lemma 'lc_read_exit 'local
 						(append (list '(Q R wff) kinds-classes at-sets (append '(bound) (append '(q c y) (append vars (append (zs-to 20) '(set))))))
 							(append small-reading (list '(bd "Q → lc_body O W Y F V N k g p d") (list 'at (cat "Q → " number)) (list 'to (cat "Q ∧ (" (exit-at "V N") ") → R")))))
