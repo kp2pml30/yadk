@@ -15,6 +15,7 @@
 		(only (backend baseline proof formulas) add-decls)
 		(only (backend baseline proof regs-calls) not-below field-area)
 		(only (backend baseline proof regs-emits) literal value-of)
+		(only (backend baseline proof loop-inside) keeps-All)
 		(only (backend baseline proof loop-gone) laid-text run-text)
 		(only (backend baseline proof loop-ran) ran piece start-hyps short-hyps)
 		(only (backend baseline proof loop-does) lift-by bounds)
@@ -44,7 +45,7 @@
 		(define (exit-code r y) (cat "(list_append " (moved r y) " " syscall ")"))
 		(define body-window "(union_class (ym_window (pAdd A #12584) #8) empty_class)")
 		(define start-row (append start-hyps (filter (λ (h) (eq? (car h) 'li)) short-hyps)))
-		(define program (list '(has "blb_has P") '(keeps "yk_part P L All All yk_all") '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(sh "is_set Tr") (list 'la (cat "lc_layer All L A" run-text)) '(b "Q → yb_bits u40 A")))
+		(define program (list '(has "blb_has P") keeps-All '(links "Q → yw_links P L") '(alone "Q → yw_alone L") '(refuses "lc_refuses Exit") '(sh "is_set Tr") (list 'la (cat "lc_layer All L A" run-text)) '(b "Q → yb_bits u40 A")))
 		(define classes '(P L Exit All Ends Tr A In Stop C Z U J H End Source D K B X0 I))
 		# at `next`, with the code G
 		(define (behind-text g r)
@@ -115,7 +116,7 @@
 						(list 't9 (cat E2 " ∧ " (next "m9") " ∈ All → " (next "m9") " ∈ " goal)
 							(of 'to (list 'iand (of by2 'anl) (list 'iand (list 'iand (list 'iand (path 'anl 'anr 'anl 'anl 'anl 'anl) (path 'anl 'anr 'anl 'anl 'anl)) (path 'wr 'anl 'anl 'anl))
 								(list 'iand (list 'iand (path 'anl 'anr 'anl 'anl) (path 'anl 'anr 'anl)) (list 'iand (list 'iand (path 'anl 'anr 'anr 'anl 'anl) (of 'bf 'anl)) 'anr))))))
-						(list 'n9 (cat E2 " → " (next "m9") " ∈ " goal) '(Lsyl (lc_to_if ym_pair_set) (exp t9)))
+						(list 'n9 (cat E2 " → " (next "m9") " ∈ " goal) '(Lsyl (ob_to_if ym_pair_set) (exp t9)))
 						(list 'ed (cat E1 " → " (at "ended" one "m8") " ∈ " goal) (list '!! 'yu_ended 'm9 'has 'keeps (of 'links by1) '(La1i (iani set_is_set sh)) (list 'iand (path 'anl 'anr 'anl) 'anr) 'n9))
 						'(!! yu_sink_exit_26 m8 has keeps links (La1i (iani su sh)) kn ed)))))
 
@@ -128,7 +129,7 @@
 		(define item-classes '(V0 V1 V2 V3 V4 V5 V6 V7 V8))
 		(define frame-words "(union_class (ym_window (pAdd A blf_move_frame) #8) empty_class)")
 		(define back "ya_word N (pAdd A blf_move_frame) u8 (yw_word L bln_sink_exit_26)")
-		(define T1 (cat "(Q ∧ (" (known "n9") " ∧ ((" (ran "n9" (moved "R" "Y") "#16" "R") " ∧ yw_get n9 (pAdd A #15952) = yw_get N (pAdd A #15952)) ∧ " (here26 "n9") " ∈ All)))"))
+		(define T1 (cat "(Q ∧ (" (known "n9") " ∧ ((" (ran "n9" (moved "R" "Y") "#16" "R") " ∧ (yw_get n9 (pAdd A #15952) = yw_get N (pAdd A #15952) ∧ yw_get n9 (pAdd A #15960) = yw_get N (pAdd A #15960))) ∧ " (here26 "n9") " ∈ All)))"))
 		(define (up h) (lift-by 'anl h))
 		(define the-end (end (exit-code "R" "Y") "R"))
 		(define F

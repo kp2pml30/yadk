@@ -148,6 +148,10 @@
 					(same-of 'lc_same_mov '(E D Y) "bl_mov E D Y" (cat kinds " → ") (same-if '(La1i (lc_same_rr h)) (same-if '(La1i (lc_same_rc h)) (same-if '(La1i (lc_same_const h)) 'lc_same_not))))
 					(same-of 'lc_same_alu '(E O G D Y) "bl_alu E O G D Y" (cat kinds " → ") (same-if '(La1i (lc_same_rr h)) (same-if '(La1i (lc_same_rc h)) (same-if '(lc_same_if (La1i (lc_same_ri h)) (La1i (lc_same_const (lc_same_rr h)))) 'lc_same_not))))
 					(same-of 'lc_same_spill '(E D X) "bl_spill E D X" "" '(ax_mp tru (lc_same_if (La1i (lc_same_rc h)) (La1i h))))
+				(same-of 'lc_same_load '(E Y D) "bl_load E Y D" (cat kinds " → ") (same-if '(La1i h) '(Lsyl (lc_same_mov h) anl)))
+				(lemma 'lc_load_low 'local '((E D Y class)) "sx_head (bl_place E Y) = sym_pLab → bl_load E Y D sx_Nil = bl_low D (sx_iLab (sx_arg1 (bl_place E Y))) sx_Nil"
+					'(c "sx_head (bl_place E Y) = sym_pLab → (sx_head (bl_place E Y) = sym_pReg ↔ sym_pLab = sym_pReg)" Teqeq1) (list 'n "¬ sym_pLab = sym_pReg" (sx-sym-ne 'pLab 'pReg))
+					'(f "¬ sx_head (bl_place E Y) = sym_pReg → bl_load E Y D sx_Nil = bl_mov E D Y sx_Nil" ws_ifF) '(g "sx_head (bl_place E Y) = sym_pLab → bl_load E Y D sx_Nil = bl_mov E D Y sx_Nil" (by taut c n f)) '(mEqTrd g rl_mov_pLab))
 					(let ((two "(sx_Cons (sx_iRaw A) (sx_Cons (sx_iLab X) sx_Nil))") (four "(rl_label_octets L X)") (head "(sx_arg1 (sx_arg1 G))"))
 						# The octets before the label are those of the first instruction
 						(lemma 'lc_waits 'local '((G A X L class)) (cat "G = " two " ∧ (" (code "G") " ∧ ws_isSet L) → " (puts "G" "L") " = list_append " head " " four)
@@ -171,7 +175,10 @@
 						(lemma 'lc_waits_mov 'local '((E D Y L class)) (cat lab " ∧ (" (code "(bl_mov E D Y sx_Nil)") " ∧ ws_isSet L) → " (puts "(bl_mov E D Y sx_Nil)" "L") " = list_append (sx_arg1 (sx_arg1 (bl_mov E D Y sx_Nil))) (rl_label_octets L " arg ")")
 							(list 'e (cat lab " → bl_mov E D Y sx_Nil = bl_low D (sx_iLab " arg ") sx_Nil") 'rl_mov_pLab) '(Lsyl lc_waits (iand (Lsyl e anl) anr))))
 					(let ((lab "sx_head (bl_place E Y) = sym_pLab") (arg "(sx_arg1 (bl_place E Y))"))
-						(lemma 'lc_waits_alu 'local '((E O G D Y L class)) (cat lab " ∧ (" (code "(bl_alu E O G D Y sx_Nil)") " ∧ ws_isSet L) → " (puts "(bl_alu E O G D Y sx_Nil)" "L") " = list_append (sx_arg1 (sx_arg1 (bl_alu E O G D Y sx_Nil))) (rl_label_octets L " arg ")")
+						(lemma 'lc_waits_load 'local '((E D Y L class)) (cat lab " ∧ (" (code "(bl_load E Y D sx_Nil)") " ∧ ws_isSet L) → " (puts "(bl_load E Y D sx_Nil)" "L") " = list_append (sx_arg1 (sx_arg1 (bl_load E Y D sx_Nil))) (rl_label_octets L " arg ")")
+						(list 'e (cat lab " → bl_load E Y D sx_Nil = bl_low D (sx_iLab " arg ") sx_Nil") 'lc_load_low) '(Lsyl lc_waits (iand (Lsyl e anl) anr))))
+				(let ((lab "sx_head (bl_place E Y) = sym_pLab") (arg "(sx_arg1 (bl_place E Y))"))
+					(lemma 'lc_waits_alu 'local '((E O G D Y L class)) (cat lab " ∧ (" (code "(bl_alu E O G D Y sx_Nil)") " ∧ ws_isSet L) → " (puts "(bl_alu E O G D Y sx_Nil)" "L") " = list_append (sx_arg1 (sx_arg1 (bl_alu E O G D Y sx_Nil))) (rl_label_octets L " arg ")")
 							(list 'e (cat lab " → bl_alu E O G D Y sx_Nil = bl_ri G D (sx_iLab " arg ") sx_Nil") 'rl_alu_pLab) '(Lsyl lc_waits (iand (Lsyl e anl) anr))))
 					)))
 		))

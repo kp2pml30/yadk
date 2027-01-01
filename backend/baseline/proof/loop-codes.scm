@@ -14,7 +14,7 @@
 		(only (backend baseline proof regs-frees) by-items)
 		(prefix (only (backend baseline proof loop-binary) F) backend/baseline/proof/loop-binary:)
 		(prefix (only (backend baseline proof loop-does) F) backend/baseline/proof/loop-does:))
-	(export F sums pieces-of code-of-pieces form-text)
+	(export F sums wide? pieces-of code-of-pieces form-text)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-codes"))
 		(import-unit F backend/baseline/proof/loop-binary:F)
@@ -28,16 +28,18 @@
 		(define D0 "(sx_arg1 (rl_head_of R))")
 		(define X0 "(sx_arg2 (rl_head_of R))")
 		(define evicted (cat "(bl_evict " E0 " " D0 " " X0 ")"))
-		# name, form, opcode and group of `alu`
-		(define sums '(("add" "Add" 3 0) ("sub" "Sub" 43 5)))
-		(define (form-text o) (cat "(sx_b" (cadr o) " N Y B)"))
+		# name, form, opcode and group of `alu`, and whether its width is that of the operands, and so without a mask
+		(define sums '(("add" "Add" 3 0 #false) ("sub" "Sub" 43 5 #false) ("and" "And" 35 4 #true) ("or" "Or" 11 1 #true)))
+		(define (wide? o) (list-ref o 4))
+		(define (form-text o) (cat "(sx_b" (cadr o) (if (wide? o) "" " N") " Y B)"))
 		# --The pieces of an op: a head, the lemma for its front, and its type, whose premises are PREMISES
 		(define (pieces-of o)
 			(define O (literal (list-ref o 2))) (define G (literal (list-ref o 3)))
-			(list (list (cat "bl_spill " E0 " " D0 " " X0) 'lc_front_spill 'bl_spillTy (list (cat "sx_isPlaces " E0) (cat "sx_isNat " D0) (cat "sx_isNat " X0)))
+			(define mask (list (cat "bl_mask N " D0) 'lc_front_mask 'bl_maskTy (list "sx_isNat N" (cat "sx_isNat " D0))))
+			(ilist (list (cat "bl_spill " E0 " " D0 " " X0) 'lc_front_spill 'bl_spillTy (list (cat "sx_isPlaces " E0) (cat "sx_isNat " D0) (cat "sx_isNat " X0)))
 				(list (cat "bl_mov " Ef " " D0 " Y") 'lc_front_mov 'bl_movTy (list (cat "sx_isPlaces " Ef) (cat "sx_isNat " D0) "sx_isNat Y"))
 				(list (cat "bl_alu " Ef " " O " " G " " D0 " B") 'lc_front_alu 'bl_aluTy (list (cat "sx_isPlaces " Ef) (cat "sx_isNat " O) (cat "sx_isNat " G) (cat "sx_isNat " D0) "sx_isNat B"))
-				(list (cat "bl_mask N " D0) 'lc_front_mask 'bl_maskTy (list "sx_isNat N" (cat "sx_isNat " D0)))))
+				(if (wide? o) '() (list mask))))
 		(define (alone p) (cat "(" (car p) " sx_Nil)"))
 		(define (rest-of ps) (if (null? ps) "sx_Nil" (cat "(" (car (car ps)) " " (rest-of (cdr ps)) ")")))
 		# the lists of the first K calls, 1 behind the other

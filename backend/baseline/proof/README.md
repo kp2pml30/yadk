@@ -89,8 +89,8 @@ This isn't yet that the compiler is never stuck: a state of `yr_R` may be at 1 o
 | `open-layer` | `ob_states`, the states of layer 1. `ob_layer`: they have the premise `lc_layer` of the loop. `ob_layer_keeps`: the program keeps them from those in `ob_K`. **`ob_compiler`: the program is safe if from each state of a class `N` the run comes to `N` in `ob_to`, with `ob_K` for `G`** |
 | `open-loop` | Layer 1 and the invariant of the loop go into 1 unit |
 
-Left for the loop: the premise `part` of `ob_compiler`, so `ob_to` in place of `lc_to`, whose premise `yk_part P L All All yk_all` isn't so for `ob_states`; the contract of `free` with a class in place of `rl_freeing`; and that the output so far
-ends 4 octets or more in front of `End`
+Left for the loop: the premise `part` of `ob_compiler`, for which the ops of the loop are to be joined, and that the output so far ends 4 octets or more in front of `End`
+
 
 ## Labels
 
@@ -120,11 +120,11 @@ for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is sa
 part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
 so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
 
-That `const`, `add` and `exit` keep it, from `next` to `next` in an open body when no comparison waits, is `lc_const`, `lc_add` and `lc_exit`. Their premise `lc_layer` is what layer 1 and
-the join of the blocks have to give. The units `loop-*`, each with its theorems in its first lines:
+That an op keeps it, from `next` to `next` in an open body when no comparison waits, is `lc_const`, `lc_add`, `lc_sub`, `lc_and`, `lc_or` and `lc_exit`, in the form `ob_to` with `ob_K` for its class. Their premises
+`lc_layer` and `keeps` are `ob_layer` and `ob_layer_keeps`. The units `loop-*`, each with its theorems in its first lines:
 
 - **The form without the compiler:** `open`, `read`, `octets`
-- **From `next` to a row, for all ops:** `to`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
+- **From `next` to a row, for all ops:** `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
 - **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
 - **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body

@@ -1,6 +1,6 @@
 # Paths of several blocks, from the theorems yu_BLOCK on 1 block each
 #
-#   (path-theorem NAME START THROUGH)   lw_NAME: the state at the block START is in `lc_to` if those are at the ends of the paths that go on only over the blocks THROUGH.
+#   (path-theorem NAME START THROUGH)   lw_NAME: the state at the block START is in `ob_to` if those are at the ends of the paths that go on only over the blocks THROUGH.
 #                                       For `next` it is what its body does, as the states there are at the end already. An end is a premise `to_BLOCK_N` with all that the path says behind Q, but for a refusal, which `lw_refused` has
 # lw_digits, lw_unused and lw_types are the same for the loops on the way: what holds where they are left needs nothing of the rounds
 (define-library (backend baseline proof loop-path)
@@ -11,6 +11,7 @@
 		(only (backend baseline proof formulas) add-decls run-names)
 		(rename (only (backend baseline proof states) name-with theorem all-of parameters-of arguments-of block-name parts-of) (theorem named))
 		(only (backend baseline proof closed) block-of)
+		(only (backend baseline proof loop-inside) keeps-K to-K)
 		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:))
 	(export F path-theorem used-of)
 	(begin
@@ -88,7 +89,7 @@
 											(loop (cdr ends) (+ n 1) steps (cons (list name (text x)) hyps) bound (cons name proofs)))))))))))
 		(define (refused-leaf to from state lifted links sets k) (and (eq? to 'refused) (list 'lw_refused 'has 'keeps links 'refuses sets k)))
 
-		(define (given-at facts) (list '(has "blb_has P") '(keeps "yk_part P L K K yk_all") '(links "Q → yw_links P L") '(refuses "lc_refuses E") '(sets "Q → is_set M ∧ is_set H") (list 'k (text (list 'wi 'Q facts)))))
+		(define (given-at facts) (list '(has "blb_has P") keeps-K '(links "Q → yw_links P L") '(refuses "lc_refuses E") '(sets "Q → is_set M ∧ is_set H") (list 'k (text (list 'wi 'Q facts)))))
 		(define (state-of b) (list 'pair (block-name b) (list 'pair (arguments-of b) '(pair M H))))
 		(define (classes-at b) (let loop ((xs (append '(P L K E J M H) (append (names-of b) run-names))) (r '())) (if (null? xs) (reverse (cons 'class r)) (loop (cdr xs) (if (memq (car xs) r) r (cons (car xs) r))))))
 		(define (path-theorem name start through)
@@ -97,7 +98,7 @@
 			(define r (ends-of start 'Q (names-of b) 'M 'J through refused-leaf 1 'links 'sets 'k))
 			(named (name-with "lw_" name) 'local
 				(append (list '(Q wff) (classes-at b) (cons 'bound (append (reverse (list-ref r 3)) '(set)))) (append (given-at (all-of (parts-of b))) (reverse (caddr r))))
-				(text (list 'wi 'Q (if body? (list 'yi_body 'P 'L '(lc_to P L K E J) 'E (arguments-of b) (list (name-with "blb_" start)) 'M 'H) (list 'wcel (state-of b) '(lc_to P L K E J)))))
+				(text (list 'wi 'Q (if body? (list 'yi_body 'P 'L to-K 'E (arguments-of b) (list (name-with "blb_" start)) 'M 'H) (list 'wcel (state-of b) to-K))))
 				(cons ':steps
 					(append (reverse (cadr r))
 						(list (ilist '!! (name-with (if body? "yd_" "yu_") start) (append (list-ref r 5) (append (if body? '(has links k) '(has keeps links sets k)) (list-ref r 4)))))))))
@@ -109,13 +110,13 @@
 			(define facts (all-of (parts-of b)))
 			(define of-set (map (λ (x) (cons x (list 'cv (cdr (assq x set-names))))) varying))
 			(define vs (map cadr (map cdr of-set)))
-			(define j (list 'union_class w '(lc_to P L K E J)))
+			(define j (list 'union_class w to-K))
 			(define inside (list 'wa 'Q (replaced facts of-set)))
 			(define mem (replaced 'M of-set))
 			(define r (ends-of name inside (map (λ (x) (replaced x of-set)) (names-of b)) mem j through (leaf (name-with (str "yl_" (symbol->string name)) "_again") (append (map (λ (v) (name-with "z" v)) vs) '(zx))) 1 'li 'si 'ki))
 			(named (name-with "lw_" name) 'local
 				(append (list '(Q wff) (classes-at b)) (append (given-at facts) premises))
-				(text (list 'wi 'Q (list 'wcel (state-of b) '(lc_to P L K E J))))
+				(text (list 'wi 'Q (list 'wcel (state-of b) to-K)))
 				(cons ':steps
 					(append
 						(list
@@ -143,7 +144,7 @@
 				(let ((b (block-of 'refused)))
 					(define r (ends-of 'refused 'Q (names-of b) 'M 'J '() (λ (to from state lifted links sets k) (list 'lw_digits 'has 'keeps links 'refuses sets k)) 1 'links 'sets 'k))
 					(list
-						(named 'lw_refused 'local (append (list '(Q wff) (classes-at b)) (given-at (all-of (parts-of b)))) (text (list 'wi 'Q (list 'wcel (state-of b) '(lc_to P L K E J))))
+						(named 'lw_refused 'local (append (list '(Q wff) (classes-at b)) (given-at (all-of (parts-of b)))) (text (list 'wi 'Q (list 'wcel (state-of b) to-K)))
 							(cons ':steps (append (reverse (cadr r)) (list (ilist '!! 'yu_refused (append (list-ref r 5) (ilist 'has 'keeps 'links 'sets 'k (list-ref r 4))))))))))))
 
 		# the loops over the words of a record that its op doesn't use, and over the types of the parameters of a block
@@ -157,7 +158,7 @@
 		(define (to-premise name vals) # the state that a loop leaves for, the same at each round
 			(define b (block-of name))
 			(define by (zip cons (names-of b) vals))
-			(list 'to (text (replaced (list 'wi (list 'wa 'Q (all-of (cdr (parts-of b)))) (list 'wcel (state-of b) '(lc_to P L K E J))) by))))
+			(list 'to (text (replaced (list 'wi (list 'wa 'Q (all-of (cdr (parts-of b)))) (list 'wcel (state-of b) to-K)) by))))
 		(define used-of '(yw_lshr (u40) (Tb1 (Tb1 (u1))) (yw_get M (pAdd (pAdd A (blf_used)) (pMul X6 (u8))))))
 		(define F
 			(add-decls F

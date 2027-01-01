@@ -1,4 +1,4 @@
-# What layer 1 has at a block, from that the state is in the class `K` of `lc_to`: for the blocks to which calls return, as the contracts don't say it
+# What layer 1 has at a block, from that the state is in the class `K` of `ob_to`: for the blocks to which calls return, as the contracts don't say it
 #
 #   (known-theorems NAMES)     lk_BLOCK for each of NAMES: `lc_layer K ... → STATE ∈ K → FACTS`, where FACTS are those of `yr_ok_BLOCK` that need none of its parameters but the arena
 (define-library (backend baseline proof loop-known)
@@ -11,6 +11,7 @@
 		(only (backend baseline proof formulas) add-decls run-names)
 		(rename (only (backend baseline proof states) members name-of number-of-block name-with groups-of all-of parts-of ok-of parameters-of arguments-of block-name as-sets sets variables-of theorem) (theorem named))
 		(only (backend baseline proof closed) set-of-block set-of-list block-of)
+		(only (backend baseline proof loop-walks) return-blocks)
 		(prefix (only (backend baseline proof read) F) backend/baseline/proof/read:)
 		(prefix (only (backend baseline proof logged) F) backend/baseline/proof/logged:)
 		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:))
@@ -137,5 +138,5 @@
 												(list 'y (str (text (in-tree 'yr_any state)) " → " (text is)) (append '(by taut) (append (map (λ (g) (name-with "s_" (car g))) groups) (list (in-tree 'yr_any state)))))
 												'(by taut a f o y)))))))))))
 		(define (known-theorems names) (foldr (λ (n r) (append (known-theorem n) r)) '() names))
-		(define F (add-decls F (known-theorems '(sink_const_39 sink_add_106 sink_add_97 sink_add_88 sink_add_83 sink_add_78 sink_exit_26))))
+		(define F (add-decls F (known-theorems return-blocks)))
 		))
