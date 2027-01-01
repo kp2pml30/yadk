@@ -1,0 +1,19 @@
+import "raw-elf-cover.mm0";
+import "raw-elf-path.mm0";
+
+--| A path grows the domain, ends in clean memory and covers the space writes it passes
+def rbe_Segment (W I M H J V R: class): wff = $
+  (rbe_Path W I M H J V R ∧ ym_domain M ⊆ ym_domain V) ∧ (rbe_Clean V ∧ rbe_Cover W I J V) $;
+theorem rbe_segmentPath (W I M H J V R: class):
+  $ rbe_Segment W I M H J V R → rbe_Path W I M H J V R $;
+theorem rbe_segmentGrow (W I M H J V R: class):
+  $ rbe_Segment W I M H J V R → ym_domain M ⊆ ym_domain V $;
+theorem rbe_segmentEnd (W I M H J V R: class):
+  $ rbe_Segment W I M H J V R → rbe_Clean V ∧ rbe_Cover W I J V $;
+
+theorem rbe_segmentEmpty (W I M H: class): $ rbe_Clean M → rbe_Segment W I M H I M H $;
+theorem rbe_segmentOne (W N: class) (i a m h v r: set):
+  $ ((seq_of W N seq_univ ∧ bytes_at W i a) ∧ yq_act a m h v r) ∧
+    (ym_domain m ⊆ ym_domain v ∧ (rbe_Clean v ∧ rbe_Covered a v)) → rbe_Segment W i m h (ms i) v r $;
+theorem rbe_segmentChain (W I M H J V R K X Y: class):
+  $ rbe_Segment W I M H J V R ∧ rbe_Segment W J V R K X Y → rbe_Segment W I M H K X Y $;
