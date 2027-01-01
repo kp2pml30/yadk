@@ -1,0 +1,19 @@
+import "elf-finish-layout.mm0";
+import "elf-finish-advance.mm0";
+import "elf-finish-exits.mm0";
+
+--| The subtraction is exact even before the check against the size limit
+theorem ef_room (M A Blocks Out End Pos: class):
+  $ ef_layout M A Blocks Out End Pos →
+    (pAdd Out (yw_sub u40 Pos Out) = Pos ∧ ¬ paLT (yw_sub u40 Pos Out) (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) ∧
+    ya_area M Out (yw_sub u40 Pos Out) $;
+theorem ef_patch_room (M A Blocks Out End Pos: class):
+  $ ef_layout M A Blocks Out End Pos →
+    ya_area M Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2)))))) ∧
+    ya_apart (pAdd Out (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u4)))))) u10 A blc_size_arena $;
+
+--| The patch leaves the arena fields intact
+theorem ef_patch_arena (M B A Blocks Out End Pos: class):
+  $ ef_layout M A Blocks Out End Pos ∧ ef_patch M B Out (yw_sub u40 Pos Out) →
+    (ya_area B Out (yw_sub u40 Pos Out) ∧ ya_area B A blc_size_arena) ∧
+    (ya_word B (pAdd A blf_pos) u8 Pos ∧ ya_word B (pAdd A blf_out) u8 Out) $;
