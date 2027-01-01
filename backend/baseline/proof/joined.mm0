@@ -1,5 +1,5 @@
 import "start-registers.mm0";
-import "start-program.mm0";
-import "logged-all.mm0";
-import "regs-each.mm0";
+import "open-loop.mm0";
+import "open-header.mm0";
+import "elf-finish-file.mm0";
 import "raw-elf-final.mm0";
