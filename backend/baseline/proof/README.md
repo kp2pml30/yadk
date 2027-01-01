@@ -22,7 +22,8 @@
   contract of `emit-label` is a premise of the last 3, in the form that `regs-labels` gives it: where a label is, the octets have holes. `ll_lab` of `labels-lab` is this premise
 - Those for `free`: `regs-frees` and `regs-left` have its loop `each` as lists, `regs-rooms` the room for several `evict`s, `regs-during` the memory in the middle of the loop, and
   `regs-end` that behind it. `regs-back` has the loop `back`, which writes the ring anew, and `regs-rest` the new queue by its indices. `regs-each` puts them together: `free` writes
-  `bl-spills` and leaves the registers of `bl-free`. It takes `abl_regsOk`, which all steps of the old compiler keep, and `rl_order_ok`: the table `order` is as `fill-order` writes it
+  `bl-spills` and leaves the registers of `bl-free`. It takes `abl_regsOk`, which all steps of the old compiler keep, and `rl_order_ok`: the table `order` is as `fill-order` writes it.
+  On its way all states are in `ob_K`; `regs-inside` has that for the blocks of `free` and for the classes of states of all other calls
 - Those for the start of a block, where the registers are those of `bl-enter`: `regs-entry` has its queue as a list, and `regs-enter` the loop `queue`, which writes that as the ring;
   `regs-seats` has its places as a list, and `regs-params` the loop `parameters`, which writes those. `regs-start` puts both loops together. **It takes as given that all names are in
   cells** (`rl_places M A sx_noPlace`), as they are for a new generation, that no arm is open, and `rl_item_ok`: where the item is and how many parameters it has

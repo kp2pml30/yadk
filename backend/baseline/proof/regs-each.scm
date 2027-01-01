@@ -12,13 +12,16 @@
 		(only (backend baseline proof regs-fetch) term)
 		(only (backend baseline proof regs-back) cell-at)
 		(only (backend baseline proof regs-end) each-writes)
+		(only (backend baseline proof closed) list-proof)
 		(prefix (only (backend baseline proof regs-contracts) F) backend/baseline/proof/regs-contracts:)
-		(prefix (only (backend baseline proof regs-end) F) backend/baseline/proof/regs-end:))
+		(prefix (only (backend baseline proof regs-end) F) backend/baseline/proof/regs-end:)
+		(prefix (only (backend baseline proof regs-inside) F) backend/baseline/proof/regs-inside:))
 	(export F)
 	(begin
 		(define F (unit "backend/baseline/proof/regs-each"))
 		(import-unit F backend/baseline/proof/regs-end:F)
 		(import-unit F backend/baseline/proof/regs-contracts:F)
+		(import-unit F backend/baseline/proof/regs-inside:F)
 		(define cat string-append)
 		(define arena 234752)
 		(define ring 12840)
@@ -31,16 +34,8 @@
 		(define saved-k (cat "(pAdd A " (numeral 16280) ")"))
 		(define frame-window (cat "(union_class (ym_window (pAdd A blf_evict_frame) " k24 ") empty_class)"))
 		(define (below n bits lt) `(yz_range_below ,(bkM-nat (- n 1)) ,(bkM-suc (- n 1)) ,bits ,lt))
-		(define goal "yk_until P L rl_freeing E J")
-
-		(def F rl_freeing () class "union_class rl_evict_in (union_class rl_back_in (union_class (yp_in bln_each) (union_class (yp_in bln_free_48) (union_class (yp_in bln_free_43) (union_class (yp_in bln_free_22) (yp_in bln_free))))))")
-		(define (rights k) (if (= k 1) 'yp_right `(yp_chain yp_right ,(rights (- k 1)))))
-		(define F
-			(fold
-				(λ (F p)
-					(stated F 'local (string->symbol (cat "rl_freeing_" (car p))) '((A M H class)) (cat "yp_at bln_" (car p) " A M H ∈ rl_freeing")
-						`((yp_in_by ,(if (= (cdr p) 6) (rights 6) `(yp_chain yp_left ,(rights (cdr p))))))))
-				F '(("each" . 2) ("free_48" . 3) ("free_43" . 4) ("free_22" . 5) ("free" . 6))))
+		(define freeing "(ob_K A Out End)")
+		(define goal (cat "yk_until P L " freeing " E J"))
 
 		# --Arguments: a bit and 4 words
 		(def F local rl_5_bit ((A B C D E class)) class "sxd_from1 (sxd_cons (pr (yb_bv u1) A) (sxd_cons (yp_word B) (sxd_cons (yp_word C) (sxd_cons (yp_word D) (sxd_cons (yp_word E) mz)))))")
@@ -94,20 +89,20 @@
 			`((has "blb_has P") (l "Q → yw_links P L") (hm "Q → is_set N ∧ is_set H") (a "Q → ya_area N A blc_size_arena") (mm "Q → yi_memory N")
 				(f ,(cat "Q → ya_word N " saved-i " u8 I")) (g ,(cat "Q → ya_word N " saved-k " u8 K")) (h ,(cat "Q → " (to-next "N" "K")))))
 		(define back-goal (cat "Q → yp_at bln_free_22 (yp_1 A) N H ∈ " goal))
-		(rule F rl_free_22_at ((Q wff) (P L E J N H A I K class) (bound n set) ,@back-hyps) back-goal
+		(rule F rl_free_22_at ((Q wff) (P L E J N H A Out End I K class) (bound n set) ,@back-hyps) back-goal
 			`(:steps
 				(b1 "Q → yz_is (yp_1 A) u1 u40 A" (Lsyl yp_1_1 (Lsyl yp_bits a)))
 				(y ,(cat "Q ∧ (yi_env (yp_1 A) ∧ yi_memory N) → yi_body P L (" goal ") E (yp_1 A) blb_free_22 N H")
 					(!! yw_free_22 n has anrl anrr (yz_lift b1) (yz_lift a) (yz_lift f) (yz_lift g) (yz_lift h)))
-				,@(block-steps "free_22" 161 1 "(yp_1 A)" 'yp_1_set "rl_freeing" 'rl_freeing_free_22 "N")))
-		(rule F rl_free_22_next ((Q wff) (P L E J N H A I K class) ,@back-hyps) back-goal '(!! rl_free_22_at n has l hm a mm f g h))
+				,@(block-steps "free_22" 161 1 "(yp_1 A)" 'yp_1_set freeing '(yp_in_by lg_free_22) "N")))
+		(rule F rl_free_22_next ((Q wff) (P L E J N H A Out End I K class) ,@back-hyps) back-goal '(!! rl_free_22_at n has l hm a mm f g h))
 
 		# --The call of `evict` with the word V of a slot whose register is lost
 		(define y-s "(sx_regs G (sx_arg2 S))")
 		(define spill (cat "(bl_spill (sx_arg1 " y-s ") " d " " x " sx_Nil)"))
 		(define evicted (cat "(Q ∧ ((rl_evicted N w A V ∧ rl_wrote N w A " spill " T) ∧ rl_regs w A (sx_regs (bl_evict (sx_arg1 " y-s ") " d " " x ") (sx_arg2 " y-s "))))"))
 		(define (evict-writes base place) (append (map (λ (f) (field-at f base)) '(assign_frame pos)) (list (place-at place) (field-at 'change base))))
-		(rule F rl_free_evict ((Q wff) (P L E J H M m N A S T I K G O R X Z V class) (bound w v x1 x2 set) ,@known
+		(rule F rl_free_evict ((Q wff) (P L E J H M m N A Out End S T I K G O R X Z V class) (bound w v x1 x2 set) ,@known
 				(i ,(cat "Q → " (during "m" "I" "K" "G" "O" "(ms R)" this) " ∧ pNat R")) (z ,(cat "Q → " slots " ∧ " is-lost)) (vs "Q → rl_slot V Z")
 				(nn "Q → is_set N ∧ yi_memory N") (s ,(cat "Q → ya_same_but m N " frame-window)) (f "Q → ya_word N (pAdd A blf_evict_frame) u8 (yw_word L bln_free_22)")
 				(f1 ,(cat "Q → ya_word N " saved-i " u8 I")) (f2 ,(cat "Q → ya_word N " saved-k " u8 K")) (h ,(cat "Q ∧ " (behind-lost "R") " → " (to-next "w" "K"))))
@@ -131,7 +126,7 @@
 				(nx ,(cat evicted " → " (to-next "w" "K")) (by taut h dl))
 				(bk ,(cat evicted " → yp_at bln_free_22 (yp_1 A) w H ∈ " goal) (rl_free_22_next has (yz_lift (yz_left l)) (iand (yz_always set_is_set) (yz_lift hh)) aw (yz_left ev) j1 j2 nx))
 				(call ,(cat "Q → yp_at bln_evict (rl_2 A V) N H ∈ yk_until P L rl_evict_in E (" goal ")") (!! rl_does_evict v w has l (iand (yz_left nn) hh) (yz_left im) cn ig sd tn ret bk))
-				,@(then-steps 'yp_left "rl_evict_in" "rl_freeing" "yp_at bln_evict (rl_2 A V) N H")
+				,@(then-steps 'lg_rl_evict_in "rl_evict_in" freeing "yp_at bln_evict (rl_2 A V) N H")
 				(by taut call then)))
 
 		# --Numbers
@@ -166,7 +161,7 @@
 		(define stored (cat "((" q43 " ∧ B = mz) ∧ (yi_memory u ∧ (ya_same_but m u (union_class (ym_window (pAdd (pAdd A blf_spare) (pMul K u8)) u8) empty_class) ∧ ya_word u (pAdd (pAdd A blf_spare) (pMul K u8)) u8 V)))"))
 		(define (up3 p) `(yz_lift (yz_lift (yz_lift ,p))))
 		(define (up4 p) `(yz_lift ,(up3 p)))
-		(rule F rl_free_43_next ((Q wff) (P L E J H M A S T I K G O R X Z V B class) (m set) (bound w r u v x1 x2 set) ,@known ,@at-some (vs "Q → rl_slot V Z")
+		(rule F rl_free_43_next ((Q wff) (P L E J H M A Out End S T I K G O R X Z V B class) (m set) (bound w r u v x1 x2 set) ,@known ,@at-some (vs "Q → rl_slot V Z")
 				(bb ,(cat "Q → yb_bits u1 B ∧ ((B = u1 ∧ " is-lost ") ∨ (B = mz ∧ ¬ " is-lost "))")) ,takes-lost ,takes-kept)
 			(cat "Q → yp_at bln_free_43 " args-43 " m H ∈ " goal)
 			`(:steps
@@ -195,7 +190,10 @@
 				(y ,(cat q43 " → yi_body P L (" goal ") E " args-43 " blb_free_43 m H")
 					(!! yw_free_43 u has anrl anrr (yz_lift (Lsyl rl_5_bit_1 (yz_left bb))) (yz_lift (Lsyl rl_5_bit_2 (Lsyl yp_bits a))) (yz_lift am) (yz_lift (Lsyl rl_5_bit_3 ib)) (yz_lift (Lsyl rl_5_bit_4 kb)) (yz_lift (Lsyl rl_5_bit_5 vb))
 						(yz_lift (yz_left l)) t11 t12 t13))
-				,@(block-steps-to "J" "free_43" 160 '("u1" "u40" "u40" "u40" "u40") args-43 'rl_5_bit_set "rl_freeing" 'rl_freeing_free_43 "m")))
+				# its state is in `ob_K` by what is left
+				(nd ,(cat "Q → ob_needs bln_free_43 " args-43 " m A Out End")
+					(ob_spare_in (yg_env ,(list-proof '(1 2 3 4 5))) (yz_left (Lsyl rl_5_bit_1 (yz_left bb))) (yz_left (Lsyl rl_5_bit_3 ib)) (yz_left (Lsyl rl_5_bit_4 kb)) (yz_right bb) z il))
+				,@(map (λ (s) (if (eq? (car s) 'i9) `(i9 ,(cat "Q → yp_at bln_free_43 " args-43 " m H ∈ " freeing) (ob_K_there (ax_mp ,(bkM-nat 160) yn_number) rl_5_bit_set hh nd)) s)) (block-steps-to "J" "free_43" 160 '("u1" "u40" "u40" "u40" "u40") args-43 'rl_5_bit_set freeing 'yp_in_at "m"))))
 
 		# --The block that reads the ring at C
 		(define cell "(pAdd (pAdd A blf_ring) (pMul C u8))")
@@ -222,7 +220,7 @@
 		(define same-c (cat "(yw_eq u40 " shr " u2)"))
 		(define (address w area) `(ya_area_address ,(not-below arena (list-ref w 1)) ,area ,(list-ref w 3)))
 		(define (to-43 b) (cat "yp_at bln_free_43 (rl_5_bit " b " A I K " word ") m H ∈ " goal))
-		(rule F rl_free_48_next ((Q wff) (P L E J H M A S T I K G O R X Z C class) (m set) (bound w r u v x1 x2 i1 j1 s1 set) ,@known ,@at-some (cq ,(cat "Q → pNat C ∧ rl_turn " head " I C")) ,takes-lost ,takes-kept)
+		(rule F rl_free_48_next ((Q wff) (P L E J H M A Out End S T I K G O R X Z C class) (m set) (bound w r u v x1 x2 i1 j1 s1 set) ,@known ,@at-some (cq ,(cat "Q → pNat C ∧ rl_turn " head " I C")) ,takes-lost ,takes-kept)
 			(cat "Q → yp_at bln_free_48 " args-48 " m H ∈ " goal)
 			`(:steps
 				,@(state-parts 'i 'm 'I 'K 'G 'O 'R '(sx_Cons Z X)) ,@number-steps
@@ -267,7 +265,7 @@
 						(list (list "11" (cat "(" q48 " ∧ " (low shr) ")") "u1" 'p1) (list "12" (cat "(" q48 " ∧ ¬ " (low shr) ")") same-c 'p2))))
 				(y ,(cat q48 " → yi_body P L (" goal ") E " args-48 " blb_free_48 m H")
 					(!! yw_free_48 v has anrl anrr (yz_lift (Lsyl rl_5_1 cb)) (yz_lift (Lsyl rl_5_2 (Lsyl yp_bits a))) (yz_lift (Lsyl rl_5_3 ib)) (yz_lift (Lsyl rl_5_4 kb)) (yz_lift (Lsyl rl_5_5 ab)) (yz_lift r9) (yz_lift w10) t11 t12))
-				,@(block-steps "free_48" 159 5 args-48 'rl_5_set "rl_freeing" 'rl_freeing_free_48 "m")))
+				,@(block-steps "free_48" 159 5 args-48 'rl_5_set freeing '(yp_in_by lg_free_48) "m")))
 
 		# --The start of a round
 		(define args-each "(rl_3 I K A)")
@@ -299,7 +297,7 @@
 		(define not-over (cat "((" qe " ∧ paLT I " n12 ") ∧ paLT " sum " " n12 ")"))
 		(define is-over (cat "((" qe " ∧ paLT I " n12 ") ∧ ¬ paLT " sum " " n12 ")"))
 		(define (to-48 c) (cat "yp_at bln_free_48 (rl_5 " c " A I K (pAdd A blf_ring)) m H ∈ " goal))
-		(rule F rl_each_some ((Q wff) (P L E J H M A S T I K G O R X Z class) (m set) (bound w r u v x1 x2 i1 j1 s1 set) ,@known ,@at-some ,takes-lost ,takes-kept)
+		(rule F rl_each_some ((Q wff) (P L E J H M A Out End S T I K G O R X Z class) (m set) (bound w r u v x1 x2 i1 j1 s1 set) ,@known ,@at-some ,takes-lost ,takes-kept)
 			(cat "Q → yp_at bln_each " args-each " m H ∈ " goal)
 			`(:steps
 				,@(state-parts 'i 'm 'I 'K 'G 'O 'R '(sx_Cons Z X)) ,@number-steps ,@head-steps
@@ -327,13 +325,13 @@
 				(t11 ,(cat qe " ∧ ¬ paLT I " n12 " → yp_at bln_back (rl_2 mz A) m H ∈ " goal) (yz_absurd (yz_lift (yz_right iq))))
 				(y ,(cat qe " → yi_body P L (" goal ") E " args-each " blb_each m H")
 					(!! yw_each v has anrl anrr (yz_lift (Lsyl rl_3_1 ib)) (yz_lift (Lsyl rl_3_2 kb)) (yz_lift (Lsyl rl_3_3 (Lsyl yp_bits a))) (yz_lift am) (yz_lift (yz_lift wH)) t9 t10 t11))
-				,@(block-steps "each" 158 3 args-each 'rl_3_set "rl_freeing" 'rl_freeing_each "m")))
+				,@(block-steps "each" 158 3 args-each 'rl_3_set freeing '(yp_in_by lg_each) "m")))
 
 		# --The end of the loop
 		(define end-known
 			`((mm "Q → yi_memory M") (ok ,(cat "Q → abl_regsOk S ∧ natv (list_len " q0 ") = " n12)) (od "Q → rl_order_ok M A") (t "Q → yp_returns P L M A blf_free_frame B")
 				(h "Q ∧ rl_freed_to M n A S T → yp_at B (yp_1 A) n H ∈ J")))
-		(rule F rl_each_none ((Q wff) (P L E J H M A S T B I K G O R class) (m set) (bound n v x1 x2 set) ,@known ,@end-known (i ,(cat "Q → " (during "m" "I" "K" "G" "O" "R" "sx_Nil"))))
+		(rule F rl_each_none ((Q wff) (P L E J H M A Out End S T B I K G O R class) (m set) (bound n v x1 x2 set) ,@known ,@end-known (i ,(cat "Q → " (during "m" "I" "K" "G" "O" "R" "sx_Nil"))))
 			(cat "Q → yp_at bln_each " args-each " m H ∈ " goal)
 			`(:steps
 				,@(state-parts 'i 'm 'I 'K 'G 'O 'R 'sx_Nil)
@@ -352,13 +350,13 @@
 				(dn "Q ∧ rl_rung m n A → rl_freed_to M n A S T" (rl_during_end (yz_lift mm) (yz_lift a) (yz_lift ok) (yz_lift od) (yz_lift i) anr))
 				(hn "Q ∧ rl_rung m n A → yp_at B (yp_1 A) n H ∈ J" (by taut h dn))
 				(bk "Q → yp_at bln_back (rl_2 mz A) m H ∈ yk_until P L rl_back_in E J" (!! rl_does_back n has (yz_left l) hm (yz_left im) am ret hn))
-				(p0 "rl_back_in ⊆ rl_freeing" (yp_chain yp_left yp_right)) (p1 "Q → E ⊆ E" rl_refl) (p2 "Q → J ⊆ J" rl_refl)
-				(p3 ,(cat "(rl_back_in ⊆ rl_freeing ∧ E ⊆ E) ∧ J ⊆ J → yk_until P L rl_back_in E J ⊆ " goal) yk_until_more)
+				(p0 ,(cat "rl_back_in ⊆ " freeing) lg_rl_back_in) (p1 "Q → E ⊆ E" rl_refl) (p2 "Q → J ⊆ J" rl_refl)
+				(p3 ,(cat "(rl_back_in ⊆ " freeing " ∧ E ⊆ E) ∧ J ⊆ J → yk_until P L rl_back_in E J ⊆ " goal) yk_until_more)
 				(p4 ,(cat "yk_until P L rl_back_in E J ⊆ " goal " → yp_at bln_back (rl_2 mz A) m H ∈ yk_until P L rl_back_in E J → yp_at bln_back (rl_2 mz A) m H ∈ " goal) (yp_sub ym_pair_set))
 				(t11 ,(cat qe " ∧ ¬ paLT I " n12 " → yp_at bln_back (rl_2 mz A) m H ∈ " goal) (by taut bk p0 p1 p2 p3 p4))
 				(y ,(cat qe " → yi_body P L (" goal ") E " args-each " blb_each m H")
 					(!! yw_each v has anrl anrr (yz_lift (Lsyl rl_3_1 ib)) (yz_lift (Lsyl rl_3_2 kb)) (yz_lift (Lsyl rl_3_3 (Lsyl yp_bits a))) (yz_lift am) (yz_lift (yz_lift wH)) t9 t10 t11))
-				,@(block-steps "each" 158 3 args-each 'rl_3_set "rl_freeing" 'rl_freeing_each "m")))
+				,@(block-steps "each" 158 3 args-each 'rl_3_set freeing '(yp_in_by lg_each) "m")))
 
 		# --The rounds, from the end
 		(define (lift p n) (if (= n 0) p `(yz_lift ,(lift p (- n 1)))))
@@ -379,7 +377,7 @@
 								(next (num "rl_each_from_" (+ k 1)))
 								(call (λ (n state fin) `(!! ,next n ,(num "dw" n) ,(num "dr" n) ,(num "du" n) ,(num "dv" n) ,(num "dc" n) ,(num "de" n) x1 x2 i1 j1 s1 has ,(lift 'l n) ,(lift 'hh n) ,(lift 'a n) ,(lift 'mm n) ,(lift 'ok n) ,(lift 'od n) ,(lift 't n) ,fin ,state))))
 						(stated F 'local (num "rl_each_from_" k)
-							`((Q wff) (P L E J H M A S T B K G O R X class) (m set) (bound n w r u v c e x1 x2 i1 j1 s1 set) ,@known ,@end-known (i ,(cat "Q → " (during "m" K "K" "G" "O" "R" "X"))))
+							`((Q wff) (P L E J H M A Out End S T B K G O R X class) (m set) (bound n w r u v c e x1 x2 i1 j1 s1 set) ,@known ,@end-known (i ,(cat "Q → " (during "m" K "K" "G" "O" "R" "X"))))
 							(cat "Q → " at)
 							`((il ,(cat "Q → rl_left S T " K " K G O R X") (yz_left (yz_left i)))
 								(xl "Q → sx_isList sxt_Slot X" (by taut il (rl_left S T ,(term k) K G O R X)))
@@ -418,12 +416,12 @@
 
 		# --`free`
 		(define seven (numeral 7))
-		(define done "yk_until P L rl_freeing E J")
+		(define done goal)
 		(define (start m) (cat "yp_at bln_each (rl_3 mz " seven " A) " m " H ∈ " done))
 		(define free-hyps
 			`((has "blb_has P") (l "Q → yw_links P L ∧ yw_alone L") (hm "Q → is_set M ∧ is_set H") (mm "Q → yi_memory M") (c ,(cat "Q → rl_can M A " (numeral 56) " " (numeral 168))) (r "Q → rl_regs M A S")
 				(ok "Q → abl_regsOk S ∧ ws_isSet T") (d "Q → rl_order_ok M A") (t "Q → yp_returns P L M A blf_free_frame B") (h "Q ∧ rl_freed_to M n A S T → yp_at B (yp_1 A) n H ∈ J")))
-		(rule F rl_free_whole ((Q wff) (P L E J M H A S T B class) (bound m n w ra u v ca e x1 x2 i1 j1 s1 set) ,@free-hyps) (cat "Q → yp_at bln_free (yp_1 A) M H ∈ " done)
+		(rule F rl_free_whole ((Q wff) (P L E J M H A Out End S T B class) (bound m n w ra u v ca e x1 x2 i1 j1 s1 set) ,@free-hyps) (cat "Q → yp_at bln_free (yp_1 A) M H ∈ " done)
 			`(:steps
 				(a "Q → ya_area M A blc_size_arena" (by taut c (rl_can M A ,(term 56) ,(term 168))))
 				(ln ,(cat "Q → natv (list_len " q0 ") = " n12) (yz_right (yz_right (Lsyl rl_regs_parts r))))
@@ -437,10 +435,10 @@
 				(k2 ,(cat "m = M → Q → " (start "M")) (by taut k c2)) (k3 ,(cat "is_set M → Q → " (start "M")) (!! yi_val0 m k2)) (k4 ,(cat "Q → " (start "M")) (by taut k3 hm))
 				(b1 "Q → yz_is (yp_1 A) u1 u40 A" (Lsyl yp_1_1 (Lsyl yp_bits a)))
 				(y ,(cat "Q ∧ (yi_env (yp_1 A) ∧ yi_memory M) → yi_body P L (" done ") E (yp_1 A) blb_free M H") (!! yw_free w has anrl anrr (yz_lift b1) (yz_lift k4)))
-				,@(block-steps "free" 157 1 "(yp_1 A)" 'yp_1_set "rl_freeing" 'rl_freeing_free "M")))
-		(theorem F pub rl_does_free ((D wff) (P L E J M H A S T B class) (bound n set) (has "blb_has P") (l "D → yw_links P L ∧ yw_alone L") (hm "D → is_set M ∧ is_set H") (mm "D → yi_memory M")
+				,@(block-steps "free" 157 1 "(yp_1 A)" 'yp_1_set freeing '(yp_in_by lg_free) "M")))
+		(theorem F pub rl_does_free ((D wff) (P L E J M H A Out End S T B class) (bound n set) (has "blb_has P") (l "D → yw_links P L ∧ yw_alone L") (hm "D → is_set M ∧ is_set H") (mm "D → yi_memory M")
 				(c "D → rl_can M A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1))))) (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb1 u2))))))") (r "D → rl_regs M A S") (ok "D → abl_regsOk S ∧ ws_isSet T") (d "D → rl_order_ok M A")
 				(t "D → yp_returns P L M A blf_free_frame B") (h "D ∧ rl_freed_to M n A S T → yp_at B (yp_1 A) n H ∈ J"))
-			"D → yp_at bln_free (yp_1 A) M H ∈ yk_until P L rl_freeing E J"
+			"D → yp_at bln_free (yp_1 A) M H ∈ yk_until P L (ob_K A Out End) E J"
 			(with-dummies (m w ra u v ca e x1 x2 i1 j1 s1) '(rl_free_whole has l hm mm c r ok d t h)))
 ))
