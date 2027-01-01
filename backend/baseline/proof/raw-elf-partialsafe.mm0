@@ -1,0 +1,7 @@
+import "raw-elf-quiet.mm0";
+
+--| The flagged edge preserves the log, not the source flag
+theorem rbe_partialSafe (W E Ls Z X V: class) (l s g d c t n k m h u b q: set):
+  $ (rbe_Basis W E l Ls Z ∧ rbe_Raw W l s g d c t n k m h) ∧
+    (related (ym_step W l m) s u ∧ u = ym_state (yb_set g (natv X) V) (ym_deps_set d (natv X) q) c u1 t n b) →
+    ¬ ym_wrong u $;

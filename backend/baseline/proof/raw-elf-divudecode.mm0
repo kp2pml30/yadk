@@ -1,0 +1,10 @@
+import "raw-elf-constdecode.mm0";
+
+theorem rbe_divuTag (F: class):
+  $ sx_isBOp F → sx_head F = sym_bDivu →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧ F = sx_bDivu (sx_arg1 F) (sx_arg2 F) $;
+theorem rbe_decodeDivu (E Ls Z P K S D I X F V B J: class):
+  $ rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ (V = sxd_op F ∧ sx_head F = sym_bDivu)) →
+    (sx_isNat (sx_arg1 F) ∧ sx_isNat (sx_arg2 F)) ∧
+    (rbe_LetSite E Ls P K S D I X (sx_bDivu (sx_arg1 F) (sx_arg2 F)) (sxd_op (sx_bDivu (sx_arg1 F) (sx_arg2 F))) B J ∧
+      ab_fits_op (sx_bDivu (sx_arg1 F) (sx_arg2 F)) Z D = sx_True) $;

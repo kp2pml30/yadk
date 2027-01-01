@@ -1,0 +1,15 @@
+import "raw-elf-loadpost.mm0";
+import "raw-elf-accessraw.mm0";
+import "raw-elf-quiet.mm0";
+
+--| Follow the matched read at u with z actions, retaining raw memory and history
+theorem rbe_loadChild (W E L Ls Z P S D X: class) (s g d e t n i j a k l o p y w z q: set) {u c b m h R K: set}:
+  $ ((P ⊆ rbe_Good W E L Ls Z ∧ rbe_node b S D j ∈ P) ∧
+    (rbe_Basis W E L Ls Z ∧ rbe_Raw W L s g d c t n i m h)) ∧
+    ((e = mz ∧ ((related (ym_step W L m) s u ∧
+      u = ym_state (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)) (ym_deps_set d (natv X) (ym_new n z)) c e
+        (bytes_cat t n w) (pAdd n z) b) ∧ (rbe_loadArgs m g a k l o p ∧ rbe_loadFx m d c a k l o p y w z))) ∧
+     ((abl_regsOk S ∧ (sx_isList sxt_Bind D ∧ abl_widths D (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)))) ∧
+      (abl_now (x_len E) E Ls (sx_arg1 S) (yb_set g (natv X) (pr (yb_bv (pMul u8 k)) y)) m R K ∧
+        (abl_set (x_len E) E Ls sx_Nil K ∧ (pNat q ∧ q = x_addr j))))) →
+    abl_go (x_len E) (rbe_Cut W E L Ls Z h) q R K $;

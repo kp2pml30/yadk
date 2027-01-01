@@ -1,0 +1,32 @@
+(define-library (backend baseline proof raw-elf-loaddecode)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend amd64-baseline proof tac) op-forms)
+		(only (backend object proof tac) fst snd same)
+		(only (bootstrap sx enc gen) sx-sym-ne)
+		(prefix (only (backend baseline proof raw-elf-letsite) F) backend/baseline/proof/raw-elf-letsite:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/raw-elf-loaddecode"))
+		(import-unit F backend/baseline/proof/raw-elf-letsite:F)
+
+		(theorem F pub rbe_replaceFit ((Z D F U class))
+			#"rbe_fit Z D F ∧ F = U → sx_isBOp U ∧ ab_fits_op U Z D = sx_True"
+			`(iand (mpbid (Lsyl sx_indCong anr) anll) (mEqTrd (opsSym (sxn_syl3 ab_fits_opEq anr ,same ,same)) anlr)))
+		(define (at-op tag)
+			(define (arm row)
+				(let ((head (string->symbol (string-append "b" (car row)))))
+					(if (eq? tag head) '(exp (anrd anr))
+						`(exp (sylc absurd (La1i ,(sx-sym-ne head tag)) (mEqTrd (opsSym anrl) (La1i sx_headNode)))))))
+			(let ((arms (map arm op-forms)))
+				`(Lmpd sx_isBOpInv ,(fold (λ (acc a) `(eord ,acc ,a)) (car arms) (cdr arms)))))
+		(theorem F rbe_loadTypes ((Y A class)) #"sx_isBOp (sx_bLoad Y A) → sx_isNat Y ∧ sx_isNat A"
+			(let ((args (at-op 'bLoad)))
+				`(iand (mpbid (Lsyl sx_indCong (La1i sx_arg1Node)) ,(fst args))
+					(mpbid (Lsyl sx_indCong (La1i sx_arg2Node)) ,(snd args)))))
+		(theorem F pub rbe_decodeLoad ((E Ls Z P K S D I X F V B J Y A T O class))
+			#"rbe_LetSite E Ls P K S D I X F V B J ∧ (rbe_fit Z D F ∧ ((F = sx_bLoad Y A ∧ V = ym_load (natv Y) (natv A) T O) ∧ (rbe_access A T ∧ ym_load_order O))) → (sx_isNat Y ∧ sx_isNat A) ∧ (rbe_LetSite E Ls P K S D I X (sx_bLoad Y A) (ym_load (natv Y) (natv A) T O) B J ∧ ab_fits_op (sx_bLoad Y A) Z D = sx_True)"
+			(let* ((eq (fst 'anrr)) (fit `(Lsyl rbe_replaceFit (iand anrl ,(fst eq)))))
+				`(iand (Lsyl rbe_loadTypes ,(fst fit)) (iand (mpbid (Lsyl rbe_siteEq ,eq) anl) ,(snd fit)))))
+	))
