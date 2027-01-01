@@ -1,0 +1,11 @@
+import "loop-end-derive.mm0";
+
+--| Each member of the program gives a label below N and its payload
+theorem lce_shape (O Y W N T: class) (w: set) {k v: set}:
+  $ br_program O Y W N T → w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below N k) $;
+theorem lce_range (O Y W N T: class) (b x: set):
+  $ br_program O Y W N T → pr b x ∈ W → word_below N b $;
+
+--| All those labels were marked by the derivation from the empty table
+theorem lce_payload (O Y W N T: class) (b x y: set):
+  $ br_program O Y W N T → pr b x ∈ W ∧ pr b y ∈ W → x = y $;
