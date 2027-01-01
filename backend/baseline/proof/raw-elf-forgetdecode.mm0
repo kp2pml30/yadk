@@ -1,0 +1,11 @@
+import "raw-elf-dosite.mm0";
+import "raw-elf-loaddecode.mm0";
+import "raw-elf-rowshape.mm0";
+
+--| The two names select the address and length of the write-back
+theorem rbe_decodeForget (E Ls Z P K S D I F V B J Y H: class):
+  $ rbe_DoSite E Ls P K S D I F V B J ∧ (rbe_fit Z D F ∧
+    (F = sx_bForget Y H ∧ V = ym_forget (natv Y) (natv H))) →
+    (sx_isNat Y ∧ sx_isNat H) ∧
+    (rbe_DoSite E Ls P K S D I (sx_bForget Y H) (ym_forget (natv Y) (natv H)) B J ∧
+      ab_fits_op (sx_bForget Y H) Z D = sx_True) $;
