@@ -1174,7 +1174,7 @@
 												(append (if (null? gs) '() (list (hyp 'b (back-of (procedure-of name) 'M 'Octets 'Changes))))
 													(append (if (null? needs) '() (list (hyp 'g (more-wff needs))))
 														(append (if (null? rows) '() (list (hyp 'rw (any-of row-wffs)))) (reverse tos))))))))))))
-				(list 'theorem theorem 'pub (assert-text "theorem" theorem binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st proof))) binders))))
+				(list 'theorem theorem (if (eq? says 'path) 'local 'pub) (assert-text "theorem" theorem binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st proof))) binders))))
 		(define (safe-block decls name) (block-theorem decls name "yv_" #false))
 		(define (kept-block decls name) (block-theorem decls name "yj_" (λ (mem to args) (ends-of name mem to args))))
 		# yt_BLOCK, on what is only read alone, needs nothing of `kept-more-of`

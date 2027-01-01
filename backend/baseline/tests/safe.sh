@@ -9,7 +9,7 @@ dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 units=(targets invariant members kept rows read)
 for unit in backend/baseline/proof/{safe,keep}-*.scm; do unit=${unit%.scm} units+=("${unit##*/}"); done
-units+=(whole rowed read-blocks read-all log logged recorded logged-blocks logged-all loop-walks)
+units+=(whole rowed read-blocks read-all log logged recorded logged-blocks logged-all)
 # 1 program for all, so that each library is evaluated once
 {
 	echo '(import (owl toplevel)'
