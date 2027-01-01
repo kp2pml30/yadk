@@ -1,0 +1,14 @@
+import "loop-jump.mm0";
+import "labels-branch.mm0";
+
+--| What the blocks from `first-arm` to `next` write for a branch that isn't fused. M is the memory in front of them and N that behind, `T` the record of the branch
+def lc_opens (M A T: class): class = $ union_class (ym_window (pAdd A blf_open) u8) (union_class (ym_window T blc_size_branch) (union_class (ym_window (pAdd A blf_pos) u8)
+  (union_class (ym_window (yp_field M A blf_pos) u10) empty_class))) $;
+--| The jump at `I`: its first 2 octets are in each file that fits, and the other 4 are a site for the number `G`
+def lc_jumps (N A H B C Z R I: class) (.e .l: set): wff = $ ∀ e ∀ l (lc_file N A H B C Z R e l → a64_at e (x_addr I) mz x_escape ∧ a64_at e (x_addr I) u1 cpu_x84) $;
+def lc_arm_sites (S H I G: class): class = $ adjoin_class S (pair (pAdd H (pAdd I u2)) (pair G mz)) $;
+def lc_opened (M N A H B C Z S T G I: class): wff = $
+  ((yi_memory N ∧ ya_same_but M N (lc_opens M A T)) ∧ (yp_field N A blf_open = pAdd T blc_size_branch ∧ yp_field N A blf_pos = pAdd H (pAdd I (Tb0 (Tb1 u1))))) ∧
+  (((yw_get N T = yp_field M A blf_change ∧ yw_get N (pAdd T blf_branch_gen) = yp_field M A blf_gen) ∧ (yw_get N (pAdd T blf_branch_quad) = pAdd H (pAdd I u2) ∧ yw_get N (pAdd T blf_branch_fused) = mz)) ∧
+    ((lc_saved N A T (Tb0 (Tb0 (Tb1 u1))) ∧ lc_jumps N A H B C Z (lc_arm_sites S H I G) I) ∧
+      (ll_state N A H B C (natv Z) (lc_arm_sites S H I G) ∧ lc_less N (lc_arm_sites S H I G) M S A H B C Z))) $;

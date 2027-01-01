@@ -145,7 +145,7 @@ That an op keeps it, from `go` with the record read (`lc_go`) to `next` in an op
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
 - **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body, `split` for a new open branch, whose record `fresh` has
 - **At `go` and `flush`, for all ops:** `go` has the invariant where the record is read, `lc_go`. `enter`: from `next` the run comes to `go`, where no comparison waits or the record is the branch on it, or to `flush`, where one waits, and `lc_go` holds there
-- **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`
+- **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`; `test`: the octets of the test of a branch, `branch-walk`: from the row of a branch that isn't fused to `first-arm`, `save`: the loop that puts the ring into the record of a branch, `jump`: the octets of its jump in each file that fits, `opened`: the record and the output behind the blocks from `first-arm` to `next`, without the compiler, `arm-walk`: the run through these blocks
 
 ## From `compile` to the 1st `next`
 
