@@ -113,6 +113,17 @@ behind `enter`, which refuses output that is longer than `longest`, and `ll_shor
 Taken as given: 8 octets at each site are mapped, also at the last one (4 behind the output); the item isn't in the output and not in the entry; the address of a block is below 2^32; and
 for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is said of paths that don't end**: `yk_until` is partial correctness
 
+## The arguments of a jump
+
+The way to a contract of `arguments` with the code of `bl_args`. In the middle of each loop the rest of that code is a function of the lists the loop has, so each round says: what was
+written, and behind it the rest, is the same as before. The contract itself isn't proved yet, nor any block of the procedure
+
+| Unit | |
+|---|---|
+| `args-lists` | The functions for the rest: `ag_first` and `ag_again` in `sort` and `sort-late`, `ag_pend` for `unkeep`, `ag_tally` for the table `reads`, `ag_at` for `moves` and `late`, each with its equations |
+| `args-steps` | 1 round of `sort`, `sort-late`, `keep` and `unkeep`, and the ends of the loops, on the lists |
+| `args-tally` | `ag_sum`: what `reads` holds while the moves are sorted. It changes as the code changes it, and it is 0 just where `bl_sort` does a move in its turn |
+
 ## From the input to the code
 
 `loop-state` has the invariant of the loop, `lc_next`: definitions only, nothing is proved of them yet. It says what holds at the start of `next` beside layer 1: the input that is left as a
