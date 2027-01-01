@@ -1,0 +1,16 @@
+import "regs-seats.mm0";
+import "start-arena.mm0";
+
+--| Written by `../tests/safe.sh`: with the tables as `ys_arena` says, the registers are in their order and no name has a place
+theorem ys_places_none (Q: wff) (M A: class) (m: $ Q → yi_memory M $)
+  (r: $ Q → ya_area M A blc_size_arena $)
+  (a: $ Q → pNat A $)
+  (g: $ Q → yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1)))))))))))))) = mz $)
+  (t: $ Q → yv_table M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u2)))))))))))))))) (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u4)))))))))))))))) mz $):
+  $ Q → rl_places M A sx_noPlace $;
+theorem ys_arena_none (Q: wff) (M A: class) (m: $ Q → yi_memory M $)
+  (r: $ Q → ya_area M A blc_size_arena $)
+  (h: $ Q → ys_arena M A $):
+  $ Q → rl_places M A sx_noPlace $;
+theorem ys_arena_ordered (Q: wff) (M A: class) (h: $ Q → ys_arena M A $):
+  $ Q → rl_order_ok M A $;

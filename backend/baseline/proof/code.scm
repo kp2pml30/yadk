@@ -837,8 +837,8 @@
   53 (2 3 4 5))))))))) (bJump 53 (2 3 4 5)))))))
 ("compile+1297" 53 ((bBv 64) (bBv 64) (bBv 64) (bBv 64)) (bLet 5 (bConst 64 1) (bLet 6 (bAdd 64 4 5) (bJump 49 (6 1 2 3)))))
 ("compile+1252" 54 ((bBv 64)) (bLet 2 (bConst 64 0) (bLet 3 (bConst 64 16) (bLet 4 (bConst 64 24) (bLet 5 (bConst 64 12520) (bLet 6 (bConst 64 80) (bLet 7 (bAdd
-  64 1 5) (bLet 8 (bLoad 7 8) (bLet 9 (bEq 8 2) (bBranch 9 (bJump 55 (1)) (bLet 10 (bAdd 64 1 4) (bDo (bStore 10 8 6) (bLet 11 (bAdd 64 10 3) (bDo (bStore 11 8
-  2) (bLet 12 (bAdd 64 1 3) (bDo (bStore 12 8 10) (bJump 92 (1))))))))))))))))))
+  64 1 4) (bLet 8 (bAdd 64 1 3) (bDo (bStore 8 8 7) (bLet 9 (bAdd 64 1 5) (bLet 10 (bLoad 9 8) (bLet 11 (bEq 10 2) (bBranch 11 (bJump 55 (1)) (bDo (bStore 7 8
+  6) (bLet 12 (bAdd 64 7 3) (bDo (bStore 12 8 2) (bJump 92 (1))))))))))))))))))
 ("next" 55 ((bBv 64)) (bLet 2 (bConst 64 192) (bLet 3 (bAdd 64 1 2) (bLet 4 (bLoad 3 8) (bLet 5 (bConst 64 200) (bLet 6 (bAdd 64 1 5) (bLet 7 (bEq 4 6) (bBranch
   7 (bLet 8 (bConst 64 8) (bLet 9 (bAdd 64 1 8) (bLet 10 (bLoad 9 8) (bLet 11 (bLoad 1 8) (bLet 12 (bEq 10 11) (bBranch 12 (bJump 106 (1)) (bJump 56 (1))))))))
   (bLet 8 (bConst 64 128) (bLet 9 (bSub 64 4 8) (bLet 10 (bAdd 64 1 2) (bDo (bStore 10 8 9) (bLet 11 (bLoad 9 8) (bLet 12 (bConst 64 184) (bLet 13 (bAdd 64 1

@@ -12,9 +12,10 @@
 		(only (backend baseline proof walk) term->text arena-parameters)
 		(only (backend baseline proof safe) replaced names-of)
 		(only (backend baseline proof shape-facts) shape-facts)
+		(only (backend baseline proof start-shape) start-shapes start-base)
 		(backend baseline proof formulas))
-	(export members of-run run-binder name-of parameters-of number-of-block name-with all-of any-of set-of sets as-sets variables-of arguments-of types-of ok-of parts-of block-name state-pair
-		theorem definitions parts-to-congr left reached groups-of tree-of placed joined-up member)
+	(export members start-members of-run run-binder name-of parameters-of number-of-block name-with all-of any-of set-of sets as-sets variables-of arguments-of types-of ok-of parts-of block-name state-pair
+		state-binders theorem definitions parts-to-congr left reached groups-of tree-of placed joined-up member)
 	(begin
 		(define str string-append)
 		(define text term->text)
@@ -27,20 +28,19 @@
 		# --Blocks: #(NAME PARAMETERS), where a parameter is (NUMBER NAME WIDTH), as the walks call them
 		(define blocks (fold (λ (ff b) (put ff (string->symbol (mm0-name (car b))) b)) empty compiler-blocks))
 		(define arena? (arena-parameters compiler-blocks))
-		(define members
-			(map
-				(λ (b)
-					(define block (get blocks (car b) #false))
-					(vector (car b) (zip (λ (i t) (list i (if (arena? (cadr block) i) 'A (name-with "X" i)) (cadr t))) (iota 1 1 (+ 1 (length (caddr block)))) (caddr block))))
-				shape-facts))
-		(define (number-of-block name) (cadr (get blocks name #false)))
+		(define (member-of b)
+			(define block (get blocks (start-base (car b)) #false))
+			(vector (car b) (zip (λ (i t) (list i (if (arena? (cadr block) i) 'A (name-with "X" i)) (cadr t))) (iota 1 1 (+ 1 (length (caddr block)))) (caddr block))))
+		(define members (map member-of shape-facts))
+		(define start-members (map member-of start-shapes)) # those from `compile` to the first `next`
+		(define (number-of-block name) (cadr (get blocks (start-base name) #false)))
 		(define (name-of b) (vector-ref b 0))
 		(define (parameters-of b) (vector-ref b 1))
 
 		# --Terms. The variables of a state, and what they are called as sets
 		(define set-of
 			(append '((M cv vm) (H cv vh) (Octets cv vg) (Changes cv vk))
-				(map (λ (i) (list (name-with "X" i) 'cv (name-with "v" i))) (iota 1 1 10))))
+				(map (λ (i) (list (name-with "X" i) 'cv (name-with "v" i))) (iota 1 1 12))))
 		(define (own-of b) (filter (λ (x) (not (eq? x 'A))) (map cadr (parameters-of b))))
 		(define (state-of b) (cons 'M (append run-names (append (ghost-words (name-of b)) (own-of b)))))
 		(define (variables-of b) (ilist 'M 'H (append (ghost-words (name-of b)) (own-of b))))
@@ -50,14 +50,14 @@
 			(define name (name-of b))
 			(define ps (parameters-of b))
 			(define p (procedure-of name))
-			(ilist '(yi_memory M) (state-term 'M)
+			(ilist '(yi_memory M) (state-at name 'M)
 				(append (if (null? (block-facts name)) '() (list (facts-term name 'M (ghost-words name) (names-of ps))))
 					(append (if p (list (back-of p)) '()) (map (λ (x) (list 'yb_bits (num (caddr x)) (cadr x))) ps)))))
 		(define (listed xs) (list 'sxd_from1 (foldr (λ (x r) (list 'sxd_cons x r)) '(mz) xs)))
 		(define (types-of b) (listed (map (λ (x) (list 'yb_bv (num (caddr x)))) (parameters-of b))))
 		(define (arguments-of b) (listed (map (λ (x) (list 'pr (list 'yb_bv (num (caddr x))) (cadr x))) (parameters-of b))))
 		(define (state-pair b) (list 'pair (arguments-of b) '(pair M H)))
-		(define (block-name b) (list (name-with "bln_" (name-of b))))
+		(define (block-name b) (list (name-with "bln_" (start-base (name-of b)))))
 		(define (sets xs) (map (λ (x) (caddr (assq x set-of))) xs))
 		(define (as-sets t) (replaced t set-of))
 		(define (of-run name . xs) (ilist name 'L (append run-names xs)))
