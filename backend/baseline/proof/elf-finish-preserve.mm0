@@ -1,0 +1,7 @@
+import "elf-finish-exits.mm0";
+import "regs-calls.mm0";
+
+--| The two size words do not overlap any fixed header field
+theorem ef_preserve (M B Out N: class):
+  $ ((yi_memory M ∧ ya_area M Out N) ∧ ¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) ∧
+    (ef_header M Out ∧ ef_patch M B Out N) → ef_header B Out $;

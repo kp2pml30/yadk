@@ -1,0 +1,11 @@
+import "elf-finish-patch.mm0";
+import "elf-finish-stdout.mm0";
+import "walk-control.mm0";
+
+--| With no pending entry the sink refuses a long file or drains the patched file
+theorem ef_sink_finish (P L M H A In Stop Blocks Count Opens Opens_end Out End Source: class)
+  (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (m: $ is_set M $) (h: $ is_set H $):
+  $ yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source ∧
+    (yw_get M (pAdd A blf_entry_count) = mz ∧ ef_header M Out) →
+    pair bln_sink_finish (pair (yp_1 A) (pair M H)) ∈
+      yk_until P L yk_all (ef_exits M H Out (yw_sub u40 (yw_get M (pAdd A blf_pos)) Out)) empty_class $;

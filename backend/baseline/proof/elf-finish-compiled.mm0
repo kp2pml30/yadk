@@ -1,0 +1,6 @@
+import "elf-finish-drain.mm0";
+
+--| Compiled reloads Pos and Out before it starts drain
+theorem ef_compiled (P L M H A Pos Out: class) (m: set) (has: $ blb_has P $) (links: $ yw_links P L $) (h: $ is_set H $):
+  $ ef_buffer M m A Out (yw_sub u40 Pos Out) ∧ ya_word m (pAdd A blf_pos) u8 Pos →
+    pair bln_compiled (pair (yp_1 A) (pair m H)) ∈ yk_until P L yk_all (ef_exits M H Out (yw_sub u40 Pos Out)) empty_class $;

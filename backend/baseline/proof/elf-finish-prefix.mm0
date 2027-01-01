@@ -1,0 +1,14 @@
+import "elf-finish-advance.mm0";
+import "elf-finish-slices.mm0";
+import "../../amd64-bootstrap/proof/sx/bcat.mm0";
+
+theorem ef_prefix_seq (X N I: class):
+  $ bytes_seq X N ∧ (pNat I ∧ ¬ paLT N I) → bytes_seq (seq_take X I) I $;
+
+--| Only the first R octets of the request join the stdout prefix
+theorem ef_prefix_append (A X N I R: class):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ef_advance N I R) ∧ x_seq A →
+    io_cat (io_cat A (seq_take X I)) (seq_take (ef_suffix X N I) R) = io_cat A (seq_take X (pAdd I R)) $;
+theorem ef_prefix_out (H A X N I R: class):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ef_advance N I R) ∧ (x_seq A ∧ ef_out H (io_cat A (seq_take X I))) →
+    ef_out (pr (linux_amd64_writeEvent u1 (ef_suffix X N I) R) H) (io_cat A (seq_take X (pAdd I R))) $;

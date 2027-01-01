@@ -1,0 +1,12 @@
+import "elf-finish-preserve.mm0";
+import "elf-finish-room.mm0";
+import "elf-finish-compiled.mm0";
+
+--| The mapped slice after the two stores is the file that drain writes
+theorem ef_patch_ready (M B Out N: class):
+  $ ((yi_memory M ∧ ya_area M Out N) ∧ (¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) ∧ paLT N blc_most)) ∧
+    (ef_header M Out ∧ ef_patch M B Out N) → ef_ready M B Out N $;
+theorem ef_patched (P L M H A Blocks Out End Pos: class) (m: set) (has: $ blb_has P $) (links: $ yw_links P L $) (h: $ is_set H $):
+  $ ((ef_layout M A Blocks Out End Pos ∧ ef_header M Out) ∧ paLT (yw_sub u40 Pos Out) blc_most) ∧
+    ef_patch M m Out (yw_sub u40 Pos Out) →
+    pair bln_compiled (pair (yp_1 A) (pair m H)) ∈ yk_until P L yk_all (ef_exits M H Out (yw_sub u40 Pos Out)) empty_class $;

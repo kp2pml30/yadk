@@ -1,0 +1,21 @@
+import "start-keeps.mm0";
+import "safe-next.mm0";
+
+--| Refusal and its digits loop have no other continuation than exit 1
+def ef_group_0 (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class): wff = $
+  yr_is_refused L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨
+  (yr_is_digits L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨
+   yr_is_refused_18 L A In Stop Blocks Count Opens Opens_end Out End Source B Z) $;
+def ef_refusing (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class): wff = $
+  ef_group_0 L A In Stop Blocks Count Opens Opens_end Out End Source B Z $;
+def ef_W (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .y: set): class = $
+  relationClass x y (ef_refusing L A In Stop Blocks Count Opens Opens_end Out End Source x y) $;
+
+theorem ef_at_refused (Q: wff) (L A In Stop Blocks Count Opens Opens_end Out End Source M H X2: class) (m: $ is_set M $)
+  (h: $ is_set H $)
+  (k: $ Q → yi_memory M ∧ (yv_state M A In Stop Blocks Count Opens Opens_end Out End Source ∧ (yb_bits u40 A ∧ yb_bits u40 X2)) $):
+  $ Q → pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X2) mz))) (pair M H)) ∈ ef_W L A In Stop Blocks Count Opens Opens_end Out End Source $;
+theorem ef_refusal (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (ef_W L A In Stop Blocks Count Opens Opens_end Out End Source)
+    (ef_W L A In Stop Blocks Count Opens Opens_end Out End Source) ys_refused $;

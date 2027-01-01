@@ -1,0 +1,5 @@
+import "elf-finish-log.mm0";
+import "start-memory.mm0";
+
+--| Reads from stdin leave stdout empty, and the accumulated length is a natural
+theorem ef_reads (N D: class) (h: set): $ ys_reads mz N D h → pNat N ∧ ef_out h mz $;

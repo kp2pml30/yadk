@@ -1,0 +1,14 @@
+import "members.mm0";
+import "start-entry.mm0";
+import "regs-calls.mm0";
+
+--| The output lies in the mapped piece after the arena
+def ef_layout (M A Blocks Out End Pos: class): wff = $
+  ((yi_memory M ∧ ya_area M A blc_size_arena) ∧ (ya_word M (pAdd A blf_pos) u8 Pos ∧ ya_word M (pAdd A blf_out) u8 Out)) ∧
+  ((yv_piece M Blocks End ∧ (¬ paLT Out Blocks ∧ ¬ paLT Out (pAdd A blc_size_arena))) ∧
+    (¬ paLT Pos (pAdd Out (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2))))))) ∧ ¬ paLT End Pos)) $;
+theorem ef_layout_of (L M A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source →
+    ef_layout M A Blocks Out End (yw_get M (pAdd A blf_pos)) $;
+theorem ef_entry_zero (M A: class):
+  $ (yi_memory M ∧ ya_area M A blc_size_arena) ∧ yw_get M (pAdd A blf_entry_count) = mz → ya_word M (pAdd A blf_entry_count) u8 mz $;

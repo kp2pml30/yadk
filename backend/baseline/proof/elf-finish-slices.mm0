@@ -1,0 +1,11 @@
+import "octets.mm0";
+import "elf-finish-log.mm0";
+
+--| Inside the outer bounds, a second slice just advances the base
+theorem ef_slice_slice (M A N I K: class):
+  $ pNat A ∧ ((pNat I ∧ pNat K) ∧ (pNat N ∧ ¬ paLT N (pAdd I K))) →
+    bytes_slice (bytes_slice M A N) I K = bytes_slice M (pAdd A I) K $;
+theorem ef_take_slice (M A N K: class):
+  $ (pNat A ∧ pNat N) ∧ (pNat K ∧ ¬ paLT N K) → seq_take (bytes_slice M A N) K = bytes_slice M A K $;
+theorem ef_take_zero (X: class): $ seq_take X mz = mz $;
+theorem ef_take_all (X N: class): $ bytes_seq X N → seq_take X N = X $;

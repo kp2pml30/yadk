@@ -1,0 +1,11 @@
+import "elf-finish-cursor.mm0";
+import "elf-finish-until.mm0";
+
+--| Writes preserve the patched memory and the output address in the arena
+def ef_buffer (M B A Out N: class): wff = $
+  (ef_ready M B Out N ∧ ya_area B Out N) ∧ (ya_area B A blc_size_arena ∧ ya_word B (pAdd A blf_out) u8 Out) $;
+theorem ef_drain_closed (P L M H A Out N: class) (m: set) (has: $ blb_has P $) (links: $ yw_links P L $):
+  $ ef_buffer M m A Out N → ef_loop m H A Out N ⊆ yk_until P L yk_all (ef_exits M H Out N) empty_class $;
+theorem ef_drain (P L M H A Out N: class) (m: set) (has: $ blb_has P $) (links: $ yw_links P L $) (h: $ is_set H $):
+  $ ef_buffer M m A Out N → pair bln_drain (pair (rl_3 mz A N) (pair m H)) ∈
+    yk_until P L yk_all (ef_exits M H Out N) empty_class $;
