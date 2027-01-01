@@ -12,7 +12,7 @@
 		(only (model amd64 mem sem) bkM-nat)
 		(only (backend baseline proof regs-adds) rule stated-as)
 		(prefix (only (backend baseline proof loop-let) F) backend/baseline/proof/loop-let:))
-	(export F)
+	(export F arm one-arm one same-parts less more put-seven)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-fork"))
 		(import-unit F backend/baseline/proof/loop-let:F)

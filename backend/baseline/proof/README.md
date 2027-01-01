@@ -139,7 +139,7 @@ so far, all blocks that were seen have their `rbe_row`, if what is still to be w
 That an op keeps it, from `go` with the record read (`lc_go`) to `next` in an open body when no comparison waits, is `lc_const`, `lc_add`, `lc_sub`, `lc_and`, `lc_or` and `lc_exit`, in the form `ob_to` with `ob_K` for its class. Their premises
 `lc_layer` and `keeps` are `ob_layer` and `ob_layer_keeps`. The units `loop-*`, each with its theorems in its first lines:
 
-- **The form without the compiler:** `open`, `read`, `octets`; `fork`: the open statement where a body splits in 2 arms, and where the 2nd one starts
+- **The form without the compiler:** `open`, `read`, `octets`; `fork`: the open statement where a body splits in 2 arms, and where the 2nd one starts; `arms`: what `lc_rest` says of the open branches, with 1 more or the last one less
 - **From `next` to a row, for all ops:** `to`, `inside`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`
 - **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
 - **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
