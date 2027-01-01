@@ -1,0 +1,10 @@
+import "../../../model/yair/link/env.mm0";
+import "../../../bootstrap/sx-compiler/decode/nat/pow.mm0";
+import "../../amd64-baseline/proof/opnames.mm0";
+import "loop-ops.mm0";
+
+--| The SX forms of the ops, and the types that their values have
+theorem lc_form_const (W L Ls Z D N K: class) {d: set}: $ (sx_isNat N ∧ sx_isNat K) ∧ yb_bits (natv N) (natv K) → rbe_letOp W L Ls Z D (sx_bConst N K) (yb_const (natv N) (natv K)) $;
+theorem lc_types_let (G N W X: class) {n t s: set}: $ (rbe_name N ∧ sx_isNat W) ∧ lc_types G X → lc_types (yb_set G (natv N) (yb_bv (natv W))) (sx_Cons (sx_bind N W) X) $;
+theorem lc_width_const (N K D: class): $ ab_ty (sx_bConst N K) D = N $;
+theorem lc_after_const (S X N K: class): $ bl_op S (sx_bConst N K) = sx_Nil ∧ bl_after S X (sx_bConst N K) = bl_set S X (sx_pConst K) $;

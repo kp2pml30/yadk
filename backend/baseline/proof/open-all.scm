@@ -1,0 +1,143 @@
+# `ob_safe`: from each state of `yr_R`, `yj_J1`, `yj_J2` and `ob_K` nothing is stuck or undefined, and the compiler goes only to states of the first 3.
+# `ob_program`: so the program is safe if the class `N`, which the loop has at `next`, comes back, and only states of `ob_K` are in between
+(define-library (backend baseline proof open-all)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(only (backend baseline proof walk) term->text)
+		(only (backend baseline proof formulas) add-decls decls-text run-names)
+		(rename (only (backend baseline proof states) theorem name-with name-of members groups-of joined-up sets as-sets variables-of ok-of state-pair) (theorem named))
+		(only (backend baseline proof members) proved-groups)
+		(only (backend baseline proof log) lemma definition)
+		(only (backend baseline proof read) in-J1)
+		(only (backend baseline proof logged) in-J2)
+		(only (backend baseline proof open-blocks) in-K)
+		(prefix (only (backend baseline proof logged-all) F) backend/baseline/proof/logged-all:)
+		(prefix (only (backend baseline proof open-blocks) F) backend/baseline/proof/open-blocks:))
+	(export F mm0)
+	(begin
+		(define F (unit "backend/baseline/proof/open-all"))
+		(import-unit F backend/baseline/proof/logged-all:F)
+		(import-unit F backend/baseline/proof/open-blocks:F)
+		(define str string-append)
+		(define text term->text)
+		(define run-of (foldr (λ (x r) (str " " (symbol->string x) r)) "" run-names))
+		(define (of-run name) (str "(" name run-of ")"))
+
+		# --Each block is in 1 of the classes, or it is `to_a_page`
+		(define (blocks names) (filter (λ (b) (memq (name-of b) names)) members))
+		(define trees # #(TOP GROUPS), as the units have them
+			(list (cons 'yr_done proved-groups) (cons 'yr_rowed (groups-of "yr_rows_" (blocks '(go finish_34)))) (cons 'yr_recorded (groups-of "yr_records_" (blocks '(second_arm undo sink_arm restore))))
+				(cons 'ob_opened (groups-of "ob_open_" (blocks '(resolve sink_block_246 free_43))))))
+		(define (at name b z) (str (symbol->string name) " L" run-of " " b " " z))
+		(define (placed b z) (str "((" (at 'yr_done b z) " ∨ " (at 'yr_rowed b z) ") ∨ (" (at 'yr_recorded b z) " ∨ " (at 'ob_opened b z) ")) ∨ ob_beyond " b))
+		(define run (append run-names '(class)))
+		(define (term name) (ilist name 'L (append run-names '(B Z))))
+		(define (has b)
+			(define is (term (name-with "yr_is_" (name-of b))))
+			(define tree (find (λ (t) (find (λ (g) (memq b (cdr g))) (cdr t))) trees))
+			(define statement (str (text is) " → " (placed "B" "Z")))
+			(named (name-with "ob_has_" (name-of b)) 'local (list (cons 'L (append run-names '(B Z class)))) statement
+				(cons ':steps
+					(if tree
+						(let ((group (term (car (find (λ (g) (memq b (cdr g))) (cdr tree))))) (top (term (car tree))))
+							(list (list 'a (str (text is) " → " (text group)) (list 'by 'taut group)) (list 'b (str (text group) " → " (text top)) (list 'by 'taut top)) '(by taut a b)))
+						(let ((vars (sets (variables-of b))) (n (str "bln_" (symbol->string (name-of b)))))
+							(list
+								(list 'a (str (text is) " → B = " n " ∧ " (foldr (λ (v r) (str "∃ " (symbol->string v) " " r)) "" vars) "(" (text (list 'wa (list 'wceq 'Z (as-sets (state-pair b))) (as-sets (ok-of b)))) ")") 'Lid)
+								'(b "B = bln_to_a_page → ob_beyond B" (by taut (ob_beyond B)))
+								'(by taut a b)))))))
+		(define F (add-decls F (foldr (λ (b r) (cons (has b) r)) '() members)))
+		(define F (add-decls F (joined-up 'ob_has (list (cons 'L (append run-names '(B Z class)))) '() (cdr (term 'x)) (placed "B" "Z") 'yr_any (groups-of "yr_group_" members))))
+
+		# --The classes
+		(define J1 (car in-J1))
+		(define J2 (car in-J2))
+		(define K (car in-K))
+		(define R (of-run "yr_R L J"))
+		(define D (of-run "yr_D L"))
+		(define E (of-run "yr_E L"))
+		(define G (of-run "yr_G L"))
+		(define O (of-run "ob_G L"))
+		(define (both a b) (str "(inter_class " a " " b ")"))
+		(define (either a b) (str "(union_class " a " " b ")"))
+		(define RJ1 (both R J1))
+		(define to (both RJ1 J2)) # the states of layer 1
+		(define kept (either (either D E) G))
+		(define from-kept (both kept (both J1 J2)))
+		(define from-open (both O (both J1 (both J2 K))))
+		(define source (both to K))
+		(define beyond "ob_only_beyond J")
+		(define classes (cons 'P (cons 'L (cons 'J run))))
+		(define (safe w i) (str "yk_safe P L " w " " i " yg_all"))
+		(define (in b z c) (str "pair " b " " z " ∈ " c))
+		(define (where b z) (str "((" (in b z D) " ∨ " (in b z E) ") ∨ (" (in b z G) " ∨ " (in b z O) ")) ∨ ob_beyond " b))
+		(define F
+			(add-decls F
+				(list
+					(definition 'ob_only_beyond '(J) '(q z) "∀ q ∀ z (pair q z ∈ J → ob_beyond q)")
+					(lemma 'ob_R_out0 'local (list (append '(L J) run) '(b s set) '(bound q z set)) (str "(" beyond ") → " (in "b" "s" R) " → " (where "b" "s"))
+						(list 'r (str (in "b" "s" R) " ↔ " (at 'yr_any "b" "s") " ∨ pair b s ∈ J") 'yr_R_is)
+						(list 'i (str "(" beyond ") → ∀ q ∀ z (pair q z ∈ J → ob_beyond q)") 'Lid) (list 'j (str "(" beyond ") → pair b s ∈ J → ob_beyond b") '(by inst i b s))
+						(list 'h (str (at 'yr_any "b" "s") " → " (placed "b" "s")) 'ob_has_yr_any)
+						(list 'd (str (in "b" "s" D) " ↔ " (at 'yr_done "b" "s")) 'yr_D_is) (list 'e (str (in "b" "s" E) " ↔ " (at 'yr_rowed "b" "s")) 'yr_E_is)
+						(list 'g (str (in "b" "s" G) " ↔ " (at 'yr_recorded "b" "s")) 'yr_G_is) (list 'o (str (in "b" "s" O) " ↔ " (at 'ob_opened "b" "s")) 'ob_G_is)
+						'(by taut r j h d e g o))
+					(lemma 'ob_R_out 'local (list (append '(L J) (append run-names '(Z class))) '(b set) '(bound s p q set) '(z "is_set Z")) (str "(" beyond ") → " (in "b" "Z" R) " → " (where "b" "Z"))
+						(list 'a (str "(" beyond ") → " (in "b" "s" R) " → " (where "b" "s")) '(!! ob_R_out0 p q))
+						(list 'c (str "s = Z → ((" (in "b" "s" R) " → " (where "b" "s") ") ↔ (" (in "b" "Z" R) " → " (where "b" "Z") "))") '(by congr))
+						(list 'k (str "s = Z → (" beyond ") → " (in "b" "Z" R) " → " (where "b" "Z")) '(by taut a c)) '(ax_mp z (!! yi_val0 s k))))))
+
+		# --All of them
+		(define w "(pair a (pair m h))")
+		(define (x c) (in "b" w c))
+		(define block "pr b (pr (yb_types a) k) ∈ P")
+		(define (goes i) (str "yi_body P L " i " yg_all a k m h"))
+		(define (out name c d) (list name (str (x (both c d)) " → " (x c) " ∧ " (x d)) '(yk_out_both ym_pair_set)))
+		(define (into name c d) (list name (str (x c) " ∧ " (x d) " → " (x (both c d))) '(ys_in_both ym_pair_set anl anr)))
+		(define (joins name c d) (list name (str (x c) " ∨ " (x d) " → " (x (either c d))) '(ys_in_or ym_pair_set)))
+		(define has '((has "blb_has P") (links "yw_links P L ∧ yw_alone L")))
+		(define more (append has (list '(rows "yj_rows L Source A") '(rest "yj_rest J") (list 'beyond beyond))))
+		(define F
+			(add-decls F
+				(list
+					(apply lemma (append (list 'ob_keeps 'pub (cons classes has) (safe from-open to))
+						(list (list 'a (safe from-open RJ1) '(yk_safe_with (yr_keeps_opened has links) (yj_keeps_opened has links))) '(yk_safe_with a (yh_keeps_opened has links)))))
+					(lemma 'ob_safe0 'local (append (list classes '(bound b k a m h s p q set)) more) (safe source to)
+						(list 'kept (safe from-kept to) '(yh_keeps_all has links rows rest)) (list 'open (safe from-open to) '(ob_keeps has links))
+						(list 'u1 (str (safe from-kept to) " → " block " ∧ " (x from-kept) " → " (goes to)) 'yk_safe_at) (list 'u2 (str (safe from-open to) " → " block " ∧ " (x from-open) " → " (goes to)) 'yk_safe_at)
+						(out 'o1 to K) (out 'o2 RJ1 J2) (out 'o3 R J1)
+						(list 'r (str "(" beyond ") → " (x R) " → " (where "b" w)) '(!! ob_R_out s p q ym_pair_set))
+						(list 'n (str (x K) " → ob_needs b a m A Out End") 'ob_K_on) '(nb "ob_needs b a m A Out End → ¬ ob_beyond b" anl)
+						(joins 'j1 D E) (joins 'j2 (either D E) G) (into 'i1 J1 J2) (into 'i2 kept (both J1 J2)) (into 'i3 J2 K) (into 'i4 J1 (both J2 K)) (into 'i5 O (both J1 (both J2 K)))
+						(list 'c1 (str (x source) " → (" (x from-kept) " ∨ " (x from-open) ")") '(by taut beyond o1 o2 o3 r n nb j1 j2 i1 i2 i3 i4 i5))
+						(list 'c (str "mz = mz → " block " ∧ " (x source) " → " (goes to)) '(by taut c1 u1 u2 kept open))
+						(list 'd (str "mz = mz → " (safe source to)) '(!! yk_safe_of b k a m h c)) '(ax_mp mEqId d))
+					(lemma 'ob_safe 'pub (cons classes more) (safe source to) '(!! ob_safe0 b k a m h s p q has links rows rest beyond)))))
+
+		# --The program
+		(define Kc K)
+		(define U (str "(yk_until P L I X N)"))
+		(define exits "(inter_class yg_all X)")
+		(define binders (append (list (append '(P L J I N X) run)) (append more (list (list 'inner (str "I ⊆ " Kc)) (list 'here (str "N ⊆ " Kc)) (list 'part (str "yk_part P L " (both to "N") " " U " X"))))))
+		(define (member-of c) (str "x ∈ " c))
+		(define F
+			(add-decls F
+				(list
+					(lemma 'ob_until_in 'local (list '(P L I N X K S class) '(bound x set) '(inner "I ⊆ K") '(here "N ⊆ K")) (str (both "S" U) " ⊆ (inter_class S K)")
+						(list 'a (str (member-of (both "S" U)) " ↔ x ∈ S ∧ " (member-of U)) 'in_inter) (list 'b (str (member-of "(inter_class S K)") " ↔ x ∈ S ∧ x ∈ K") 'in_inter)
+						(list 'u (str U " ⊆ union_class I N") 'yk_until_in) (list 'c (str U " ⊆ union_class I N → " (member-of U) " → x ∈ union_class I N") 'sub_mem)
+						'(d "x ∈ union_class I N ↔ x ∈ I ∨ x ∈ N" in_union) '(e "I ⊆ K → x ∈ I → x ∈ K" sub_mem) '(f "N ⊆ K → x ∈ N → x ∈ K" sub_mem)
+						(list 'g (str (member-of (both "S" U)) " → " (member-of "(inter_class S K)")) '(by taut a b u c d e f inner here)) '(!! ax_gen x g))
+					(lemma 'ob_program0 'local (cons (car binders) (cons '(bound x set) (cdr binders))) (str "yi_program P L " (both to U) " " exits)
+						(list 'p (str "yk_part P L " (both to "N") " " U " X → yk_part P L " (both to U) " " U " X") 'yk_until_part)
+						(list 's (safe source to) '(ob_safe has links rows rest beyond)) (list 'i (str (both to U) " ⊆ " source) '(!! ob_until_in x inner here))
+						(list 'f (safe (both to U) to) '(yk_safe_fewer s i))
+						(list 'j (str (safe (both to U) to) " ∧ yk_part P L " (both to U) " " U " X → yk_safe P L " (both to U) " " (both to U) " " exits) 'yk_safe_both)
+						(list 'is (str "yi_program P L " (both to U) " " exits " ↔ yk_safe P L " (both to U) " " (both to U) " " exits) 'yk_safe_program)
+						'(by taut p f j is part))
+					(lemma 'ob_program 'pub binders (str "yi_program P L " (both to U) " " exits) '(!! ob_program0 x has links rows rest beyond inner here part)))))
+		(define mm0
+			(decls-text F '("logged-all.mm0" "open-blocks.mm0")
+				"Written by `../tests/safe.sh`: all blocks but those for images and floats, as 1 theorem, and the program, if the loop comes back to a class `N` by way of states of `I`"))
+))

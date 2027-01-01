@@ -1,0 +1,15 @@
+import "loop-writes.mm0";
+
+--| What holds of a piece of a row that went from the memory `M` with the sites `S` to `N` with `R`. It is so for 2 of them one after the other, too
+def lc_gone (M N A C U J Z K H B S R: class): wff = $ (lc_calm M N A C U Z K ∧ lc_past M N A J) ∧
+  (ll_state N A H B C (natv Z) R ∧ ll_less N (yp_field N A blf_pos) R M (yp_field M A blf_pos) S H B C (natv Z)) $;
+--| What the steps of a row want of a memory: layer 1 gives it at each block, and the output of a step keeps it
+def lc_fit (M A In Stop C Z U J H End K B S: class): wff = $
+  ((yi_memory M ∧ yb_bits u40 A) ∧ (((pNat A ∧ (pNat In ∧ (pNat Stop ∧ (pNat C ∧ pNat (natv Z))))) ∧
+    ((pNat U ∧ (pNat J ∧ (pNat H ∧ (pNat End ∧ (pNat (yp_field M A blf_change) ∧ pNat (yp_field M A blf_pos)))))) ∧
+      ((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) u8))) ∧ ((¬ paLT (yp_field M A blf_change) J ∧ ¬ paLT H (yp_field M A blf_change)) ∧
+        ((¬ paLT J (yp_field M A blf_open) ∧ ¬ paLT End (pAdd H u40)) ∧ ((¬ paLT (yp_field M A blf_pos) (pAdd H u40) ∧ ¬ paLT End (yp_field M A blf_pos)) ∧
+          ((yp_field M A blf_opens = U ∧ (yp_field M A blf_out = H ∧ yp_field M A blf_blocks = C)) ∧
+            (yl_div blc_size_change J (yp_field M A blf_change) ∧ (pNat (yp_field M A blf_last_block) ∧ ¬ paLT J U))))))))) ∧
+    (yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C End))) ∧
+  ((yp_field M A blf_open = lc_record_at U K ∧ pNat K) ∧ ll_state M A H B C (natv Z) S) $;

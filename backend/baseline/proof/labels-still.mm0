@@ -1,0 +1,28 @@
+import "labels-emit.mm0";
+
+--| What writes that have nothing to do with labels leave alone: 3 fields of the arena, the `Z` entries at `C`, and the output from `O` to `P`
+def ll_keep (A C Z O P: class) (.a: set): class = $ {a | (a ∈ ym_window (pAdd A blf_out) u8 ∨ (a ∈ ym_window (pAdd A blf_bias) u8 ∨ a ∈ ym_window (pAdd A blf_blocks) u8)) ∨
+  ((¬ paLT a C ∧ paLT a (pAdd C (pMul Z u8))) ∨ (¬ paLT a O ∧ paLT a P))} $;
+def ll_spared (A C Z O P W: class) (.a: set): wff = $ ∀ a (a ∈ W → ¬ a ∈ ll_keep A C Z O P) $;
+theorem ll_spared_none (Q: wff) (A C Z O P: class): $ Q → ll_spared A C Z O P empty_class $;
+theorem ll_spared_and (Q: wff) (A C Z O P V W: class) (h: $ Q → ll_spared A C Z O P V $) (r: $ Q → ll_spared A C Z O P W $): $ Q → ll_spared A C Z O P (union_class V W) $;
+--| A window in the arena, one behind the start of the entries, and one behind the output
+theorem ll_spared_field (Q: wff) (A C Z O P R F K G: class) {a i j: set} (nk: $ pNat F ∧ pNat K $) (fe: $ pAdd F K = G $) (fl: $ ¬ paLT blc_size_arena G $) (ly: $ Q → ll_lay A C Z O R $) (np: $ Q → pNat P $)
+  (f1: $ Q → ya_apart (pAdd A F) K (pAdd A blf_out) u8 $) (f2: $ Q → ya_apart (pAdd A F) K (pAdd A blf_bias) u8 $) (f3: $ Q → ya_apart (pAdd A F) K (pAdd A blf_blocks) u8 $):
+  $ Q → ll_spared A C Z O P (ym_window (pAdd A F) K) $;
+theorem ll_spared_high (Q: wff) (A C Z Y O P R X K: class) (nk: $ pNat K $) (ly: $ Q → ll_lay A C Y O R $) (nz: $ Q → pNat Z ∧ pNat P $) (nx: $ Q → pNat X $) (xc: $ Q → ¬ paLT X C $)
+  (c: $ Q → ¬ paLT C (pAdd X K) ∨ ¬ paLT X (pAdd C (pMul Z u8)) $) (o: $ Q → ¬ paLT O (pAdd X K) ∨ ¬ paLT X P $): $ Q → ll_spared A C Z O P (ym_window X K) $;
+theorem ll_spared_above (Q: wff) (A C Z O P R X K: class) (nk: $ pNat K $) (ly: $ Q → ll_lay A C Z O R $) (np: $ Q → pNat P $) (nx: $ Q → pNat X $) (xo: $ Q → ¬ paLT X O $)
+  (xp: $ Q → ¬ paLT X P $): $ Q → ll_spared A C Z O P (ym_window X K) $;
+theorem ll_spared_between (Q: wff) (A C Z O P R X K: class) (nk: $ pNat K $) (ly: $ Q → ll_lay A C Z O R $) (np: $ Q → pNat P $) (nx: $ Q → pNat X $)
+  (xc: $ Q → ¬ paLT X (pAdd C (pMul Z u8)) $) (xo: $ Q → ¬ paLT O (pAdd X K) $): $ Q → ll_spared A C Z O P (ym_window X K) $;
+--| What stays then
+theorem ll_still_ground (Q: wff) (M N A O B C Z W I J K: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (g0: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)
+  (s: $ Q → ya_same_but M N W $) (w: $ Q → ll_spared A C I J K W $) (nn: $ Q → pNat (yp_field N A blf_pos) $) (le: $ Q → ¬ paLT (yp_field N A blf_pos) (yp_field M A blf_pos) $):
+  $ Q → ll_ground N A O B C Z $;
+theorem ll_still_entry (Q: wff) (M N A O B C Z W J K X: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (g0: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)
+  (s: $ Q → ya_same_but M N W $) (w: $ Q → ll_spared A C Z J K W $) (x: $ Q → pNat X ∧ paLT X Z $): $ Q → ll_entry N C X = ll_entry M C X $;
+theorem ll_still (Q: wff) (M N A O B C Z W S: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (g0: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)
+  (s: $ Q → ya_same_but M N W $) (w: $ Q → ll_spared A C Z O (yp_field M A blf_pos) W $) (nn: $ Q → pNat (yp_field N A blf_pos) $) (le: $ Q → ¬ paLT (yp_field N A blf_pos) (yp_field M A blf_pos) $)
+  (st: $ Q → ll_state M A O B C Z S $) (st2: $ Q → ll_near O (yp_field N A blf_pos) $):
+  $ Q → ll_state N A O B C Z S ∧ ll_less N (yp_field N A blf_pos) S M (yp_field M A blf_pos) S O B C Z $;

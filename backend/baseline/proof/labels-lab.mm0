@@ -1,0 +1,19 @@
+import "labels-calls.mm0";
+import "../../amd64-baseline/proof/like.mm0";
+
+--| Holes for `rl_label_post`: the last 4 octets of the output of a memory
+def ll_last (A: class) (.a .n: set): class = $ relationClass a n (pNat a ∧ (paLT a (yp_field n A blf_pos) ∧ ¬ paLT (pAdd a u4) (yp_field n A blf_pos))) $;
+--| The memories where those octets are for the block `L`, with `K`, and what else was left of `M`
+def ll_labelled (M A O B C Z S L K: class) (.n .s .i: set): class = $ {n | ll_ground n A O B C Z ∧ (ll_near O (yp_field n A blf_pos) →
+  ∃ s ∃ i ((ll_state n A O B C Z s ∧ ll_less n (yp_field n A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧
+    (S ⊆ s ∧ (pAdd i u4 = yp_field n A blf_pos ∧ ll_has n (yp_field n A blf_pos) s O B C Z i L K))))} $;
+--| What `emit-label` writes beside the output
+def ll_entry_window (C X: class): class = $ ym_window (pAdd C (pMul (natv X) u8)) u8 $;
+theorem ll_entry_outer (Q: wff) (M A O B C Z X I: class) (n: $ pNat I $) (m: $ Q → yi_memory M $) (g0: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)
+  (x: $ Q → sx_isNat X ∧ paLT (natv X) Z $): $ Q → ll_entry_window C X ⊆ rl_outer A ∧ ya_out (ll_entry_window C X) (yp_field M A blf_pos) I $;
+--| The hypothesis `lab` of `rl_does_fetch`, `rl_does_move` and `rl_does_alu`
+theorem ll_lab (D: wff) (P L E N H M A O B C Z S T X I F G R: class) (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set N ∧ is_set H $) (m: $ D → yi_memory M $)
+  (nk: $ pNat F ∧ pNat I $) (fe: $ pAdd blf_emit_label_frame F = G $) (fl: $ ¬ paLT blc_size_arena G $)
+  (g0: $ D → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $) (st: $ D → ll_near O (yp_field M A blf_pos) → ll_state M A O B C Z S $)
+  (x: $ D → sx_isNat X ∧ paLT (natv X) Z $) (tb: $ D → abs_lb T $) (r: $ D → rl_ready P L M N A I F R $):
+  $ D → yp_at bln_emit_label (rl_3 A (natv X) mz) N H ∈ yk_until P L rl_label_in E (rl_label_post A N H (ll_entry_window C X) (ll_last A) (ll_labelled M A O B C Z S (natv X) mz) T X R) $;

@@ -1,0 +1,18 @@
+import "open-all.mm0";
+import "loop-known.mm0";
+import "open-to.mm0";
+
+--| The blocks without a walk, with any state
+def ob_rest (.q .z: set): class = $ relationClass q z (lc_left q) $;
+--| The states of layer 1: this class for `K` and `ob_K A Out End` for `G` are what `ob_to` is for
+def ob_states (L A In Stop Blocks Count Opens Opens_end Out End Source: class): class =
+  $ inter_class (inter_class (yr_R L ob_rest A In Stop Blocks Count Opens Opens_end Out End Source) (yj_J1 A Source)) (yj_J2 A Count Opens Opens_end Out End) $;
+theorem ob_layer (L A In Stop Blocks Count Opens Opens_end Out End Source: class):
+  $ lc_layer (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) L A In Stop Blocks Count Opens Opens_end Out End Source $;
+theorem ob_layer_keeps (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (rows: $ yj_rows L Source A $):
+  $ yk_part P L (inter_class (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) (ob_K A Out End)) (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) yk_all $;
+--| The program is safe, if from each state of the class `N` of the loop the run comes to `N` by way of `ob_K`, or exits in `X`
+theorem ob_compiler (P L N X A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (rows: $ yj_rows L Source A $)
+  (here: $ N ⊆ ob_K A Out End $)
+  (part: $ yk_part P L (inter_class (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) N) (ob_to P L (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) (ob_K A Out End) X N) X $):
+  $ yi_program P L (inter_class (ob_states L A In Stop Blocks Count Opens Opens_end Out End Source) (yk_until P L (ob_K A Out End) X N)) (inter_class yg_all X) $;

@@ -1,0 +1,8 @@
+import "../../amd64-baseline/proof/natlists.mm0";
+import "loop-read.mm0";
+import "loop-words.mm0";
+
+--| What a `const` at `R` in the memory says: the name `y`, the width `n`, the number `v`, and behind it, before `Stop`, the rest `h` of the body
+def lc_const_here (M Stop R O W Y F V N K G P D: class) (.y .n .v .h .u: set): wff = $ ∃ y ∃ n ∃ v ∃ h ∃ u (
+  ((sx_isNat y ∧ (sx_isNat n ∧ sx_isNat v)) ∧ ((yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 u1))))) = natv y ∧ yw_get M (pAdd R u8) = natv n) ∧ (yw_get M (pAdd R (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 u1)))))) = natv v ∧ yw_get M (pAdd R u10) = mz))) ∧
+  ((yb_bits (natv n) (natv v) ∧ K = yb_let (natv y) (yb_const (natv n) (natv v)) h) ∧ (lc_body O W Y F V N h (yb_set G (natv y) (yb_bv (natv n))) u D ∧ (u = pAdd P u40 ∧ ¬ paLT Stop (pAdd R u40))))) $;

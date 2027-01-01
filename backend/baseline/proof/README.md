@@ -18,14 +18,15 @@
   write `bl-spill`. `regs-words` and `regs-queue`: sums as words, and the ring as a list
 - Those that write instructions: `regs-ops`, `regs-const` and `regs-puts` have the octets, as words and as what the old compiler puts for `bl-rr`, `bl-ri`, `bl-shift`, `bl-low` and
   `bl-const`. `regs-adds` has the relation of 1 step, which adds octets and leaves the registers as they are, and how steps come together. With it `regs-moves` has `emit-constant`,
-  which writes `bl-const`, `regs-narrow` has `narrow` with `bl-mask`, `regs-fetch` has `fetch` with `bl-load` and `move` with `bl-mov`, and `regs-alu` has `alu` with `bl-alu`. **The
-  contract of `emit-label` is a premise of the last 3**, in the form that `regs-labels` gives it: where a label is, the octets have holes
+  which writes `bl-const`, `regs-narrow` has `narrow` with `bl-mask`, `regs-fetch` has `fetch` with `bl-load` and `move` with `bl-mov`, and `regs-alu` has `alu` with `bl-alu`. The
+  contract of `emit-label` is a premise of the last 3, in the form that `regs-labels` gives it: where a label is, the octets have holes. `ll_lab` of `labels-lab` is this premise
 - Those for `free`: `regs-frees` and `regs-left` have its loop `each` as lists, `regs-rooms` the room for several `evict`s, `regs-during` the memory in the middle of the loop, and
   `regs-end` that behind it. `regs-back` has the loop `back`, which writes the ring anew, and `regs-rest` the new queue by its indices. `regs-each` puts them together: `free` writes
   `bl-spills` and leaves the registers of `bl-free`. It takes `abl_regsOk`, which all steps of the old compiler keep, and `rl_order_ok`: the table `order` is as `fill-order` writes it
 - Those for the start of a block, where the registers are those of `bl-enter`: `regs-entry` has its queue as a list, and `regs-enter` the loop `queue`, which writes that as the ring;
   `regs-seats` has its places as a list, and `regs-params` the loop `parameters`, which writes those. `regs-start` puts both loops together. **It takes as given that all names are in
   cells** (`rl_places M A sx_noPlace`), as they are for a new generation, that no arm is open, and `rl_item_ok`: where the item is and how many parameters it has
+- `labels*.{mm0,scm}`: the addresses of blocks that aren't known yet, see below
 - `shape.scm`: what holds at the start of each block between the first record and the end of a run: tables by hand, and the search for the rest. `facts.scm` reads the theorems of
   `walk-*.mm0` as data and decides sums. `shape-facts.scm` is the result, **written by `../tests/shape.sh YA-ELAB --write`** in 3 minutes; without `--write` that says in 1 whether
   these facts follow at all jumps, calls and returns, and give all that the walks ask for. A check on the host, not a proof
@@ -68,15 +69,55 @@ What holds beside `yr_R`, in the same run:
 
 `yj_rest J`: the 5 blocks of `rows` without a walk are in `J`
 
-This isn't yet that the compiler is never stuck: a state of `yr_R` may be at a block without a proof, and nothing is said of what happens there. `yk_safe_union` of
-`model/yair/raw/compose.mm0` adds these blocks, each by a proof of its own. They are
+This isn't yet that the compiler is never stuck: a state of `yr_R` may be at 1 of the other blocks. Some of these need what the shape of memory doesn't say. The class
+`ob_K A Out End` has that, and it is a premise of their states, never shown for a state they go to:
 
-| Blocks | Missing |
+| Blocks | What `ob_K` asks for |
 |---|---|
-| `resolve`, `sink_block_246` | They follow a chain: the jump sites that have no address yet, as the proof of the code has them |
-| `free_43` | That the registers in `ring` are distinct, and those in `order` |
-| `to_a_page` | It is for an image: no input of the 1st theorem gets there, which will be a premise |
-| `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to` | No walk either, so they aren't among the 362; they would be in `J`. Images and floats are left out by the same premise |
+| `resolve`, `sink_block_246` | `ob_at_resolve`, `ob_at_entry`: the site that the link leads to has 8 octets in front of `End` |
+| `free_43` | `ob_at_spare`: a slot that is kept has a place in `spare`, and one whose register is lost is behind this place |
+| `to_a_page`, and `sink_image`, `sink_float_1`, `sink_float_2`, `sink_float_compare`, `sink_float_to`, which have no walk and are in `J` | `ob_beyond`: the state isn't there. They are for images and floats |
+
+| Unit | |
+|---|---|
+| `open-walks`, `open-blocks` | `yv_BLOCK` and `yj_BLOCK` of the first 3, the class `ob_G`; `ob_K`; and that these 3 go only to `yr_R`, `yj_J1` and `yj_J2` from their states in `ob_K` |
+| `open-all` | **`ob_safe`: from each state of `yr_R` in `yj_J1`, `yj_J2` and `ob_K` nothing is stuck or undefined, and the compiler goes only to states of the first 3. `ob_program`: so the program is safe if the loop comes from a class `N` back to it by way of states of `I`, where `N` and `I` are in `ob_K`** |
+| `open-links` | What the labels and the registers say of these 3 blocks, in words of memory |
+| `open-fill` | `ob_resolve_in` by `ll_during`, `ob_entry_in` by `ll_state`, `ob_spare_in` by `rl_left`: these blocks have what `ob_K` asks for, and by `ob_K_there` a state that has it is in `ob_K`. By `ob_K_block` all states of any other block are. `ob_sink_block` is `ll_sink_block` with the states in between in `ob_K` |
+| `open-to` | `ob_to`: `lc_to` for a class that the program keeps only from its states in a 2nd class `G`, in which the run has to stay, with the same rules for a block, a call and a loop |
+| `open-layer` | `ob_states`, the states of layer 1. `ob_layer`: they have the premise `lc_layer` of the loop. `ob_layer_keeps`: the program keeps them from those in `ob_K`. **`ob_compiler`: the program is safe if from each state of a class `N` the run comes to `N` in `ob_to`, with `ob_K` for `G`** |
+| `open-loop` | Layer 1 and the invariant of the loop go into 1 unit |
+
+Left for the loop: the premise `part` of `ob_compiler`, so `ob_to` in place of `lc_to`, whose premise `yk_part P L All All yk_all` isn't so for `ob_states`; the contract of `free` with a class in place of `rl_freeing`; and that the output so far
+ends 4 octets or more in front of `End`
+
+## Labels
+
+A ghost set `S` has the sites: `pair p (pair l f)` for 4 octets at `p` that wait for the block `l`, with 1 for `f` where they get the distance. The site of an open branch has a number behind
+the blocks for `l`. `ll_state M A O B C Z S` says that the memory `M` has the links of `S`: from the entry of a block to its last site, and from each site to the one before it.
+`ll_fits` says which finished files are possible, and `ll_less` that a step left only files that fitted before
+
+| Unit | |
+|---|---|
+| `labels`, `labels-state`, `labels-file` | The definitions, and the lemmas without the compiler: a site more, a site less, writes elsewhere, the end |
+| `labels-words`, `labels-writes`, `labels-put` | Links as words, `ll_state`, and what 4 octets for a label do to it, with the address known or not |
+| `labels-emit`, `labels-calls`, `labels-lab` | `ll_emit_label`, the contract of `emit-label`, and `ll_lab`, as `fetch`, `move` and `alu` ask for it |
+| `labels-still` | `ll_still`: writes that touch no entry, no octet of the output and not `out`, `bias` and `blocks` (`ll_spared`) leave all as it is |
+| `labels-halves`, `labels-resolve`, `labels-loop`, `labels-blocks` | A store to the low half of a word, 1 round of `resolve`, the memory in the middle of it, and `ll_resolve`, the contract of the loop. In `ll_resolve_by` the states in between are in any class that has those of the blocks |
+| `labels-arms`, `labels-branch` | The site of a branch: `ll_first_arm` up to `save`, `ll_saved` for the end of `save`, and `ll_sink_arm` up to `restore` |
+| `labels-end` | `ll_start`, `ll_sink_block`, i.e. `resolve` from `ll_state` to `ll_state`, `ll_sink_block_by`, the same by `ll_resolve_by`, and `ll_all_known`: with all entries odd and no open branch a file that fits has the octets of the memory |
+
+`ll_state` is only for output of less than 2^31 octets. `emit-label` goes on behind that, and `ll_put` says that it writes nowhere else then. The other blocks don't get there: they come
+behind `enter`, which refuses output that is longer than `longest`, and `ll_short` says that this is enough. That they come behind it is read off the source, not proved
+
+Taken as given: 8 octets at each site are mapped, also at the last one (4 behind the output); the item isn't in the output and not in the entry; the address of a block is below 2^32; and
+for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is said of paths that don't end**: `yk_until` is partial correctness
+
+## From the input to the code
+
+`loop-state` has the invariant of the loop, `lc_next`: definitions only, nothing is proved of them yet. It says what holds at the start of `next` beside layer 1: the input that is left as a
+part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
+so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
 
 ## From `compile` to the 1st `next`
 
@@ -111,7 +152,17 @@ For any input. Its octets are what the calls of `read` gave, and they may give a
 | `start-trace` | `ys_trace_safe`: between `compile` and the 1st `next` no block adds to the trace, but those of a refusal |
 | `start-program` | **`ys_from_start`: from `start` the compiler comes to the 1st `next` in a state of `ys_begun`, or to `compile` with an input that has no such header (`ys_foreign`), or exits with 1 or 2, or doesn't end.** `ys_begun` is `ys_ready` with the trace of the reads. `ys_start_safe`: it is never stuck on the way |
 
-What the compiler does with an input of `ys_foreign` isn't proved here. That the input has a header is for its author to prove. Of the trace at an exit nothing is said
+What the compiler does with an input of `ys_foreign` isn't proved here. Of the trace at an exit nothing is said
+
+`ys_foreign` is empty if each input that may be read is a program for an ELF, in the sense of `br_program` (`ob_given T`):
+
+| Unit | |
+|---|---|
+| `open-count` | `ob_count D N C`: `D` has `C` of the numbers below `N`; and what 1 block more does to it |
+| `open-kept`, `open-places` | `ob_blocks_room`, by the induction over `br_rule`: between the 2 places of `br_is_blocks` there are 64 octets for each block that was seen |
+| `open-header` | **`ob_headed`: where the octets of a program of `n` blocks for an ELF are, `ys_headed` holds and `ys_count` is `n`. `ob_from_start`: `ys_from_start` without the end `ys_foreign`, by `ob_given`** |
+
+`ob_given T` is left to who says what the reads of the trace `T` may give
 
 ## What holds at a block
 
@@ -122,9 +173,10 @@ By these facts an item with `e` more names needs at most the larger one of 161 a
 
 Taken as given, not checked:
 
-- `free+43`: the registers in `ring` are those in `order`. `to-a-page`: a page ends where the offset has 12 zeros
-- The loop in `save` writes all of an entry of `opens`
+- `to-a-page`: a page ends where the offset has 12 zeros
 - The rows 117 to 120 and 140, which have no walk
+
+`free+43` is taken as given by `shape.sh` too, and is proved from `ob_K`. That the loop in `save` writes all of an entry of `opens` is in `yj_J2`
 
 ## The blocks that are walked
 

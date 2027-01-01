@@ -1,0 +1,46 @@
+import "labels-halves.mm0";
+import "labels-emit.mm0";
+
+--| While `resolve` fills the sites of `L`: those in `S` are left, and `X` is the link to the last one, with 1 more or not.
+--| The entry of `L` still has no address
+def ll_waits (O S L X: class) (.e .k: set): wff = $ ∃ e ∃ k ((ll_link O (ll_site S L) e ∧ (k = mz ∨ k = u1)) ∧ X = pAdd e k) $;
+def ll_unset (M C L: class) (.v: set): wff = $ ∀ v ¬ ll_set (ll_entry M C L) v $;
+def ll_left (M O P C Z S L X: class): wff = $ (is_set S ∧ ll_inv M O P C Z S L) ∧ (ll_unset M C L ∧ ll_waits O S L X) $;
+--| The site at `I` is the next one: the last one of `L`, to which `X` links
+def ll_next_site (M O P S L X I K E: class): wff = $ ((pNat I ∧ (paLT O I ∧ ¬ paLT P (pAdd I u4))) ∧ (pair I (pair L K) ∈ S ∧ ll_top (ll_site S L) I)) ∧
+  (yw_add u40 O (yw_lshr u40 u1 X) = I ∧ ((K = mz ∨ K = u1) ∧ (ll_link O (ll_below (ll_site S L) I) E ∧ yw_low M I u4 (pAdd E K)))) $;
+--| Whatever fits `N` with the sites `V` and has `L` at `H` fits `M` with `S`
+def ll_upto (N V M S O P B C Z L H: class) (.u .t: set): wff = $ ∀ u ∀ t (ll_fits N O P B C Z V u t ∧ pair L H ∈ t → ll_fits M O P B C Z S u t) $;
+theorem ll_next_use (Q G: wff) (M O P C Z S L X: class) {q k e: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (s: $ Q → ll_left M O P C Z S L X $) (g: $ Q → ¬ paLT X u2 $) (h: $ ll_next_site M O P S L X q k e → Q → G $): $ Q → G $;
+--| `V` and `S` have the same sites of other labels
+def ll_others (V S L: class) (.p .l .k: set): wff = $ ∀ p ∀ l ∀ k (¬ l = L → (pair p (pair l k) ∈ V ↔ pair p (pair l k) ∈ S)) $;
+--| What the site has: the link to the one before it and its `K`
+theorem ll_round_was (Q: wff) (M N O P C Z S L X I K E V: class) {l q r: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $) (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $)
+  (s: $ Q → ll_left M O P C Z S L X $) (a: $ Q → ll_next_site M O P S L X I K E $) (v: $ Q → ya_word M I u8 V $):
+  $ Q → yw_trunc u40 u20 V = pAdd E K ∧ yw_trunc u40 u1 (yw_trunc u40 u20 V) = K $;
+--| 1 round: the site gets its value `T`, and the low half of what it had links to the one before it
+theorem ll_round_left (Q: wff) (M N O P B C Z S L X I K E V T H: class) {b l q r v2: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $) (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $)
+  (s: $ Q → ll_left M O P C Z S L X $) (a: $ Q → ll_next_site M O P S L X I K E $) (v: $ Q → ya_word M I u8 V $)
+  (w: $ Q → ya_word N I u8 (yw_add u40 (yw_sub u40 V (yw_trunc u40 u20 V)) T) $) (d: $ Q → ya_same_but M N (ym_window I u8) $)
+  (tb: $ Q → pNat T ∧ paLT T u100000000 $) (tv: $ Q → T = ll_value B H I K $): $ Q → ll_left N O P C Z (remove_class S (pair I (pair L K))) L (yw_trunc u40 u20 V) $;
+theorem ll_round_upto (Q: wff) (M N O P B C Z S L X I K E V T H: class) {b l y u t: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $) (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $)
+  (s: $ Q → ll_left M O P C Z S L X $) (a: $ Q → ll_next_site M O P S L X I K E $) (v: $ Q → ya_word M I u8 V $)
+  (w: $ Q → ya_word N I u8 (yw_add u40 (yw_sub u40 V (yw_trunc u40 u20 V)) T) $) (d: $ Q → ya_same_but M N (ym_window I u8) $)
+  (tb: $ Q → pNat T ∧ paLT T u100000000 $) (tv: $ Q → T = ll_value B H I K $) (nh: $ Q → pNat H $): $ Q → ll_upto N (remove_class S (pair I (pair L K))) M S O P B C Z L H $;
+--| The end: with less than 2 for `X` no site of `L` is left, and its entry gets the address `H`
+theorem ll_end_set (Q: wff) (M N O P C Z S L X H: class) (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (s: $ Q → ll_left M O P C Z S L X $) (g: $ Q → paLT X u2 $) (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $)
+  (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $) (sh: $ Q → pNat H ∧ paLT H u100000000 $) (w: $ Q → ya_word N (pAdd C (pMul L u8)) u8 (yw_add u40 (yw_shl u40 u1 H) u1) $)
+  (d: $ Q → ya_same_but M N (ym_window (pAdd C (pMul L u8)) u8) $): $ Q → ll_set (ll_entry N C L) H $;
+theorem ll_end_inv (Q: wff) (M N O P C Z S L X H: class) {b l x v q y k: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (s: $ Q → ll_left M O P C Z S L X $) (g: $ Q → paLT X u2 $) (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $)
+  (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $) (sh: $ Q → pNat H ∧ paLT H u100000000 $) (w: $ Q → ya_word N (pAdd C (pMul L u8)) u8 (yw_add u40 (yw_shl u40 u1 H) u1) $)
+  (d: $ Q → ya_same_but M N (ym_window (pAdd C (pMul L u8)) u8) $): $ Q → ll_inv N O P C Z S Z $;
+theorem ll_end_fits (Q: wff) (M N O P B C Z S L X H: class) (u t: set) {b l v x: set} (o: $ Q → (yb_bits u40 O ∧ yb_bits u40 P) ∧ ll_near O P $) (z: $ Q → pNat L ∧ paLT L Z $)
+  (s: $ Q → ll_left M O P C Z S L X $) (g: $ Q → paLT X u2 $) (cz: $ Q → (pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)) $) (mm: $ Q → yi_memory M ∧ yi_memory N $)
+  (pc: $ Q → yv_piece M C (pAdd C (pMul Z u8)) $) (sh: $ Q → pNat H ∧ paLT H u100000000 $) (w: $ Q → ya_word N (pAdd C (pMul L u8)) u8 (yw_add u40 (yw_shl u40 u1 H) u1) $)
+  (d: $ Q → ya_same_but M N (ym_window (pAdd C (pMul L u8)) u8) $): $ Q → ll_fits N O P B C Z S u t → ll_fits M O P B C Z S u t ∧ pair L H ∈ t $;

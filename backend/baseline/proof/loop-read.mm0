@@ -1,0 +1,15 @@
+import "loop-state.mm0";
+
+--| What the record at `P` can be where the rest `K` of a body starts, by the derivation of the input, and what is behind it
+def lc_reads_end (O W Y F V N K G P D: class) (.q: set): wff = $ ∃ q (br_end O P W G K q ∧ lc_after O W Y F V N q D) $;
+def lc_reads_let (O W Y F V N K G P D: class) (.x .f .k .r .t .u: set): wff = $ ∃ x ∃ f ∃ k ∃ r ∃ t ∃ u (
+  (K = yb_let x f k ∧ (br_op W G x f r t ∧ br_record O P r mz u)) ∧ lc_body O W Y F V N k (yb_set G x t) u D) $;
+def lc_reads_do (O W Y F V N K G P D: class) (.f .k .r .u: set): wff = $ ∃ f ∃ k ∃ r ∃ u (
+  (K = yb_do f k ∧ (br_do G f r ∧ br_record O P r mz u)) ∧ lc_body O W Y F V N k G u D) $;
+def lc_reads_branch (O W Y F V N K G P D: class) (.x .k .j .u .v .c .h .b: set): wff = $ ∃ x ∃ k ∃ j ∃ u ∃ v ∃ c ∃ h ∃ b (
+  (K = yb_branch x k j ∧ (pr x (yb_bv u1) ∈ G ∧ br_record O P (br_put (Tb1 (Tb1 u4)) mz mz x mz mz mz) mz u)) ∧
+  ((lc_derives O W (br_is_body u D G k v c) ∧ lc_derives O W (br_is_blocks v c h b)) ∧ lc_body O W Y F V N j G h b)) $;
+theorem lc_body_of (O W Y F V N K G P D: class) {q e: set}: $ lc_derives O W (br_is_body P D G K q e) ∧ lc_after O W Y F V N q e → lc_body O W Y F V N K G P D $;
+--| Nothing else can be there
+theorem lc_body_reads (O W Y F V N: class) (k g p d: set): $ lc_body O W Y F V N k g p d →
+  (lc_reads_end O W Y F V N k g p d ∨ lc_reads_let O W Y F V N k g p d) ∨ (lc_reads_do O W Y F V N k g p d ∨ lc_reads_branch O W Y F V N k g p d) $;

@@ -1,0 +1,8 @@
+import "loop-fronts.mm0";
+import "labels-lab.mm0";
+
+--| The memories that an instruction with the block `X` at its end leaves of `M`: there is at most 1 new site, for the last 4 octets, and the entries have the addresses that they had
+def lc_told (M A O B C Z S X: class) (.n .s .i .l .y: set): class = $ {n | ll_ground n A O B C Z ∧ (ll_near O (yp_field n A blf_pos) →
+  ∃ s (((ll_state n A O B C Z s ∧ ll_less n (yp_field n A blf_pos) s M (yp_field M A blf_pos) S O B C Z) ∧ S ⊆ s) ∧
+    (∀ i (pNat i ∧ pAdd i u4 = yp_field n A blf_pos → s ⊆ adjoin_class S (pair i (pair X mz)) ∧ ll_has n (yp_field n A blf_pos) s O B C Z i X mz) ∧
+      ∀ l ∀ y (pNat l ∧ paLT l Z → (ll_set (ll_entry n C l) y ↔ ll_set (ll_entry M C l) y)))))} $;

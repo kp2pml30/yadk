@@ -1,0 +1,16 @@
+import "loop-state.mm0";
+import "loop-loose.mm0";
+
+--| The blocks that have their address keep it, and no other one gets one
+def lc_seen (M N C Z: class) (.l .v: set): wff = $ ∀ l ∀ v (word_below (natv Z) l → (ll_set (ll_entry N C l) v ↔ ll_set (ll_entry M C l) v)) $;
+--| What no block of a row in an open body writes, but for the end of the body: what the arena has from `blocks` up to `order` beside `change` and `pos`,
+--| the entries with an address, and the records of the `K` open branches
+def lc_calm (M N A C U Z K: class): wff = $
+  ((yv_alike M N (pAdd A blf_blocks) (pAdd A blf_change) ∧ yv_alike M N (pAdd A blf_out) (pAdd A blf_pos)) ∧
+    (yv_alike M N (pAdd A blf_out_end) (pAdd A blf_order) ∧ yv_alike M N (pAdd A blf_entry_count) (pAdd A blf_next_entry))) ∧
+  (lc_seen M N C Z ∧ yv_alike M N U (lc_record_at U K)) $;
+--| The arena, the entries, the records and the changes are there, in this order
+def lc_lay (M A C U J Z K: class): wff = $
+  (((pNat A ∧ pNat C) ∧ (pNat U ∧ pNat J)) ∧ (pNat (natv Z) ∧ (pNat K ∧ pNat (yp_field M A blf_change)))) ∧
+  (((¬ paLT C (pAdd A blc_size_arena) ∧ ¬ paLT U (pAdd C (pMul (natv Z) u8))) ∧ (¬ paLT J (lc_record_at U K) ∧ ¬ paLT (yp_field M A blf_change) J)) ∧
+    (yl_div blc_size_change J (yp_field M A blf_change) ∧ (yv_piece M A (pAdd A blc_size_arena) ∧ yv_piece M C (yp_field M A blf_change)))) $;

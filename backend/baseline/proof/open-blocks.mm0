@@ -1,0 +1,76 @@
+import "../../../model/yair/raw/compose.mm0";
+import "read.mm0";
+import "logged.mm0";
+import "open-walks.mm0";
+
+--| Written by `../tests/safe.sh`: what `resolve`, `sink_block_246` and `free_43` need of the sites and of `ring`, `ob_K`, and that they are right where it holds
+def ob_at_resolve (X M A Out End: class) (.i: set) : wff = $ ∀ i (yb_at X (u1) (yb_bv (u40)) i → ¬ paLT i u2 → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_trunc u40 u20 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_lshr u40 u1 i)))))) u8)) $;
+theorem ob_at_resolve_out (Q: wff) (X M A Out End: class) (i: set) (h: $ Q → ob_at_resolve X M A Out End $)
+  (a_X1: $ Q → yb_at X (u1) (yb_bv (u40)) i $):
+  $ Q → ¬ paLT i u2 → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_trunc u40 u20 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_lshr u40 u1 i)))))) u8) $;
+theorem ob_at_resolve_in (Q: wff) (X M A Out End X1: class) (e: $ Q → yi_env X $)
+  (a_X1: $ Q → yb_at X (u1) (yb_bv (u40)) X1 $)
+  (n_X1: $ Q → is_set X1 $)
+  (h: $ Q → ¬ paLT X1 u2 → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_trunc u40 u20 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb1 (Tb1 (Tb1 (Tb0 (Tb1 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_lshr u40 u1 X1)))))) u8) $):
+  $ Q → ob_at_resolve X M A Out End $;
+def ob_at_entry (X M A Out End: class) (.i: set) : wff = $ ∀ i (yb_at X (u2) (yb_bv (u40)) i → yw_trunc u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) i))) = mz → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) i))))) u8)) $;
+theorem ob_at_entry_out (Q: wff) (X M A Out End: class) (i: set) (h: $ Q → ob_at_entry X M A Out End $)
+  (a_X2: $ Q → yb_at X (u2) (yb_bv (u40)) i $):
+  $ Q → yw_trunc u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) i))) = mz → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) i))))) u8) $;
+theorem ob_at_entry_in (Q: wff) (X M A Out End X2: class) (e: $ Q → yi_env X $)
+  (a_X2: $ Q → yb_at X (u2) (yb_bv (u40)) X2 $)
+  (n_X2: $ Q → is_set X2 $)
+  (h: $ Q → yw_trunc u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) X2))) = mz → ¬ paLT End (pAdd (pAdd Out (yw_lshr u40 u1 (yw_get M (yw_add u40 (yw_get M (pAdd A (Tb0 (Tb0 (Tb0 (Tb1 (Tb0 (Tb0 (Tb1 (Tb1 (Tb0 (Tb0 (Tb0 (Tb0 (Tb1 u1))))))))))))))) (yw_shl u40 (Tb1 u1) X2))))) u8) $):
+  $ Q → ob_at_entry X M A Out End $;
+def ob_at_spare (X M A Out End: class) (.c .k .i: set) : wff = $ ∀ c ∀ k ∀ i (yb_at X (u1) (yb_bv (u1)) c ∧ (yb_at X (Tb1 u1) (yb_bv (u40)) k ∧ (yb_at X (u4) (yb_bv (u40)) i)) → (c = u1 → paLT k i) ∧ (c = mz → paLT i (Tb0 (Tb0 (Tb1 u1))))) $;
+theorem ob_at_spare_out (Q: wff) (X M A Out End: class) (c k i: set) (h: $ Q → ob_at_spare X M A Out End $)
+  (a_X1: $ Q → yb_at X (u1) (yb_bv (u1)) c $)
+  (a_X3: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) k $)
+  (a_X4: $ Q → yb_at X (u4) (yb_bv (u40)) i $):
+  $ Q → (c = u1 → paLT k i) ∧ (c = mz → paLT i (Tb0 (Tb0 (Tb1 u1)))) $;
+theorem ob_at_spare_in (Q: wff) (X M A Out End X1 X3 X4: class) (e: $ Q → yi_env X $)
+  (a_X1: $ Q → yb_at X (u1) (yb_bv (u1)) X1 $)
+  (a_X3: $ Q → yb_at X (Tb1 u1) (yb_bv (u40)) X3 $)
+  (a_X4: $ Q → yb_at X (u4) (yb_bv (u40)) X4 $)
+  (n_X1: $ Q → is_set X1 $)
+  (n_X3: $ Q → is_set X3 $)
+  (n_X4: $ Q → is_set X4 $)
+  (h: $ Q → (X1 = u1 → paLT X3 X4) ∧ (X1 = mz → paLT X4 (Tb0 (Tb0 (Tb1 u1)))) $):
+  $ Q → ob_at_spare X M A Out End $;
+def ob_beyond (B: class) : wff = $ B = bln_to_a_page ∨ (B = bln_sink_image ∨ (B = bln_sink_float_1 ∨ (B = bln_sink_float_2 ∨ (B = bln_sink_float_compare ∨ (B = bln_sink_float_to))))) $;
+def ob_needs (B X M A Out End: class) : wff = $ ¬ ob_beyond B ∧ ((B = bln_resolve → ob_at_resolve X M A Out End) ∧ ((B = bln_sink_block_246 → ob_at_entry X M A Out End) ∧ ((B = bln_free_43 → ob_at_spare X M A Out End)))) $;
+theorem ob_needs_else (Q: wff) (B X M A Out End: class) (b: $ ¬ ob_beyond B $)
+  (n_resolve: $ ¬ B = bln_resolve $)
+  (n_sink_block_246: $ ¬ B = bln_sink_block_246 $)
+  (n_free_43: $ ¬ B = bln_free_43 $):
+  $ Q → ob_needs B X M A Out End $;
+theorem ob_needs_of_resolve (Q: wff) (X M A Out End: class) (h: $ Q → ob_needs bln_resolve X M A Out End $):
+  $ Q → ob_at_resolve X M A Out End $;
+theorem ob_needs_in_resolve (Q: wff) (X M A Out End: class) (h: $ Q → ob_at_resolve X M A Out End $):
+  $ Q → ob_needs bln_resolve X M A Out End $;
+theorem ob_needs_of_sink_block_246 (Q: wff) (X M A Out End: class) (h: $ Q → ob_needs bln_sink_block_246 X M A Out End $):
+  $ Q → ob_at_entry X M A Out End $;
+theorem ob_needs_in_sink_block_246 (Q: wff) (X M A Out End: class) (h: $ Q → ob_at_entry X M A Out End $):
+  $ Q → ob_needs bln_sink_block_246 X M A Out End $;
+theorem ob_needs_of_free_43 (Q: wff) (X M A Out End: class) (h: $ Q → ob_needs bln_free_43 X M A Out End $):
+  $ Q → ob_at_spare X M A Out End $;
+theorem ob_needs_in_free_43 (Q: wff) (X M A Out End: class) (h: $ Q → ob_at_spare X M A Out End $):
+  $ Q → ob_needs bln_free_43 X M A Out End $;
+def ob_K (A Out End: class) (.p .b .a .m .h: set) : class = $ {p | ∀ b ∀ a ∀ m ∀ h (p = pair b (pair a (pair m h)) → ob_needs b a m A Out End)} $;
+theorem ob_K_at (A Out End B X N H: class) (b: $ is_set B $)
+  (x: $ is_set X $)
+  (n: $ is_set N $)
+  (h: $ is_set H $):
+  $ pair B (pair X (pair N H)) ∈ ob_K A Out End ↔ ob_needs B X N A Out End $;
+def ob_open_0 (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ yr_is_resolve L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ (yr_is_sink_block_246 L A In Stop Blocks Count Opens Opens_end Out End Source B Z ∨ yr_is_free_43 L A In Stop Blocks Count Opens Opens_end Out End Source B Z) $;
+def ob_opened (L A In Stop Blocks Count Opens Opens_end Out End Source B Z: class) : wff = $ ob_open_0 L A In Stop Blocks Count Opens Opens_end Out End Source B Z $;
+def ob_G (L A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .y: set) : class = $ relationClass x y (ob_opened L A In Stop Blocks Count Opens Opens_end Out End Source x y) $;
+theorem yr_keeps_opened (P L J A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ob_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (inter_class (yj_J2 A Count Opens Opens_end Out End) (ob_K A Out End)))) (yr_R L J A In Stop Blocks Count Opens Opens_end Out End Source) yg_all $;
+theorem yj_keeps_opened (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ob_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (inter_class (yj_J2 A Count Opens Opens_end Out End) (ob_K A Out End)))) (yj_J1 A Source) yg_all $;
+theorem yh_keeps_opened (P L A In Stop Blocks Count Opens Opens_end Out End Source: class) (has: $ blb_has P $)
+  (links: $ yw_links P L ∧ yw_alone L $):
+  $ yk_safe P L (inter_class (ob_G L A In Stop Blocks Count Opens Opens_end Out End Source) (inter_class (yj_J1 A Source) (inter_class (yj_J2 A Count Opens Opens_end Out End) (ob_K A Out End)))) (yj_J2 A Count Opens Opens_end Out End) yg_all $;

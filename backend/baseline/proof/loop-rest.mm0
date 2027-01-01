@@ -1,0 +1,11 @@
+import "loop-open.mm0";
+import "regs-rest.mm0";
+import "loop-past.mm0";
+
+--| A row in an open body keeps `lc_rest`, by `lc_calm` and `lc_past` of all that it wrote: the input was read up to `L`, the output goes to `X`, and the sites `R` are `S` and some in blocks
+theorem lc_rest_step (Q: wff) (O W Y F Z A C U J M N V K S R D P I L X Out End: class) {l v x y p k i g r d q t j s f w: set}
+  (nn: $ Q → ((pNat A ∧ pNat U) ∧ (pNat J ∧ pNat K)) ∧ pNat (yp_field M A blf_last_block) $) (c: $ Q → lc_calm M N A C U Z K $) (pa: $ Q → lc_past M N A J $)
+  (fo: $ Q → yp_field M A blf_opens = U $) (mk: $ Q → yj_branches M U (lc_record_at U K) J (yp_field M A blf_change) Out End $)
+  (bl: $ Q → pr l x ∈ W → word_below (natv Z) l $) (pl: $ Q → (pNat P ∧ pNat L) ∧ ¬ paLT L P $) (iy: $ Q → (pNat I ∧ pNat X) ∧ ¬ paLT X I $)
+  (s1: $ Q → S ⊆ R $) (s2: $ Q → pair p (pair l k) ∈ R → pair p (pair l k) ∈ S ∨ paLT l (natv Z) $)
+  (h0: $ Q → lc_rest O W Y F Z A C U J M V K S D P I u1 $): $ Q → lc_rest O W Y F Z A C U J N V K R D L X u1 $;

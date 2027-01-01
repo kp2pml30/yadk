@@ -1,0 +1,14 @@
+import "members.mm0";
+import "loop-to.mm0";
+import "loop-walks.mm0";
+
+--| The states at the heads of the loops on the way to an op, with what layer 1 has there
+def lc_at_unused (L A X4 X5 X6 M H In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .v1 .v2: set): class = $ {x | ∃ v1 ∃ v2 (
+  x = pair bln_unused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz))))))) (pair M H)) ∧
+  yr_ok_unused L M A In Stop Blocks Count Opens Opens_end Out End Source v1 v2 X4 X5 X6)} $;
+def lc_at_types (L A X3 X4 X5 X6 M H In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .v1: set): class = $ {x | ∃ v1 (
+  x = pair bln_types (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) X3) (sxd_cons (pr (yb_bv u40) X4) (sxd_cons (pr (yb_bv u40) X5) (sxd_cons (pr (yb_bv u40) X6) mz))))))) (pair M H)) ∧
+  yr_ok_types L M A In Stop Blocks Count Opens Opens_end Out End Source v1 X3 X4 X5 X6)} $;
+def lc_at_digits (L H A In Stop Blocks Count Opens Opens_end Out End Source: class) (.x .v1 .v2 .v3 .vm: set): class = $ {x | ∃ v1 ∃ v2 ∃ v3 ∃ vm (
+  x = pair bln_digits (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) v1) (sxd_cons (pr (yb_bv u40) v2) (sxd_cons (pr (yb_bv u40) v3) mz)))) (pair vm H)) ∧
+  yr_ok_digits L vm A In Stop Blocks Count Opens Opens_end Out End Source v1 v2 v3)} $;

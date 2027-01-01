@@ -22,7 +22,7 @@
 		(only (backend baseline proof shape-facts) shape-facts)
 		(only (backend baseline proof start-shape) start? start-base start-target start-splits)
 		(backend baseline proof record-forms))
-	(export safe-block safe-blocks read-block kept-block kept-blocks fact-theorem back-theorems theorem-of replaced raw-number names-of)
+	(export safe-block safe-blocks read-block kept-block kept-blocks path-blocks fact-theorem back-theorems theorem-of replaced raw-number names-of)
 	(begin
 		(define str string-append)
 		(define at vector-ref)
@@ -1044,7 +1044,7 @@
 									(if (null? more) '() (list (hyp 'g (more-wff more))))))))))
 			(lets ((st c (start-of start-proofs block parameters #false)) (st c (with-all-more st c more)) (st c (settled st c)) (st h (proof-in st c goal)))
 				(list 'theorem name 'pub (assert-text "theorem" name binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st h))) binders))))
-		# yv_BLOCK, or yj_BLOCK, whose ends say what is still as at the start instead of what holds of the next block
+		# yv_BLOCK, or yj_BLOCK, whose ends say what is still as at the start instead of what holds of the next block, or yc_BLOCK, whose ends say all that the walk does too
 		(define (block-theorem decls name prefix says)
 			(define base (start-base name)) # what the code calls it
 			(define walk
@@ -1100,10 +1100,11 @@
 						(st m (if change? (part-of-end st c 'memory) (root-memory st c))) (st i (note st '(Lid (Q)))) (st q (lifted st c root 'Q i))
 						(st more
 							(cond
-								(says (lets ((xs (says mem target args)) (st hs (each-kept st c mem xs))) (values st (zip cons xs hs))))
+								((procedure? says) (lets ((xs (says mem target args)) (st hs (each-kept st c mem xs))) (values st (zip cons xs hs))))
 								((and (start? name) (eq? 'F (caddr x))) (values st '())) # nothing is behind an exit
 								(else (next-block st c mem target given args))))
-						(parts (ilist (cons 'Q q) (cons (list 'yi_memory mem) m) more))
+						(st path (if (eq? says 'path) (note st (list 'Lid (list lhs))) (values st #false)))
+						(parts (if path (cons (cons lhs path) more) (ilist (cons 'Q q) (cons (list 'yi_memory mem) m) more)))
 						(st all (joined st c parts)) (st g (note st (list 'Lsyl (list (wff c) (all-of (map car parts)) goal) to all))) (st g (named st c x g)))
 					(values st g (list to (term->text (list 'wi (all-of (map car parts)) goal))))))))
 			(define (each-kept st c mem xs) (if (null? xs) (values st '()) (lets ((st h (kept-proved st c mem (car xs))) (st hs (each-kept st c mem (cdr xs)))) (values st (cons h hs)))))
@@ -1237,7 +1238,7 @@
 												(append (if (null? gs) '() (list (hyp 'b (back-of (procedure-of name) 'M 'Octets 'Changes))))
 													(append (if (null? needs) '() (list (hyp 'g (more-wff needs))))
 														(append (if (null? rows) '() (list (hyp 'rw (any-of row-wffs)))) (reverse tos))))))))))))
-				(list 'theorem theorem 'pub (assert-text "theorem" theorem binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st proof))) binders))))
+				(list 'theorem theorem (if (eq? says 'path) 'local 'pub) (assert-text "theorem" theorem binders (term->text (list 'wi 'Q goal))) (cons (list ':exact '() (shared (all-lets st proof))) binders))))
 		(define (safe-block decls name) (block-theorem decls name "yv_" #false))
 		(define (kept-block decls name) (block-theorem decls name "yj_" (λ (mem to args) (ends-of name mem to args))))
 		# yt_BLOCK, on what is only read alone, needs nothing of `kept-more-of`
@@ -1301,4 +1302,5 @@
 				(foldr (λ (b r) (if (and (get walked (sym "yw_" (symbol->string (car b))) #false) (not (memq (car b) waiting))) (cons (block decls (car b)) r) r)) '() shape-facts)))
 		(define (safe-blocks F decls waiting) (all-blocks F decls waiting safe-block))
 		(define (kept-blocks F decls waiting) (all-blocks F decls waiting kept-block))
+		(define (path-blocks F decls names) (add-decls F (map (λ (n) (block-theorem decls n "yc_" 'path)) (reverse names))))
 ))

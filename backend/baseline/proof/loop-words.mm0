@@ -1,0 +1,5 @@
+import "read.mm0";
+import "loop-ops.mm0";
+
+--| `S` has the octets `O` at `G`
+def lc_moved (O G S: class) (.i .b: set): wff = $ ∀ i ∀ b (pr i b ∈ O → pr (pAdd G i) b ∈ S) $;

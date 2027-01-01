@@ -1,0 +1,25 @@
+import "labels-writes.mm0";
+
+theorem ll_facts (M A O B C Z: class): $ yi_memory M ∧ (ya_area M A blc_size_arena ∧ ll_ground M A O B C Z) →
+  (yb_bits u40 (yp_field M A blf_pos) ∧ yb_bits u40 O) ∧ ((pNat (yp_field M A blf_pos) ∧ pNat O) ∧ ll_lay A C Z O (yp_field M A blf_pos)) $;
+--| 4 octets more leave the rest as it is, however long the output is
+theorem ll_ground_next (Q: wff) (M N A O B C Z L: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (gr: $ Q → ya_area M A blc_size_arena ∧ ll_ground M A O B C Z $)
+  (x: $ Q → pNat L ∧ paLT L Z $) (p: $ Q → yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 $)
+  (s: $ Q → ya_same_but M N (union_class (ym_window (pAdd C (pMul L u8)) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class))) $):
+  $ Q → ll_ground N A O B C Z $;
+--| 4 octets for the block `L` at `pos`, which `N` has 4 further on, with 1 for `K` where the distance is wanted. Its address `V` is known: they are its value
+theorem ll_known (Q: wff) (M N A O B C Z S L K V: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $)
+  (x: $ Q → pNat L ∧ paLT L Z $) (p: $ Q → yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 $) (g: $ Q → ll_near O (pAdd (yp_field M A blf_pos) u4) $)
+  (s: $ Q → ya_same_but M N (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class)) $)
+  (v: $ Q → ll_set (ll_entry M C L) V $) (w: $ Q → yw_low N (yp_field M A blf_pos) u4 (ll_value B V (yp_field M A blf_pos) K) $): $ Q → ll_after M N A O B C Z S L K $;
+--| It isn't known: they are the link to the last site, and the entry of `L` links to them
+theorem ll_unknown (Q: wff) (M N A O B C Z S L K: class) (mm: $ Q → yi_memory M ∧ yi_memory N $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A O B C Z S $)
+  (x: $ Q → pNat L ∧ paLT L Z $) (p: $ Q → yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 $) (g: $ Q → ll_near O (pAdd (yp_field M A blf_pos) u4) $)
+  (s: $ Q → ya_same_but M N (union_class (ym_window (pAdd C (pMul L u8)) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class))) $)
+  (k: $ Q → K = mz ∨ K = u1 $) (kl: $ Q → ll_link O (ll_site S L) (ll_entry M C L) $) (w: $ Q → yw_low N (yp_field M A blf_pos) u4 (pAdd (ll_entry M C L) K) $)
+  (v: $ Q → pNat (ll_entry N C L) ∧ pAdd (ll_entry N C L) (pAdd O O) = pAdd (yp_field M A blf_pos) (yp_field M A blf_pos) $): $ Q → ll_after M N A O B C Z S L K $;
+--| `ll_after`, and no site is new but that at the old `pos`, and no entry got an address
+def ll_more (M N A O B C Z S L K: class) (.h .l .y: set): wff = $
+  (∃ h ((ll_state N A O B C Z h ∧ ll_less N (yp_field N A blf_pos) h M (yp_field M A blf_pos) S O B C Z) ∧
+    ((S ⊆ h ∧ h ⊆ adjoin_class S (pair (yp_field M A blf_pos) (pair L K))) ∧ ll_has N (yp_field N A blf_pos) h O B C Z (yp_field M A blf_pos) L K))) ∧
+  ∀ l ∀ y (pNat l ∧ paLT l Z → (ll_set (ll_entry N C l) y ↔ ll_set (ll_entry M C l) y)) $;

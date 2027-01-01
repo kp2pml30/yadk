@@ -1,0 +1,14 @@
+import "labels-put.mm0";
+
+--| What `emit-label` leaves: 4 octets more behind `pos`, and where the output has less than 2^31 octets, a site more or the address
+def ll_put (M N A O B C Z S L K: class): wff = $ (yi_memory N ∧
+  ya_same_but M N (union_class (ym_window (pAdd C (pMul L u8)) u8) (union_class (ym_window (pAdd A blf_pos) u8) (union_class (ym_window (yp_field M A blf_pos) u8) empty_class)))) ∧
+  (yp_field N A blf_pos = pAdd (yp_field M A blf_pos) u4 ∧ (ll_ground N A O B C Z ∧ (ll_near O (pAdd (yp_field M A blf_pos) u4) → ll_after M N A O B C Z S L K))) $;
+--| The lowest bit of an entry tells what it is
+theorem ll_named_bit (O R E: class): $ ((yb_bits u40 E ∧ pNat O) ∧ ll_named O R E) →
+  (yw_trunc u40 u1 E = u1 → ll_set E (yw_lshr u40 u1 E)) ∧ (¬ yw_trunc u40 u1 E = u1 → ll_link O R E) $;
+--| `emit-label` of the block `X`, with 1 for `K` where the distance is wanted. `st` is asked for only where the output has less than 2^31 octets
+theorem ll_emit_label (D: wff) (P L E J M H A O B C Z S X K R: class) {n: set} (has: $ blb_has P $) (l: $ D → yw_links P L $) (hm: $ D → is_set M ∧ is_set H $) (m: $ D → yi_memory M $)
+  (c: $ D → rl_room M A u8 $) (gu: $ D → ll_ground M A O B C Z $) (st: $ D → ll_near O (yp_field M A blf_pos) → ll_state M A O B C Z S $)
+  (x: $ D → pNat X ∧ paLT X Z $) (k: $ D → K = mz ∨ K = u1 $) (t: $ D → yp_returns P L M A blf_emit_label_frame R $)
+  (h: $ D ∧ ll_put M n A O B C Z S X K → yp_at R (yp_1 A) n H ∈ J $): $ D → yp_at bln_emit_label (rl_3 A X K) M H ∈ yk_until P L rl_label_in E J $;

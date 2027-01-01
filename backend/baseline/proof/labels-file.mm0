@@ -1,0 +1,30 @@
+import "labels-state.mm0";
+
+--| The finished file as a memory `U` at the addresses of the output, with the labels `T`: `pair l v` where the block `l` is at `v`
+--| The octets of the sites
+def ll_holes (S: class) (.a .p .l .k: set): class = $ {a | ∃ p ∃ l ∃ k (pair p (pair l k) ∈ S ∧ a ∈ ym_window p u4)} $;
+--| What a site at `P` gets once its block is at `V`: the address, or with 1 for `F` the distance from behind it. The output starts at the address `B` less than here
+def ll_value (B V P F: class): class = $ yw_trunc u40 u20 (ws_if (F = u1) (yw_sub u40 V (yw_add u40 (yw_add u40 P B) u4)) V) $;
+def ll_filled (U B Z T I L K: class) (.v: set): wff = $ paLT L Z → ∃ v (pair L v ∈ T ∧ yw_low U I u4 (ll_value B v I K)) $;
+--| The file has the octets of `M` but at the sites, there what they wait for, and its labels are those that the entries have
+def ll_fits (M O P B C Z S U T: class) (.a .b .p .l .k .v: set): wff =
+  $ ∀ a ∀ b ((pNat a ∧ (¬ paLT a O ∧ paLT a P)) ∧ ¬ a ∈ ll_holes S → (pr a b ∈ U ↔ pr a b ∈ M)) ∧
+  (∀ p ∀ l ∀ k (pair p (pair l k) ∈ S → ll_filled U B Z T p l k) ∧ ∀ l ∀ v ((pNat l ∧ paLT l Z) ∧ ll_set (ll_entry M C l) v → pair l v ∈ T)) $;
+--| Whatever fits `N` with the sites `V` fits `M` with `S` too
+def ll_less (N R V M P S O B C Z: class) (.u .t: set): wff = $ ∀ u ∀ t (ll_fits N O R B C Z V u t → ll_fits M O P B C Z S u t) $;
+--| Writes elsewhere, a new site and a filled one each leave only files that fitted before
+theorem ll_fits_same (Q: wff) (M N W O P R B C Z S U T: class) {a l v: set} (n: $ Q → pNat P ∧ pNat R $) (le: $ Q → ¬ paLT R P $) (h: $ Q → ll_fits N O R B C Z S U T $)
+  (s: $ Q → ya_same_but M N W $) (o: $ Q → pNat a ∧ (¬ paLT a O ∧ paLT a P) → ¬ a ∈ W $)
+  (e: $ Q → (pNat l ∧ paLT l Z) ∧ ll_set (ll_entry M C l) v → ll_set (ll_entry N C l) v ∨ pair l v ∈ T $): $ Q → ll_fits M O P B C Z S U T $;
+theorem ll_fits_add (Q: wff) (M N W O I L K R B C Z S U T: class) {a l v: set} (n: $ Q → (pNat I ∧ pNat R) ∧ (is_set L ∧ is_set K) $) (le: $ Q → ¬ paLT R (pAdd I u4) $)
+  (h: $ Q → ll_fits N O R B C Z (adjoin_class S (pair I (pair L K))) U T $) (s: $ Q → ya_same_but M N W $) (o: $ Q → pNat a ∧ (¬ paLT a O ∧ paLT a I) → ¬ a ∈ W $)
+  (e: $ Q → (pNat l ∧ paLT l Z) ∧ ll_set (ll_entry M C l) v → ll_set (ll_entry N C l) v ∨ pair l v ∈ T $): $ Q → ll_fits M O I B C Z S U T $;
+theorem ll_fits_take (Q: wff) (M N W O P B C Z S X U T I L K V: class) {a l v: set} (n: $ Q → ((pNat O ∧ pNat P) ∧ pNat I) ∧ (pNat L ∧ is_set K) $)
+  (i: $ Q → pair I (pair L K) ∈ S $) (t: $ Q ∧ paLT L Z → ll_top (ll_site S L) I $) (h: $ Q → ll_inv M O P C Z S X $)
+  (u: $ Q → ll_fits N O P B C Z (remove_class S (pair I (pair L K))) U T $) (fv: $ Q ∧ paLT L Z → pNat V ∧ (pair L V ∈ T ∧ yw_low N I u4 (ll_value B V I K)) $)
+  (s: $ Q → ya_same_but M N W $) (o: $ Q → pNat a ∧ (¬ paLT a O ∧ paLT a P) → a ∈ W → seq_win I u4 a $)
+  (e: $ Q → (pNat l ∧ paLT l Z) ∧ ll_set (ll_entry M C l) v → ll_set (ll_entry N C l) v ∨ pair l v ∈ T $): $ Q → ll_fits M O P B C Z S U T $;
+--| The end: with an address in each entry and no site of an open branch the file is the memory
+theorem ll_end (Q: wff) (M O P B C Z S X U T: class) (a b: set) {p l k v: set} (n: $ Q → pNat O $) (h: $ Q → ll_inv M O P C Z S X $)
+  (o: $ Q → pair p (pair l k) ∈ S → paLT l Z ∧ ¬ l = X $) (e: $ Q → pNat l ∧ paLT l Z → ∃ v ll_set (ll_entry M C l) v $) (f: $ Q → ll_fits M O P B C Z S U T $):
+  $ Q → (pNat a ∧ (¬ paLT a O ∧ paLT a P)) → (pr a b ∈ U ↔ pr a b ∈ M) $;

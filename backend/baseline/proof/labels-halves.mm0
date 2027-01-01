@@ -1,0 +1,11 @@
+import "labels-writes.mm0";
+
+--| `X` and `Y`, as `K` octets, agree in those of numbers below `N`, or in the others
+def ll_lows (K N X Y: class) (.i .b: set): wff = $ ∀ i ∀ b (pNat i ∧ paLT i N → (pr i b ∈ mem_raw_le K X ↔ pr i b ∈ mem_raw_le K Y)) $;
+def ll_highs (K N X Y: class) (.i .b: set): wff = $ ∀ i ∀ b (pNat i ∧ ¬ paLT i N → (pr i b ∈ mem_raw_le K X ↔ pr i b ∈ mem_raw_le K Y)) $;
+--| The 2 halves of a word: a store of 8 octets that changes only the low 4 of them
+theorem ll_low_is (Q: wff) (M P V E: class) (w: $ Q → ya_word M P u8 V $) (l: $ Q → yw_low M P u4 E $) (e: $ Q → pNat E ∧ paLT E u100000000 $): $ Q → yw_trunc u40 u20 V = E $;
+theorem ll_store_low (Q: wff) (N P V W L: class) (w: $ Q → ya_word N P u8 W $) (v: $ Q → yb_bits u40 V $) (l: $ Q → pNat L ∧ paLT L u100000000 $)
+  (e: $ Q → W = yw_add u40 (yw_sub u40 V (yw_trunc u40 u20 V)) L $): $ Q → yw_low N P u4 L $;
+theorem ll_store_rest (Q: wff) (M N P V W L: class) (m: $ Q → ya_word M P u8 V $) (w: $ Q → ya_word N P u8 W $) (s: $ Q → ya_same_but M N (ym_window P u8) $)
+  (l: $ Q → pNat L ∧ paLT L u100000000 $) (e: $ Q → W = yw_add u40 (yw_sub u40 V (yw_trunc u40 u20 V)) L $): $ Q → ya_same_but M N (ym_window P u4) $;

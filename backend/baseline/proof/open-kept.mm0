@@ -1,0 +1,10 @@
+import "open-count.mm0";
+import "loop-read.mm0";
+import "loop-ops.mm0";
+
+--| `P` octets are enough for the blocks of `D` that are below `N`: 64 for each, and 64 for the header of the input
+def ob_room (N D P: class) (.c: set): wff = $ ∃ c ((finiteNat c ∧ ob_count D N c) ∧ ¬ paLT P (pMul u40 (ms c))) $;
+--| From `P`, where the blocks `D` were seen, to `Q`, where those of `E` were
+def ob_step (N P D Q E: class): wff = $ pNat P → pNat Q ∧ (ob_room N D P → ob_room N E Q) $;
+--| The numbers of all blocks of `W` are below `N`
+def ob_numbered (N W: class) (.w .k .v: set): wff = $ pNat N ∧ ∀ w (w ∈ W → ∃ k ∃ v (w = pr k v ∧ word_below N k)) $;

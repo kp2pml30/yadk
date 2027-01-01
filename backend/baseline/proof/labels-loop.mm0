@@ -1,0 +1,20 @@
+import "labels-resolve.mm0";
+import "labels-still.mm0";
+
+--| The loop `resolve` for the label `X`, whose block starts at the address `Y`, with the output from `O` to `G` of less than 2^31 octets
+--| Its stores: 8 octets at each site, so up to 4 behind the output
+def ll_stores (O G: class) (.a: set): class = $ {a | pNat a ∧ (¬ paLT a O ∧ paLT a (pAdd G u4))} $;
+--| What the loop needs of the memory at its start, and that the item to compile lies elsewhere
+def ll_before (M A O G B C Z X Y: class): wff = $ ((yi_memory M ∧ (ya_area M A blc_size_arena ∧ ¬ paLT C (pAdd A blc_size_arena))) ∧
+    ((yp_field M A blf_out = O ∧ yp_field M A blf_bias = B) ∧ ((yb_bits u40 O ∧ yb_bits u40 G) ∧ ll_near O G))) ∧
+  (((pNat X ∧ paLT X Z) ∧ ((pNat C ∧ pNat Z) ∧ ¬ paLT O (pAdd C (pMul Z u8)))) ∧
+    ((yv_piece M C (pAdd C (pMul Z u8)) ∧ yv_piece M O (pAdd G u4)) ∧ (pNat Y ∧ paLT Y u100000000))) $;
+def ll_item (M A O G C X: class): wff = $ ya_area M (yp_field M A blf_item) blc_size_work ∧
+  (ya_apart (pAdd C (pMul X u8)) u8 (yp_field M A blf_item) blc_size_work ∧ ya_out (ll_stores O G) (yp_field M A blf_item) blc_size_work) $;
+--| At `resolve` with the link `F`: the sites `V` are left in the memory `N`
+def ll_during (N V M S O G B C Z X Y F: class): wff = $ ((yi_memory N ∧ ya_same_but M N (ll_stores O G)) ∧ (yb_bits u40 F ∧ ll_left N O G C Z V X F)) ∧
+  (ll_upto N V M S O G B C Z X Y ∧ ll_others V S X) $;
+--| After it: no site of `X`, `Y` in its entry, all other sites as before, and fewer files fit
+def ll_sunk (M N O G B C Z S X Y: class) (.s .r: set): wff = $ (yi_memory N ∧ ya_same_but M N (union_class (ym_window (pAdd C (pMul X u8)) u8) (ll_stores O G))) ∧
+  (ll_set (ll_entry N C X) Y ∧ ∃ s ((is_set s ∧ ll_inv N O G C Z s Z) ∧ ((∀ r ¬ r ∈ ll_site s X ∧ ll_others s S X) ∧ ll_less N G s M G S O B C Z))) $;
+def ll_resolve_in: class = $ union_class (yp_in bln_resolve) (yp_in bln_sink_block_216) $;

@@ -1,0 +1,37 @@
+import "labels.mm0";
+
+--| The memory `M` with the sites `S`, where the output is from `O` to `P` and has `Z` blocks, whose entries are at `C`
+--| The site at `I` is in the output and has the link to the one of `L` before it, with its `K`; that of an open branch has 0
+def ll_spot (M O P Z S I L K: class) (.e: set): wff = $ (((pNat I ∧ pNat L) ∧ (paLT O I ∧ ¬ paLT P (pAdd I u4))) ∧ (K = mz ∨ K = u1)) ∧
+  ((paLT L Z → ∃ e (ll_link O (ll_below (ll_site S L) I) e ∧ yw_low M I u4 (pAdd e K))) ∧ (¬ paLT L Z → yw_low M I u4 mz)) $;
+def ll_spots (M O P Z S: class) (.p .l .k: set): wff = $ ∀ p ∀ l ∀ k (pair p (pair l k) ∈ S → ll_spot M O P Z S p l k) $;
+def ll_spaced (S: class) (.p .l .k .q .m .j: set): wff = $ ∀ p ∀ l ∀ k ∀ q ∀ m ∀ j (pair p (pair l k) ∈ S ∧ pair q (pair m j) ∈ S →
+  (p = q ∧ (l = m ∧ k = j)) ∨ (¬ paLT q (pAdd p u4) ∨ ¬ paLT p (pAdd q u4))) $;
+--| The entry of `L`, which has the address `V`; or else it links to the last site of `L`
+def ll_entry (M C L: class): class = $ yw_get M (pAdd C (pMul L u8)) $;
+def ll_set (E V: class): wff = $ pNat V ∧ E = pAdd (pAdd V V) u1 $;
+def ll_named (O R E: class) (.v .q: set): wff = $ (∃ v ll_set E v ∧ ∀ q ¬ q ∈ R) ∨ ll_link O R E $;
+def ll_entries (M O C Z S X: class) (.l: set): wff = $ ∀ l ((pNat l ∧ paLT l Z) ∧ ¬ l = X → ll_named O (ll_site S l) (ll_entry M C l)) $;
+--| All of this, but for the entry of `X`, which is no block where all entries are right
+def ll_inv (M O P C Z S X: class): wff = $ ll_spots M O P Z S ∧ (ll_spaced S ∧ ll_entries M O C Z S X) $;
+--| Writes elsewhere: to no octet of the output that is there, and no entry but that of `X`
+theorem ll_inv_same (Q: wff) (M N W O P R C Z S X Y: class) {a l: set} (n: $ Q → pNat O ∧ (pNat P ∧ pNat R) $) (le: $ Q → ¬ paLT R P $)
+  (s: $ Q → ya_same_but M N W $) (o: $ Q → pNat a ∧ (¬ paLT a O ∧ paLT a P) → ¬ a ∈ W $)
+  (e: $ Q → (pNat l ∧ paLT l Z) ∧ ¬ l = X → ¬ l = Y ∧ ll_entry N C l = ll_entry M C l $) (h: $ Q → ll_inv M O P C Z S Y $): $ Q → ll_inv N O R C Z S X $;
+--| The entry of `X` is right again
+theorem ll_inv_close (Q: wff) (M O P C Z S X Y: class) (h: $ Q → ll_inv M O P C Z S X $) (c: $ Q → ll_named O (ll_site S X) (ll_entry M C X) $):
+  $ Q → ll_inv M O P C Z S Y $;
+--| 1 more site at the end of the output, with the link that the entry of `L` had
+theorem ll_inv_add (Q: wff) (M O R C Z S X Y I L K E: class) {l: set} (n: $ Q → (pNat O ∧ (pNat I ∧ pNat R)) ∧ (pNat L ∧ is_set K) $)
+  (r: $ Q → paLT O I ∧ ¬ paLT R (pAdd I u4) $) (f: $ Q → K = mz ∨ K = u1 $) (h: $ Q → ll_inv M O I C Z S X $)
+  (a: $ Q ∧ paLT L Z → ll_link O (ll_site S L) E ∧ yw_low M I u4 (pAdd E K) $) (b: $ Q ∧ ¬ paLT L Z → yw_low M I u4 mz $)
+  (w: $ Q → (pNat l ∧ paLT l Z) ∧ ¬ l = Y → ¬ l = X ∧ ¬ l = L $): $ Q → ll_inv M O R C Z (adjoin_class S (pair I (pair L K))) Y $;
+--| 1 site less, whose octets are the only ones of the output that are written: that of a branch, or the last one of its block, which then links to those before it
+theorem ll_inv_take (Q: wff) (M N W O P C Z S X Y I L K: class) {a l: set} (n: $ Q → ((pNat O ∧ pNat P) ∧ pNat I) ∧ (pNat L ∧ is_set K) $)
+  (i: $ Q → pair I (pair L K) ∈ S $) (t: $ Q ∧ paLT L Z → ll_top (ll_site S L) I $) (h: $ Q → ll_inv M O P C Z S X $)
+  (s: $ Q → ya_same_but M N W $) (o: $ Q → pNat a ∧ (¬ paLT a O ∧ paLT a P) → a ∈ W → seq_win I u4 a $)
+  (e: $ Q → (pNat l ∧ paLT l Z) ∧ ¬ l = Y → (¬ l = X ∧ ¬ l = L) ∧ ll_entry N C l = ll_entry M C l $):
+  $ Q → ll_inv N O P C Z (remove_class S (pair I (pair L K))) Y $;
+theorem ll_take_link (Q: wff) (M O P C Z S X I L K: class) (n: $ Q → ((pNat O ∧ pNat P) ∧ pNat I) ∧ (pNat L ∧ is_set K) $)
+  (i: $ Q → pair I (pair L K) ∈ S $) (t: $ Q ∧ paLT L Z → ll_top (ll_site S L) I $) (h: $ Q → ll_inv M O P C Z S X $):
+  $ Q ∧ paLT L Z → ll_site (remove_class S (pair I (pair L K))) L = ll_below (ll_site S L) I $;
