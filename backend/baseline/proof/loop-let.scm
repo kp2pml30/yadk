@@ -86,7 +86,7 @@
 					(lemma 'lc_bind_cg 'local '((Y T V X class)) "T = V → sx_Cons (sx_bind Y T) X = sx_Cons (sx_bind Y V) X" '(by congr))
 					(lemma 'lc_let_cg 'local '((Y G V H class)) "G = V → yb_let Y G H = yb_let Y V H" '(by congr))
 					(lemma 'lc_op_open 'local
-						(list '(W M N A H B C U Z S R V D P F0 G0 O0 R2 T2 J0 class) '(r x i set) '(bound y h set) '(Q (wff y h)) '(bound f g j e l t a k p m n b set) '(fs "Q → is_set F0") '(gs "Q → is_set G0") '(js "Q → is_set J0")
+						(list '(W M N A H B C U Z S R V D P F0 G0 O0 T2 J0 class) '(r x i set) '(bound y h set) '(R2 (class y)) '(Q (wff y h)) '(bound f g j e l t a k p m n b set) '(fs "Q → is_set F0") '(gs "Q → is_set G0") '(js "Q → is_set J0")
 							(list 'o (cat "Q → lc_open W M A H B C U Z S V D " (node let-node "r" "x" "i"))) '(le "Q → lc_less N R M S A H B C Z") '(q "Q → lc_waiting V P ∧ lc_quads N M U P") '(cd "Q → lc_code N R A H B C Z i O0 J0")
 							'(s "Q → (rbe_Regs r ∧ sx_isList sxt_Bind x) ∧ rbe_name y") '(oe "Q → bl_op r F0 = O0") '(ae "Q → bl_after r y F0 = R2") '(te "Q → ab_ty F0 x = T2")
 							(list 'op (cat "Q ∧ " file-of " → rbe_letOp W (lc_layout l Z) l Z x F0 G0")))

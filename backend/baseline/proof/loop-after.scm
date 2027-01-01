@@ -26,7 +26,7 @@
 						(list 'a (cat "Q → ∀ i (word_below K i → yw_get N (pAdd (lc_record_at U i) " quad " = yw_get M (pAdd (lc_record_at U i) " quad ")") '(!! iald i (exp q))) '(out "Q → lc_quads N M U K" a) 'out)
 					(lemma 'lc_up_same 'local '((H I J class)) "((pNat H ∧ pNat I) ∧ pNat J) ∧ ¬ paLT J I → ¬ paLT (pAdd H J) (pAdd H I)" '(by lia :cert ((0 1))))
 					(lemma 'lc_let_after 'local
-						(append '((O W Y F V G A In Stop C Z U J H End Source B M N F0 G0 O0 R2 T2 G2 P class) (r x i set) (bound y h v c e d q j set) (Q (wff y h v c e d q j)) (bound z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 set))
+						(append '((O W Y F A In Stop C Z U J H End Source B M N F0 G0 O0 T2 P class) (r x i set) (bound y h v c e d q j set) (R2 (class y)) (G2 (class y)) (Q (wff y h v c e d q j)) (bound z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 set))
 							(append (state-hyps "M")
 								'((mk "Q → yj_branches M U (lc_record_at U c) J (yp_field M A blf_change) H End") (bl "Q → pr z1 z3 ∈ W → word_below (natv Z) z1") (st "Q → lc_state O W Y F Z In A H B C U J M v c e d P i u1") (hm "Q → yp_field M A blf_held = mz")
 									(go "Q → lc_gone M N A C U J Z c H B e e") (nx "Q → yp_field N A blf_next = pAdd In q") (px "Q → yp_field N A blf_pos = pAdd H j") (pl "Q → (pNat P ∧ pNat q) ∧ ¬ paLT q P") (iy "Q → (pNat i ∧ pNat j) ∧ ¬ paLT j i")
