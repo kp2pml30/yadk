@@ -1,0 +1,7 @@
+import "elf-finish-fields.mm0";
+
+--| Both immediate moves fit before the code, including the last two octets at 184
+theorem ef_prologue (Q: wff) (M Out N: class)
+  (m: $ Q → yi_memory M $) (a: $ Q → ya_area M Out N $)
+  (l: $ Q → ¬ paLT N (Tb0 (Tb1 (Tb0 (Tb1 (Tb1 (Tb1 u2)))))) $) (h: $ Q → ef_header M Out $):
+  $ Q → abp_kPro (bytes_slice M Out N) elf_entry $;
