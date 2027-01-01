@@ -1,0 +1,15 @@
+import "raw-elf-domain.mm0";
+import "raw-elf-exclude.mm0";
+import "../../../model/yair/raw/widen.mm0";
+
+--| A nonterminal thread has an edge in the current memory
+theorem rbe_progress (P: class) (l t b s m h a d c e w n k: set) {u: set}:
+  $ ym_wf P (adjoin_class empty_class (pair t b)) empty_class ∧ yb_layout P l ∧
+    ¬ ym_ub P (adjoin_class empty_class (pair t b)) empty_class →
+    ((yq_at P l b empty_class s m h ∧ s = ym_state a d c e w n k) ∧ rbe_Past w m) ∧ ¬ k = mz →
+    ∃ u related (ym_step P l m) s u $;
+
+theorem rbe_rawProgress (P: class) (l s a d c w n k m h: set) {u: set}:
+  $ ym_wf P (adjoin_class empty_class (pair u1 mz)) empty_class ∧ yb_layout P l ∧
+    ¬ ym_ub P (adjoin_class empty_class (pair u1 mz)) empty_class →
+    rbe_Raw P l s a d c w n k m h ∧ ¬ k = mz → ∃ u related (ym_step P l m) s u $;
