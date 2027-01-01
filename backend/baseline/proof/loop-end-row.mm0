@@ -1,0 +1,14 @@
+import "loop-end-blocks.mm0";
+import "loop-end-until.mm0";
+import "elf-finish-layout.mm0";
+import "rows.mm0";
+import "walk-next.mm0";
+
+--| The last dispatch uses the row of `finish` from the original table
+theorem lce_finish_34 (Q: wff) (P L E J M H A In Stop Blocks Count Opens Opens_end Out End Source: class)
+  (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (m: $ is_set M $) (h: $ is_set H $)
+  (ok: $ Q → yr_ok_finish_34 L M A In Stop Blocks Count Opens Opens_end Out End Source $)
+  (rows: $ Q → yj_rows L Source A $) (tables: $ Q → yj_tables Source M A $)
+  (sink: $ Q ∧ yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source →
+    yp_at bln_sink_finish (yp_1 A) M H ∈ yk_until P L (ob_K A Out End) E J $):
+  $ Q → yp_at bln_finish_34 (yp_1 A) M H ∈ yk_until P L (ob_K A Out End) E J $;
