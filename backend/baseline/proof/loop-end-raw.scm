@@ -1,0 +1,43 @@
+(define-library (backend baseline proof loop-end-raw)
+	(import (owl toplevel)
+		(core file)
+		(core mm1)
+		(prefix (only (backend baseline proof loop-end-patched) F) backend/baseline/proof/loop-end-patched:)
+		(prefix (only (backend baseline proof loop-end-assemble) F) backend/baseline/proof/loop-end-assemble:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-end-raw"))
+		(import-unit F backend/baseline/proof/loop-end-patched:F)
+		(import-unit F backend/baseline/proof/loop-end-assemble:F)
+
+		(theorem F lce_run_nat ((O W Y F Z G Stop H B Source class))
+			#"lc_run O W Y F Z G Stop H B Source → sx_isNat Z"
+			'(Lsyl (Lsyl anll anlr) (!! lce_run_view i b k w v q)))
+		(theorem F lce_ready_file ((M R H K class))
+			#"ef_ready M R H K → is_set (bytes_slice R H K) ∧ (elf_file (bytes_slice R H K) ∧ abp_kPro (bytes_slice R H K) elf_entry)"
+			'(iand (Lsyl (!! bytes_materialize e) (Lsyl anl anrr)) (Lsyl anr anrr)))
+		(theorem F pub lce_raw_patch ((Q wff) (L O W Y Z In Stop H B Source A C U J M End R class)
+				(F V N S D P I set) (bound r ls b v set) (m #"is_set M")
+				(between #"Q → lc_between O W Y F Z In A H B C U J M V N S D P I")
+				(sink #"Q → yr_ok_sink_finish L M A In Stop C (natv Z) U J H End Source")
+				(pos #"Q → yp_field M A blf_pos = pAdd H I") (none #"Q → N = mz")
+				(all #"Q → ∀ r (pr r mz ∈ D ↔ word_below (natv Z) r)")
+				(short #"Q → paLT (yw_sub u40 (yp_field M A blf_pos) H) blc_most")
+				(patch #"Q → ef_patch M R H (yw_sub u40 (yp_field M A blf_pos) H)")
+				(run #"Q → lc_run O W Y F Z In Stop H B Source")
+				(program #"Q → br_program O Y W (natv Z) mz"))
+			#"Q → ef_ready M R H (yw_sub u40 (yp_field M A blf_pos) H) ∧ rawFile W (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H))"
+			(proof
+				(p #"Q → ef_ready M R H (yw_sub u40 (yp_field M A blf_pos) H) ∧ ∃ ls (lc_file M A H B C Z S (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H)) ls ∧ (is_set (lc_layout ls Z) ∧ ∀ b ∀ v (pair b v ∈ lc_labels ls Z ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v)))"
+					(!! lce_patched r ls b v m between sink pos none all short patch))
+				(s #"Q → lc_state O W Y F Z In A H B C U J M V N S D P I mz" (Lsyl lce_state between))
+				(t #"Q → lc_rest O W Y F Z A C U J M V N S D P I mz" (Lsyl lce_rest s))
+				(g #"Q → yi_memory M ∧ ya_area M A blc_size_arena" (Lsyl anll (Lsyl ef_layout_of sink)))
+				(n #"Q → pNat I" (Lsyl lce_i_nat s))
+				(i #"Q → I = yw_sub u40 (yp_field M A blf_pos) H" (Lsyl anll (Lsyl lce_length_at (iand (iand sink (iand n pos)) patch))))
+				(a #"Q → paLT (x_addr I) elf_codeEnd" (Lsyl lce_short (iand n (mpbird (Lsyl word_ltCongL i) short))))
+				(e #"Q → is_set (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H)) ∧ (elf_file (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H)) ∧ abp_kPro (bytes_slice R H (yw_sub u40 (yp_field M A blf_pos) H)) elf_entry)" (Lsyl lce_ready_file (anld p)))
+				(iand (anld p) (!! lce_assemble r ls b v program (Lsyl lce_run_nat run) (anld g)
+					(iand (anrd g) (Lsyl lce_label_state s)) (Lsyl lce_known t) a all (Lsyl lce_open between)
+					(iand (Lsyl lce_waiting t) none) (Lsyl lce_first t) (Lsyl lce_positive sink) (anld e) (anrd e) (anrd p)))))
+	))
