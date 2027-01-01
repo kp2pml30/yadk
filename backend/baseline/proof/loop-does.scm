@@ -15,7 +15,7 @@
 		(only (backend baseline proof loop-ran) f pos puts len gone front piece some-piece ran fit code frames nats base at-end start-hyps short-hyps part)
 		(prefix (only (backend baseline proof loop-ran) F) backend/baseline/proof/loop-ran:)
 		(prefix (only (backend amd64-baseline proof typed) F) backend/amd64-baseline/proof/typed:))
-	(export F on-ran lift-by)
+	(export F on-ran lift-by bounds program goes-on back behind-it stays)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-does"))
 		(import-unit F backend/baseline/proof/loop-ran:F)
@@ -76,15 +76,19 @@
 		(define program '((has "blb_has P") (keeps "yk_part P L All All yk_all") (links "Q → yw_links P L") (alone "Q → yw_alone L") (su "is_set M") (sh0 "is_set Tr")))
 		# the call returns with ARGS, and there the code is G2 of at most T2 octets and the registers are R2. CALLED is the call
 		(define call-classes '(P L Exit All Ends Tr BL V))
-		(define (goes-on args g2 t2 r2)
+		# WORD is the offset of a word in the arena that stays, or 0
+		(define (stays word) (cat "yw_get n9 (pAdd A " (num word) ") = yw_get M (pAdd A " (num word) ")"))
+		(define (goes-on args g2 t2 r2 word)
+			(define r (ran "n9" g2 t2 r2))
 			(list (list 'lk (cat "Q ∧ " (back args "n9") " ∈ All → yi_memory n9 ∧ yv_state n9 A" run-text))
-				(list 'to (cat "Q ∧ ((yi_memory n9 ∧ yv_state n9 A" run-text ") ∧ (" (ran "n9" g2 t2 r2) " ∧ " (back args "n9") " ∈ All)) → " (back args "n9") " ∈ " goal))))
-		(define (call name classes more hyps args g2 t2 r2 called steps)
-			(on-ran (cat "lc_calls_" name) (append (if (equal? t2 "V") call-classes (filter (λ (x) (not (eq? x 'V))) call-classes)) classes) (append more '(x8 n9)) (append program (append hyps (goes-on args g2 t2 r2))) (cat "Q → " called " ∈ " goal) steps))
+				(list 'to (cat "Q ∧ ((yi_memory n9 ∧ yv_state n9 A" run-text ") ∧ (" (if (= word 0) r (cat "(" r " ∧ " (stays word) ")")) " ∧ " (back args "n9") " ∈ All)) → " (back args "n9") " ∈ " goal))))
+		(define (call name classes more hyps args g2 t2 r2 word called steps)
+			(on-ran (cat "lc_calls_" name) (append (if (equal? t2 "V") call-classes (filter (λ (x) (not (eq? x 'V))) call-classes)) classes) (append more '(x8 n9)) (append program (append hyps (goes-on args g2 t2 r2 word))) (cat "Q → " called " ∈ " goal) steps))
 		# from CF, what the contract says of n9, the contract's hypothesis `h` as `ah`. MORE gives steps from CF and the membership;
 		# NAME is the theorem that gives `lc_ran` there, with more bound variables and its own hypotheses
 		(define by '(Lsyl anl anl))
-		(define (behind cf args g2 t2 r2 more name sets own)
+		# and with KEPT? MORE has the step `kp` for the word that stays
+		(define (behind cf args g2 t2 r2 kept? more name sets own)
 			(define qc (cat "(Q ∧ " cf ")"))
 			(define qz (cat "(" qc " ∧ " (back args "n9") " ∈ All)"))
 			(append
@@ -92,7 +96,7 @@
 					(list 'al (cat qz " → " (laid-text "n9")) (list 'lc_laid_where '(Lsyl anl ak) (list 'Lsyl 'b by) '(Lsyl anr ak))) (list 'ac (cat qz " → pNat " (f "n9" "change")) '(by taut al)))
 				(append (more qz)
 					(list (list 'ar1 (cat qz " → " (ran "n9" g2 t2 r2)) (ilist '!! name (append bounds (append sets (append (all-by by row) (append own (all-by by reached)))))))
-						(list 'at1 (cat qz " → " (back args "n9") " ∈ " goal) (list 'Lsyl 'to (list 'iand by '(iand ak (iand ar1 anr)))))
+						(list 'at1 (cat qz " → " (back args "n9") " ∈ " goal) (list 'Lsyl 'to (list 'iand by (list 'iand 'ak (list 'iand (if kept? '(iand ar1 kp) 'ar1) 'anr)))))
 						(list 'ah (cat qc " → " (back args "n9") " ∈ " goal) '(Lsyl (lc_to_if ym_pair_set) (exp at1)))))))
 		(define (none qz) '())
 		(define mem '(Lsyl anl ak))
@@ -109,7 +113,8 @@
 		(define num-of '(xr "Q → abl_num X"))
 
 		# `move` and `alu` write an operand, which may wait for a label. TYPED and BYTES are the types of the code and of its octets
-		(define (operand name code-text args room frame ready ret field classes hyps facts typed bytes gn same waits short)
+		# WORD is the offset of what the row has in the frame behind the return address
+		(define (operand name code-text args room frame ready ret field word classes hyps facts typed bytes gn same waits short)
 			(define p "(bl_place (sx_arg1 R) Y)")
 			(define lab (cat "sx_head " p " = sym_pLab"))
 			(define arg (cat "(sx_arg1 " p ")"))
@@ -136,13 +141,22 @@
 						(with (short-octets code-text) (list 'Lsyl short '(iand gx (La1i sx_isLabels_noLabel))))
 						(list 'fw (cat "Q → rl_frames A " (num frame) " ⊆ " frames)
 							(list 'rl_window_in (list 'iani (bkM-nat 712) (bkM-nat frame)) (bkM-add 0 frame) (not-below 712 frame) '(ya_off_here (Lsyl (lc_add_nat nf) nb)))))))))
-			(define (in-case tag case steps) (call (cat name tag) (append '(X Y) classes) sets (append hyps-of (list case)) one (behind-it code-text) "V" "R" called (append common steps)))
+			(define (in-case tag case steps) (call (cat name tag) (append '(X Y) classes) sets (append hyps-of (list case)) one (behind-it code-text) "V" "R" word called (append common steps)))
+			# the procedure writes V and the frames, and V is out of the arena by OUT
+			(define (word-stays v k out)
+				(define o (octets "sx_noLabel"))
+				(define there (cat "(rl_called A " (num frame) " " v ") (rl_holes " k " n9) " (num room) " "))
+				(λ (qz) (list (list 'ua (cat "rl_added M n9 A " there o " → rl_adds M n9 A " there (len o) " " o) 'Lid)
+					(list 'kp (cat qz " → " (stays word))
+						(list 'rl_adds_field (list 'iani (bkM-nat room) (bkM-nat word)) (bkM-add word 8) (not-below 234752 (+ word 8)) (list 'mtbir (list 'ordLtCongR (bkM-add 12672 8)) (not-below word 12680)) (by-q 'm) (by-q 'rm0)
+							(list 'rl_called_out (list 'iani (bkM-nat frame) (bkM-nat word)) (bkM-add 15688 frame) (not-below word (+ 15688 frame)) (bkM-add word 8) (not-below 234752 (+ word 8)) (by-q 'nb) out)
+							(list 'Lsyl 'ua (from-cf 'anl)))))))
 			(append
 				(in-case "_plain" (list 'no (cat "Q → ¬ " lab))
 					(append
 						(list (list 'kd (cat "Q → " kinds) '(by taut pt pv sp yn no))
 							(list 'sm (cat kinds " → " code code-text " ∧ (ws_isSet l ∧ ws_isSet sx_noLabel) → " (octets "l") " = " (octets "sx_noLabel")) (list same 'lc_same_nil)) (list 'sq (cat "Q ∧ ws_isSet l → " (octets "l") " = " (octets "sx_noLabel")) '(by taut kd gx sn sm)))
-						(append (behind (cf "empty_class" "empty_class" "empty_class") one (behind-it code-text) "V" "R" none 'lc_ran_added_at '()
+						(append (behind (cf "empty_class" "empty_class" "empty_class") one (behind-it code-text) "V" "R" #true (word-stays "empty_class" "empty_class" 'yz_into_none) 'lc_ran_added_at '()
 								(list mem 'ac 'nk (from-cf 'anl) (list 'yz_into_and (by-q 'fw) 'yz_into_none) '(!! lc_no_holes a x7) '(Lsyl sq (iand (Lsyl (Lsyl anl anl) anl) anr)) (by-q 'sh) (by-q 'gx) (from-cf 'anr) 'tv))
 							(list (contract 'yz_into_none 'ya_out_none '(lc_no_case no))))))
 				(append
@@ -158,11 +172,11 @@
 								(list 'o1 (cat "Q ∧ sx_isLabels l → " (split "l")) '(by taut in wa gx si)) (list 'o2 (cat "Q → " (split "sx_noLabel")) '(by taut in wn gx sn))
 								bytes '(nl1 "sx_isList abs_ins sx_Nil" sx_isList_Nil) (list 'ai (cat "Q → sx_isList abs_ins " code-text) '(by taut tb sp xr yn xs nl1 (abl_num X))) (list 'hb (cat lab " ∧ sx_isList abs_ins " code-text " → sx_isList abs_byte " head) (sym "lc_bytes_" name))
 								(list 'dl (cat "Q → sx_isList abs_byte " head) '(by taut in hb ai)))
-							(append (behind (cf window "(ll_last A)" told) one (behind-it code-text) "V" "R" (λ (qz) (list (list 'bz (cat qz " → n9 ∈ " told) '(by taut in)))) 'lc_ran_told_at '(z1 z2 z3 z4 z5 z6 c d)
+							(append (behind (cf window "(ll_last A)" told) one (behind-it code-text) "V" "R" #true (λ (qz) (cons (list 'bz (cat qz " → n9 ∈ " told) '(by taut in)) ((word-stays window "(ll_last A)" (by-q '(Lsyl anl eo))) qz))) 'lc_ran_told_at '(z1 z2 z3 z4 z5 z6 c d)
 									(list mem 'ac 'nk (by-q 'xl) (from-cf 'anl) (by-q 'fw) 'bz (by-q 'o2) '(Lsyl o1 (iand (Lsyl (Lsyl anl anl) anl) anr)) (by-q 'dl) (by-q 'sh) (by-q 'gx) (from-cf 'anr) 'tv))
 								(list (contract '(Lsyl anl eo) '(Lsyl anr eo) 'lb)))))
 					# both
-					(let* ((bs (append bounds (append sets '(x8 n9)))) (ends (goes-on one (behind-it code-text) "V" "R"))
+					(let* ((bs (append bounds (append sets '(x8 n9)))) (ends (goes-on one (behind-it code-text) "V" "R" word))
 							(use (λ (tag) (ilist '!! (sym theorem-name tag) (append bs (append '(c9 d9) (append (all-by 'anl (append row (append program hyps-of))) (cons 'anr (append (all-by 'anl ends) '((yz_lift rn)))))))))))
 						(list (lemma (sym theorem-name) 'local (without-sites (append call-classes (append '(X Y) classes)) bs (append program (append hyps-of ends))) (cat "Q → " called " ∈ " goal)
 							(list 'n1 (cat "Q ∧ ¬ " lab " → " called " ∈ " goal) (use "_plain")) (list 'n2 (cat "Q ∧ " lab " → " called " ∈ " goal) (use "_waits")) '(by taut n1 n2)))))))
@@ -243,34 +257,34 @@
 					(let* ((args "(rl_2 A (natv (sx_arg1 (rl_head_of R))))") (cf "((rl_taken M n9 A ∧ rl_wrote M n9 A (rl_take_spill R) sx_noLabel) ∧ rl_regs n9 A (rl_freed R))"))
 						(call "take" '() '()
 							(list (room-of 8) (list 'rm (cat "Q → ¬ paLT H (pAdd " (f "M" "change") " #24)")) '(ba "Q → rl_returns_2 P L M A blf_take_frame BL") more-octets)
-							args (behind-it "(rl_take_spill R)") "V" "(rl_freed R)" "yp_at bln_take (yp_1 A) M Tr"
+							args (behind-it "(rl_take_spill R)") "V" "(rl_freed R)" 0 "yp_at bln_take (yp_1 A) M Tr"
 							(append (list no-labels (list 'n8 "pNat #8" (bkM-nat 8)) '(cn "Q → rl_can M A #8 #24" (lc_can_wide w pp rm n8 room)))
-								(append (behind cf args (behind-it "(rl_take_spill R)") "V" "(rl_freed R)" none 'lc_ran_took_at '()
+								(append (behind cf args (behind-it "(rl_take_spill R)") "V" "(rl_freed R)" #false none 'lc_ran_took_at '()
 										(list mem 'ac (by-q 'rm) (by-q 'room) 'tv (list 'Lsyl '(Lsyl anl anl) said) (list 'Lsyl '(Lsyl anr anl) said) (list 'Lsyl 'anr said)))
 									(list (list 'lc_called 'keeps (list '!! 'rl_does_take 'x8 'n9 'x5 'x6 'x7 'x1 'has '(iand links alone) sets-of 'm 'cn 'rg '(La1i sn) 'ba 'ah)))))))
-					(operand "move" "(bl_mov (sx_arg1 R) X Y sx_Nil)" "(rl_3 A (natv X) (natv Y))" 10 256 10 "bln_fetch_87" "blf_move_frame" '() '() (list (list 'nf "pNat blf_emit_label_frame" (bkM-nat 15688)) '(xs "Q → Q" Lid))
+					(operand "move" "(bl_mov (sx_arg1 R) X Y sx_Nil)" "(rl_3 A (natv X) (natv Y))" 10 256 10 "bln_fetch_87" "blf_move_frame" 15952 '() '() (list (list 'nf "pNat blf_emit_label_frame" (bkM-nat 15688)) '(xs "Q → Q" Lid))
 						(list 'ty (cat "sx_isPlaces (sx_arg1 R) → sx_isNat X → sx_isNat Y → " code "sx_Nil → " code "(bl_mov (sx_arg1 R) X Y sx_Nil)") 'bl_movTy)
 						'(tb "sx_isPlaces (sx_arg1 R) → sx_isNat X → sx_isNat Y → sx_isList abs_ins sx_Nil → sx_isList abs_ins (bl_mov (sx_arg1 R) X Y sx_Nil)" abl_movIns)
 						'() 'lc_same_mov 'lc_waits_mov 'lc_short_mov)
-					(operand "alu" "(bl_alu (sx_arg1 R) O1 G1 X Y sx_Nil)" "(yp_4 A (natv X) (natv Y) (natv G1))" 18 192 8 "bln_alu_114" "blf_alu_frame" '(O1 G1) '((gn "Q → abl_num G1 ∧ (O1 ∈ abs_byte ∧ natv O1 = pAdd (pMul (natv G1) u8) (Tb1 u1))"))
+					(operand "alu" "(bl_alu (sx_arg1 R) O1 G1 X Y sx_Nil)" "(yp_4 A (natv X) (natv Y) (natv G1))" 18 192 8 "bln_alu_114" "blf_alu_frame" 16016 '(O1 G1) '((gn "Q → abl_num G1 ∧ (O1 ∈ abs_byte ∧ natv O1 = pAdd (pMul (natv G1) u8) (Tb1 u1))"))
 						(list (list 'nf "pNat blf_emit_label_frame" (bkM-nat 15688)) '(be "O1 ∈ abs_byte → sx_isNat O1 ∧ paLT (natv O1) word_mod8" abs_byteE) '(xs "Q → (sx_isNat O1 ∧ O1 ∈ abs_byte) ∧ sx_isNat G1" (by taut gn be (abl_num G1))))
 						(list 'ty (cat "sx_isPlaces (sx_arg1 R) → sx_isNat O1 → sx_isNat G1 → sx_isNat X → sx_isNat Y → " code "sx_Nil → " code "(bl_alu (sx_arg1 R) O1 G1 X Y sx_Nil)") 'bl_aluTy)
 						'(tb "sx_isPlaces (sx_arg1 R) → sx_isNat O1 → sx_isNat G1 → sx_isNat X → sx_isNat Y → sx_isList abs_ins sx_Nil → O1 ∈ abs_byte → sx_isList abs_ins (bl_alu (sx_arg1 R) O1 G1 X Y sx_Nil)" abl_aluIns)
 						'(gn) 'lc_same_alu 'lc_waits_alu 'lc_short_alu)
 					(let* ((g "(bl_mask Y X sx_Nil)") (cf (cat "((rl_added M n9 A empty_class empty_class #12 " (puts g "sx_noLabel") " ∧ rl_wrote M n9 A " g " sx_noLabel) ∧ rl_regs n9 A R)")))
 						(call "narrow" '(X Y) '() (list (room-of 12) num-of '(yn "Q → sx_isNat Y ∧ paLT (natv Y) u10000000000000000") (returns "blf_narrow_frame") more-octets)
-							one (behind-it g) "V" "R" "yp_at bln_narrow (rl_3 A (natv X) (natv Y)) M Tr"
+							one (behind-it g) "V" "R" 0 "yp_at bln_narrow (rl_3 A (natv X) (natv Y)) M Tr"
 							(append (has-room 12) (append
 								(list nil-code no-labels (list 'ty (cat "sx_isNat Y → sx_isNat X → " code "sx_Nil → " code g) 'bl_maskTy) (with (code-of g) '(by taut ty xr yn nl0 (abl_num X)))
 									(with (same-octets g) '(Lsyl (lc_same_mask lc_same_nil) (iand (yz_lift gx) (iand anr (La1i sn))))) (with (short-octets g) '(Lsyl lc_short_mask (iand gx (La1i sx_isLabels_noLabel)))))
-								(append (behind cf one (behind-it g) "V" "R" none 'lc_ran_added_at '()
+								(append (behind cf one (behind-it g) "V" "R" #false none 'lc_ran_added_at '()
 										(list mem 'ac 'nk (list 'Lsyl '(Lsyl anl anl) said) 'yz_into_none 'yz_into_none (list 'Lsyl 'sa (list 'iand (list 'Lsyl by 'anl) 'anr)) (by-q 'sh) (by-q 'gx) (list 'Lsyl 'anr said) 'tv))
 									(list (list 'lc_called 'keeps (list '!! 'rl_does_narrow 'x8 'n9 'has 'links sets-of 'm 'rm0 'rg '(iand xr yn) '(La1i sn) 'ba 'ah))))))))
 					(let ((cf "(rl_given_to M n9 A (natv X) Y ∧ rl_regs n9 A (bl_take R0 X))"))
 						(call "given" '(X Y R0) '() (list (list 'rm (cat "Q → ¬ paLT H (pAdd " (f "M" "change") " #24)")) '(xn "Q → sx_isNat X ∧ paLT (natv X) u1000") '(yn "Q → pNat Y ∧ paLT Y u100") (returns "blf_given_frame") '(re "rl_freed R0 = R"))
-							one "G" "T" "(bl_take R0 X)" "yp_at bln_given (rl_3 A (natv X) Y) M Tr"
+							one "G" "T" "(bl_take R0 X)" 0 "yp_at bln_given (rl_3 A (natv X) Y) M Tr"
 							(append (list '(cn "Q → rl_can M A mz #24" (lc_can_at w pp rm)) '(rc "rl_freed R0 = R → (rl_regs M A (rl_freed R0) ↔ rl_regs M A R)" (by congr)) '(rb "Q → rl_regs M A (rl_freed R0)" (by taut re rc rg)))
-								(append (behind cf one "G" "T" "(bl_take R0 X)" none 'lc_ran_gave_at '() (list 'ac (by-q 'rm) (by-q 'xn) (by-q 'yn) (list 'Lsyl 'anl said) (list 'Lsyl 'anr said)))
+								(append (behind cf one "G" "T" "(bl_take R0 X)" #false none 'lc_ran_gave_at '() (list 'ac (by-q 'rm) (by-q 'xn) (by-q 'yn) (list 'Lsyl 'anl said) (list 'Lsyl 'anr said)))
 									(list (list 'lc_called 'keeps (list '!! 'rl_does_given 'x8 'n9 'x5 'x6 'x7 'x1 'has '(iand links alone) sets-of 'm 'cn 'rb 'xn 'yn 'ba 'ah)))))))
 				)))
 		))
