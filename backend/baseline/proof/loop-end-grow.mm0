@@ -1,0 +1,8 @@
+import "loop-end-prefix.mm0";
+import "../../amd64-baseline/proof/natlists.mm0";
+
+theorem lce_prefix_exists (M C L R: class) {l: set}: $ lce_prefix M C L R → ∃ l lce_prefix M C l R $;
+--| A numeric entry suffices to extend the trie; neither number needs an SX witness up front
+theorem lce_grow (M C: class) {r v l t: set}:
+  $ finiteNat r ∧ ∃ v (ll_set (ll_entry M C r) v ∧ (pNat v ∧ paLT v elf_codeEnd)) →
+    (∃ l lce_prefix M C l r) → ∃ t lce_prefix M C t (ms r) $;

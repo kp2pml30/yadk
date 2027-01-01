@@ -1,0 +1,15 @@
+import "loop-end-grow.mm0";
+import "loop-end-entries.mm0";
+import "raw-elf-take.mm0";
+
+--| Fill a trie from any table with bounded entries below K
+theorem lce_trie_of (Q: wff) (M C K: class) {r v l: set}
+  (n: $ Q → pNat K $)
+  (entry: $ Q → word_below K r → ∃ v (ll_set (ll_entry M C r) v ∧ (pNat v ∧ paLT v elf_codeEnd)) $):
+  $ Q → ∃ l lce_prefix M C l K $;
+
+theorem lce_trie (Q: wff) (W M C Z D I: class) {r l: set}
+  (n: $ Q → pNat (natv Z) $)
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (all: $ Q → ∀ r (pr r mz ∈ D ↔ word_below (natv Z) r) $):
+  $ Q → ∃ l lce_prefix M C l (natv Z) $;

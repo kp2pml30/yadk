@@ -1,0 +1,7 @@
+import "elf-finish-patch.mm0";
+
+--| The stores give both lengths in the code segment header
+theorem lce_sizes (M R H K: class):
+  $ (ya_area R H K ∧ ¬ paLT K blc_head_size) ∧ ef_patch M R H K →
+    x_elfQuad (bytes_slice R H K) (pAdd x_elf78 u20) = K ∧
+    x_elfQuad (bytes_slice R H K) (pAdd x_elf78 (pAdd u20 u8)) = K $;

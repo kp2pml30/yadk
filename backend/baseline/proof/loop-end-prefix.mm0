@@ -1,0 +1,14 @@
+import "labels-state.mm0";
+import "loop-end-insert.mm0";
+
+--| The trie has the addresses of the first R labels
+def lce_prefix (M C L R: class) (.j: set): wff = $ (sx_isLabels L ∧ abs_lb L) ∧
+  ∀ j (sx_isNat j ∧ paLT (natv j) R → ll_set (ll_entry M C (natv j)) (natv (bl_address (ab_quad_at L j)))) $;
+theorem lce_prefix_labels (M C L R: class): $ lce_prefix M C L R → sx_isLabels L ∧ abs_lb L $;
+theorem lce_prefix_at (M C L R: class) {j: set}:
+  $ lce_prefix M C L R → sx_isNat j ∧ paLT (natv j) R → ll_set (ll_entry M C (natv j)) (natv (bl_address (ab_quad_at L j))) $;
+theorem lce_prefix_zero (M C: class): $ lce_prefix M C sx_noLabel mz $;
+theorem lce_prefix_step (M C L R N V: class):
+  $ (lce_prefix M C L R ∧ (sx_isNat N ∧ natv N = R)) ∧
+    ((sx_isNat V ∧ paLT (natv V) u100000000) ∧ ll_set (ll_entry M C R) (natv V)) →
+    lce_prefix M C (ab_label L N (ab_quad V)) (ms R) $;

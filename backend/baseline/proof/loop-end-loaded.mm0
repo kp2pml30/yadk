@@ -1,0 +1,12 @@
+import "loop-end-window.mm0";
+import "loop-state.mm0";
+import "elf-finish-exits.mm0";
+
+--| The two size words are the only exception to agreement with the old output
+theorem lce_patch_same (M N H K: class) (i b: set):
+  $ pNat H ∧ ef_patch M N H K → pNat i ∧ ¬ lc_sizes i →
+    (pr (pAdd H i) b ∈ N ↔ pr (pAdd H i) b ∈ M) $;
+
+theorem lce_loaded (M N H P K: class):
+  $ ((pNat H ∧ pNat K) ∧ P = pAdd H K) ∧ ef_patch M N H K →
+    lc_loaded (bytes_slice N H K) H (lce_window M H P) $;

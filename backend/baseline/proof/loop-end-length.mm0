@@ -1,0 +1,13 @@
+import "elf-finish-room.mm0";
+import "contracts.mm0";
+
+--| The sink's word subtraction gives exactly the output cursor
+theorem lce_length (M A C H End P I: class):
+  $ ef_layout M A C H End P ∧ (pNat I ∧ P = pAdd H I) →
+    (I = yw_sub u40 P H ∧ P = pAdd H (yw_sub u40 P H)) ∧ ¬ paLT (yw_sub u40 P H) blc_head_size $;
+
+theorem lce_length_at (L M A In Stop C Count U J H End Source I R: class):
+  $ (yr_ok_sink_finish L M A In Stop C Count U J H End Source ∧ (pNat I ∧ yp_field M A blf_pos = pAdd H I)) ∧
+    ef_patch M R H (yw_sub u40 (yp_field M A blf_pos) H) →
+    (I = yw_sub u40 (yp_field M A blf_pos) H ∧ yp_field M A blf_pos = pAdd H (yw_sub u40 (yp_field M A blf_pos) H)) ∧
+    (¬ paLT (yw_sub u40 (yp_field M A blf_pos) H) blc_head_size ∧ ya_area R H (yw_sub u40 (yp_field M A blf_pos) H)) $;

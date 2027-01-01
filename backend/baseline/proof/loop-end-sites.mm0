@@ -1,0 +1,11 @@
+import "loop-end-cut.mm0";
+import "loop-end-known.mm0";
+
+--| With no open arms, a site could only be for a block, and every block is already placed
+theorem lce_site_key (M U Z S N: class) {p l k: set}:
+  $ lc_sites M U Z S N ∧ N = mz → pair p (pair l k) ∈ S → paLT l (natv Z) $;
+theorem lce_no_site (Q: wff) (W M A H B C Z S U N D I: class) {p l k: set}
+  (m: $ Q → yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (sites: $ Q → lc_sites M U Z S N $) (none: $ Q → N = mz $)
+  (known: $ Q → lc_known W M C Z D I mz $) (all: $ Q → ∀ l (pr l mz ∈ D ↔ word_below (natv Z) l) $):
+  $ Q → ¬ pair p (pair l k) ∈ S $;

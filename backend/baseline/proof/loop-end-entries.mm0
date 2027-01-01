@@ -1,0 +1,13 @@
+import "loop-end-known.mm0";
+
+--| The strict size check at the sink puts even the end address below the ELF limit
+theorem lce_short (I: class): $ pNat I ∧ paLT I blc_most → paLT (x_addr I) elf_codeEnd $;
+theorem lce_entry_bound (W M C Z D I: class) {l v: set}:
+  $ lc_known W M C Z D I mz ∧ paLT (x_addr I) elf_codeEnd →
+    word_below (natv Z) l ∧ ll_set (ll_entry M C l) v → pNat v ∧ paLT v elf_codeEnd $;
+
+--| All block labels have such an address once all blocks have been seen
+theorem lce_entries (Q: wff) (W M C Z D I: class) {l v: set}
+  (known: $ Q → lc_known W M C Z D I mz $) (short: $ Q → paLT (x_addr I) elf_codeEnd $)
+  (all: $ Q → ∀ l (pr l mz ∈ D ↔ word_below (natv Z) l) $):
+  $ Q → word_below (natv Z) l → ∃ v (ll_set (ll_entry M C l) v ∧ (pNat v ∧ paLT v elf_codeEnd)) $;

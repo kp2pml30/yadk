@@ -1,0 +1,12 @@
+import "../../amd64-baseline/proof/words.mm0";
+
+--| Put a 32-bit address in a typed trie of labels and read back any label
+theorem lce_insert (L N V: class):
+  $ (sx_isLabels L /\ abs_lb L) /\ (sx_isNat N /\ sx_isNat V) ->
+    sx_isLabels (ab_label L N (ab_quad V)) /\ abs_lb (ab_label L N (ab_quad V)) $;
+theorem lce_insert_at (L N V: class):
+  $ (sx_isLabels L /\ sx_isNat N) /\ (sx_isNat V /\ paLT (natv V) u100000000) ->
+    natv (bl_address (ab_quad_at (ab_label L N (ab_quad V)) N)) = natv V $;
+theorem lce_insert_other (L N V J: class):
+  $ ((sx_isLabels L /\ sx_isNat N) /\ sx_isNat V) /\ (sx_isNat J /\ ~ J = N) ->
+    natv (bl_address (ab_quad_at (ab_label L N (ab_quad V)) J)) = natv (bl_address (ab_quad_at L J)) $;
