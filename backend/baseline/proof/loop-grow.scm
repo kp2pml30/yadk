@@ -2,7 +2,7 @@
 #
 #   lc_grown                   output at `pos` and writes W that no part of the state is in: `lc_gone`
 #   lc_piece_wrote             such a step that wrote the octets of the instructions G, without a label
-#   lc_piece_told              a step that wrote the octets D and then 4 for the block X, as `lc_lab` leaves them
+#   lc_front_octets            what is in front of the last 4 octets is there
 (define-library (backend baseline proof loop-grow)
 	(import (owl toplevel)
 		(core file)
@@ -16,7 +16,7 @@
 		(only (backend baseline proof loop-writes) idle-theorems)
 		(only (backend baseline proof loop-gone) laid-text state-hyps run-text)
 		(prefix (only (backend baseline proof loop-piece) F) backend/baseline/proof/loop-piece:))
-	(export F)
+	(export F step-hyps step-facts label-facts next-kept)
 	(begin
 		(define F (unit "backend/baseline/proof/loop-grow"))
 		(import-unit F backend/baseline/proof/loop-piece:F)
