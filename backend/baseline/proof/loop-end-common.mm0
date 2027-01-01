@@ -1,0 +1,15 @@
+import "loop-end-file.mm0";
+import "loop-end-trie.mm0";
+import "loop-end-ready.mm0";
+
+--| The patched file and the table use one and the same label trie
+theorem lce_common (Q: wff) (W M A H B C Z S U N D I V T R K: class) {r ls b v: set}
+  (mem: $ Q → is_set M ∧ yi_memory M $) (st: $ Q → ya_area M A blc_size_arena ∧ ll_state M A H B C (natv Z) S $)
+  (sites: $ Q → lc_sites M U Z S N $) (none: $ Q → N = mz $)
+  (known: $ Q → lc_known W M C Z D I mz $) (all: $ Q → ∀ r (pr r mz ∈ D ↔ word_below (natv Z) r) $)
+  (count: $ Q → pNat (natv Z) $) (open: $ Q → lc_open W M A H B C U Z S V D T $)
+  (pos: $ Q → yp_field M A blf_pos = pAdd H K $) (size: $ Q → I = K ∧ paLT K blc_most $)
+  (lower: $ Q → ¬ paLT K blc_head_size $) (patch: $ Q → ef_patch M R H K $) (area: $ Q → ya_area R H K $):
+  $ Q → ef_ready M R H K ∧
+    ∃ ls (lc_file M A H B C Z S (bytes_slice R H K) ls ∧ (is_set (lc_layout ls Z) ∧
+      ∀ b ∀ v (pair b v ∈ lc_labels ls Z ↔ word_below (natv Z) b ∧ ll_set (ll_entry M C b) v))) $;
