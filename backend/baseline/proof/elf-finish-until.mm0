@@ -1,0 +1,15 @@
+import "elf-finish-refusal.mm0";
+import "elf-finish-exits.mm0";
+
+--| A closed loop has no continuation outside its exit class
+theorem ef_part_until (P L W E: class):
+  $ yk_part P L W W E → W ⊆ yk_until P L yk_all E empty_class $;
+theorem ef_safe_until (P L W E: class):
+  $ yk_safe P L W W E → W ⊆ yk_until P L yk_all E empty_class $;
+
+--| Reason 9: the length reaches the limit
+theorem ef_refused_until (P L M H N A In Stop Blocks Count Opens Opens_end Out End Source: class)
+  (has: $ blb_has P $) (links: $ yw_links P L ∧ yw_alone L $) (m: $ is_set M $) (h: $ is_set H $):
+  $ yr_ok_sink_finish L M A In Stop Blocks Count Opens Opens_end Out End Source ∧ ¬ paLT N blc_most →
+    pair bln_refused (pair (sxd_from1 (sxd_cons (pr (yb_bv u40) A) (sxd_cons (pr (yb_bv u40) (Tb1 u4)) mz))) (pair M H)) ∈
+      yk_until P L yk_all (ef_exits M H Out N) empty_class $;
