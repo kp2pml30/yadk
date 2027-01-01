@@ -1,0 +1,17 @@
+import "../../../model/linux/io-history.mm0";
+import "../../../model/yair/raw/deps.mm0";
+
+--| The stdout log with set witnesses for both class expressions
+def ef_out (H A: class) (.h .a: set): wff = $ ∃ h ∃ a ((h = H ∧ a = A) ∧ io_out h a) $;
+theorem ef_out_at (h a: set): $ ef_out h a ↔ io_out h a $;
+theorem ef_out_eq (H A T B: class): $ H = T ∧ A = B → (ef_out H A ↔ ef_out T B) $;
+theorem ef_out_one (H A B: class): $ ef_out H A ∧ ef_out H B → A = B $;
+theorem ef_out_nil: $ ef_out mz mz $;
+theorem ef_out_read (H A K R D: class):
+  $ (ef_out H A ∧ x_seq A) ∧ (is_set K ∧ is_set R ∧ is_set D) →
+    ef_out (pr (linux_amd64_readEvent mz K R D) H) A $;
+theorem ef_out_exit (H A C: class):
+  $ ef_out H A ∧ x_seq A → ef_out (pr (linux_amd64_exitEvent C) H) A $;
+theorem ef_out_write (H A B K R: class):
+  $ (ef_out H A ∧ x_seq A) ∧ (bytes_seq B K ∧ io_moved K R) →
+    ef_out (pr (linux_amd64_writeEvent u1 B R) H) (io_cat A (seq_take B R)) $;
