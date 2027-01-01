@@ -1,0 +1,10 @@
+import "raw-elf-octets.mm0";
+import "../../../model/yair/raw/parts.mm0";
+
+--| The count is the number of octets or the one word action at I
+theorem rbe_accessSplit (T W I P K O D A C: class) (x s n: set) {i z: set}:
+  $ ((pNat I ∧ pNat K ∧ pNat x) ∧ yq_part W I s) ∧ ym_actions T P K O x D A C s n →
+    (n = K ∧ rbe_Octets T W I P K (mem_raw_le K x) D A C) ∨
+    (n = u1 ∧ ∃ i ∃ z ((i = I ∧ bytes_at W i z) ∧ z = ym_action (ym_label T (ym_word P K) O x) D A C)) $;
+theorem rbe_orderedEnd (W I M H N V: class) (i: set):
+  $ (pNat I ∧ N = u1) ∧ i = I → rbe_Segment W i M H (ms i) V H → rbe_Segment W I M H (pAdd I N) V H $;

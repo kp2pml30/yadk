@@ -1,0 +1,17 @@
+import "raw-elf-access.mm0";
+import "raw-elf-append.mm0";
+
+--| The chosen successor supplies the full log and the appended actions
+theorem rbe_rawPart (P L S: class) (q g d c t i k m h u f a b w j l: set):
+  $ (rbe_Raw P L q g d c t i k m h ∧ related (ym_step P L m) q u ∧ u = ym_state f a b mz w j l) ∧
+    w = bytes_cat t i S → (seq_of w j seq_univ ∧ yq_part w i S) ∧ pNat i $;
+
+theorem rbe_rawRead (P L O D A C: class) (q g d c t i k m h u f a b w j l p r x s n: set) (ho: $ is_set O $):
+  $ ((rbe_Raw P L q g d c t i k m h ∧ related (ym_step P L m) q u ∧ u = ym_state f a b mz w j l) ∧
+    (w = bytes_cat t i s ∧ j = pAdd i n)) ∧ ((ym_actions kind_read p r O x D A C s n ∧ (pNat p ∧ pNat r ∧ pNat x)) ∧
+    (ym_mapped m p r ∧ bytes_slice m p r = mem_raw_le r x)) → rbe_Raw P L u f a b w j l m h $;
+theorem rbe_rawWrite (P L O D A C: class) (q g d c t i k m h u f a b w j l p r x s n v: set) (ho: $ is_set O $):
+  $ ((rbe_Raw P L q g d c t i k m h ∧ related (ym_step P L m) q u ∧ u = ym_state f a b mz w j l) ∧
+    (w = bytes_cat t i s ∧ j = pAdd i n)) ∧ ((ym_actions kind_write p r O x D A C s n ∧ (pNat p ∧ pNat r ∧ pNat x)) ∧
+    ((ym_mapped m p r ∧ ¬ paLT word_mod64 (pAdd p r)) ∧ v = seq_write m p (mem_raw_le r x) r)) →
+    rbe_Raw P L u f a b w j l v h $;
