@@ -1,0 +1,10 @@
+import "raw-elf.mm0";
+import "elf-finish-log.mm0";
+
+--| Only status zero promises a raw file on stdout, at the history before exit
+def lce_exits (W: class) (.c .z .m .t .e: set): class = $
+  relationClass c z (¬ c = mz ∨ (c = mz ∧ ∃ m ∃ t (z = pair m t ∧ ∃ e (rawFile W e ∧ io_out t e)))) $;
+theorem lce_exits_at (W: class) (c z: set) {m t e: set}:
+  $ pair c z ∈ lce_exits W ↔ ¬ c = mz ∨ (c = mz ∧ ∃ m ∃ t (z = pair m t ∧ ∃ e (rawFile W e ∧ io_out t e))) $;
+theorem lce_exits_tuple (W: class) (c m t: set) {e: set}:
+  $ pair c (pair m t) ∈ lce_exits W ↔ ¬ c = mz ∨ (c = mz ∧ ∃ e (rawFile W e ∧ io_out t e)) $;

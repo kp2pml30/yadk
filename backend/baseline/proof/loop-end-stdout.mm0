@@ -1,0 +1,8 @@
+import "loop-end-transport.mm0";
+import "elf-finish-stdout.mm0";
+
+--| Completed writes give exactly X before exit if stdout started empty
+theorem lce_stdout (X N Tr: class) (t: set):
+  $ ((bytes_seq X N ∧ paLT N blc_most) ∧ ef_out Tr mz) ∧ ef_writes X N Tr N t → ef_out t X $;
+theorem lce_out_file (W X: class) (t: set) {e: set}:
+  $ rawFile W X ∧ ef_out t X → ∃ e (rawFile W e ∧ io_out t e) $;

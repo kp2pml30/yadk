@@ -1,0 +1,7 @@
+import "loop-end-exits.mm0";
+import "start-keeps.mm0";
+
+theorem lce_nonzero (W: class) (c z: set):
+  $ ¬ c = mz → pair c z ∈ lce_exits W $;
+theorem lce_refused_sub (W: class):
+  $ ys_refused ⊆ lce_exits W $;
