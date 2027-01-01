@@ -1,0 +1,10 @@
+import "raw-elf-single.mm0";
+import "../../../model/yair/raw/locations.mm0";
+
+theorem rbe_octetRead (W N O D A C: class) (i z p x m h: set) (ho: $ is_set O $):
+  $ ((seq_of W N seq_univ ∧ bytes_at W i z) ∧ z = ym_action (ym_label kind_read (ym_octet p) O x) D A C) ∧
+    (rbe_Clean m ∧ bytes_at m p x) → rbe_Segment W i m h (ms i) m h $;
+theorem rbe_octetWrite (W N O D A C: class) (i z p x m h: set) (ho: $ is_set O $):
+  $ ((seq_of W N seq_univ ∧ bytes_at W i z) ∧ z = ym_action (ym_label kind_write (ym_octet p) O x) D A C) ∧
+    (rbe_Clean m ∧ value_defined m p ∧ word_below word_mod8 x) →
+    rbe_Segment W i m h (ms i) (seq_write m p (bytes_one x) u1) h $;
