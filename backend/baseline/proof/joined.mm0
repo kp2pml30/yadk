@@ -4,4 +4,5 @@ import "open-header.mm0";
 import "elf-finish-sink.mm0";
 import "loop-exit.mm0";
 import "loop-add.mm0";
+import "loop-enter.mm0";
 import "raw-elf-final.mm0";
