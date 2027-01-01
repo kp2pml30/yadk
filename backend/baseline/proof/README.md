@@ -104,9 +104,19 @@ for `sink-arm`, that the record of the branch has a site of `S`. **Nothing is sa
 
 ## From the input to the code
 
-`loop-state` has the invariant of the loop, `lc_next`: definitions only, nothing is proved of them yet. It says what holds at the start of `next` beside layer 1: the input that is left as a
+`loop-state` has the invariant of the loop, `lc_next`. It says what holds at the start of `next` beside layer 1: the input that is left as a
 part of `br_program`, the registers and labels as `rl_regs` and `ll_state`, the open branches by their records, and the open statement `lc_open`: in each finished file that fits the output
 so far, all blocks that were seen have their `rbe_row`, if what is still to be written gets its `rbe_Code`
+
+That `const`, `add` and `exit` keep it, from `next` to `next` in an open body when no comparison waits, is `lc_const`, `lc_add` and `lc_exit`. Their premise `lc_layer` is what layer 1 and
+the join of the blocks have to give. The units `loop-*`, each with its theorems in its first lines:
+
+- **The form without the compiler:** `open`, `read`, `octets`
+- **From `next` to a row, for all ops:** `to`, `walks`, `steps`, `known`, `path`, `item`, `way`, `row`, `kinds`, `words`, `start`
+- **What a row leaves as it was:** `loose`, `calm`, `was`, `past`, `rest`, `facts`, `writes`, `quiet`, `gone`, `marks`, `slots`
+- **What a row writes:** `fronts`, `sizes`, `label`, `told`, `piece`, `grow`, `calls`, `ran`, `does`
+- **The invariant behind a row:** `let` and `after` for any `let`, `ending` and `close` for the end of a body
+- **The ops:** `ops`, `forms`, `binary`, `codes`, `sum`, `body`, `add`; `const-walk`, `const-next`, `const`; `exits`, `leave`, `exit-walk`, `exit`
 
 ## What holds at a block
 
