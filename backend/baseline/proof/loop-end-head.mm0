@@ -1,0 +1,5 @@
+import "loop-open.mm0";
+
+--| The header holds for any file that fits, independently of the rows
+theorem lce_head (W M A H B C U Z S V D T E: class) {l: set}:
+  $ lc_open W M A H B C U Z S V D T ∧ (is_set E ∧ lc_file M A H B C Z S E l) → lc_head E $;
