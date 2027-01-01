@@ -1,0 +1,16 @@
+import "raw-elf-segment.mm0";
+import "raw-elf-write.mm0";
+
+--| A non-space label cannot impose a space-write obligation
+theorem rbe_accessCovered (T L O X D A C V: class) (z: set)
+  (ht: $ is_set T $) (hl: $ is_set L $) (hn: $ ¬ L = ym_space $):
+  $ z = ym_action (ym_label T L O X) D A C → rbe_Covered z V $;
+
+--| A computed memory supplies the endpoint of the one-action path
+theorem rbe_accessOne (G: wff) (W N T L O X D A C V: class) (i z m h: set)
+  (ht: $ is_set T $) (hl: $ is_set L $) (hn: $ ¬ L = ym_space $)
+  (hw: $ G → seq_of W N seq_univ ∧ bytes_at W i z $)
+  (hz: $ G → z = ym_action (ym_label T L O X) D A C $)
+  (ha: $ G → yq_act (ym_action (ym_label T L O X) D A C) m h V h $)
+  (hv: $ G → is_set V $) (hm: $ G → rbe_Clean V $) (hd: $ G → ym_domain m ⊆ ym_domain V $):
+  $ G → rbe_Segment W i m h (ms i) V h $;
