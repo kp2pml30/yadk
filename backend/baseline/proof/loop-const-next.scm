@@ -95,7 +95,7 @@
 							(list (append '(!! lc_const_row) (append used (append '(m1 t j q) (append zs
 								'(has keeps (yz_lift links) sh l
 									(yz_lift m) (yz_lift b) (yz_lift so) (yz_lift bl) (yz_lift st) (yz_lift hm) (yz_lift rr) (yz_lift (Lsyl (Lsyl anl anl) cn)) (yz_lift (Lsyl (Lsyl anl (Lsyl anl anr)) cn)) (yz_lift op) (yz_lift (Lsyl (Lsyl anl (Lsyl anr anr)) cn)) (yz_lift uq) (yz_lift (Lsyl anr hf))
-									(yz_lift alone) su (yz_lift inn) (Lsyl anr anr) (Lsyl (Lsyl anl anl) (Lsyl anl anr)) (Lsyl anr (Lsyl anl anr)) (yz_lift g3) (yz_lift g1) (yz_lift g7) (mEqTrd (Lsyl (Lsyl anr anl) (Lsyl anl anr)) (yz_lift pl)) (yz_lift rl)
+									(yz_lift alone) su (yz_lift inn) (Lsyl anl (Lsyl anr anr)) (Lsyl (Lsyl anl anl) (Lsyl anl anr)) (Lsyl anr (Lsyl anl anr)) (yz_lift g3) (yz_lift g1) (yz_lift g7) (mEqTrd (Lsyl (Lsyl anr anl) (Lsyl anl anr)) (yz_lift pl)) (yz_lift rl)
 									refuses set_is_set (Lsyl to (iand (Lsyl anl anl) anr))))))))))
 					(lemma 'lc_const_all 'local
 						(append (list '(Q wff) classes (append '(bound) (append used '(k s1 n t j q m1 set))) (append '(bound) (append zs '(set)))) (append given (append at-op (list '(iv "Q → lc_next O W Y F Z In A H B C U J M") '(bo "Q → yp_field M A blf_body = u1") to))))
