@@ -1,0 +1,17 @@
+# Membership in ob_K and the steps into ob_to for the immediate shift blocks.
+(define-library (backend baseline proof loop-sh-steps)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof regs-inside) block-inside)
+		(only (backend baseline proof loop-steps) step-theorems)
+		(only (backend baseline proof loop-sh-paths) sh-blocks)
+		(prefix (only (backend baseline proof loop-steps) F) backend/baseline/proof/loop-steps:)
+		(prefix (only (backend baseline proof loop-sh-paths) F) backend/baseline/proof/loop-sh-paths:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-sh-steps"))
+		(import-unit F backend/baseline/proof/loop-steps:F)
+		(import-unit F backend/baseline/proof/loop-sh-paths:F)
+		(define F (add-decls F (map block-inside sh-blocks)))
+		(define F (add-decls F (step-theorems (get backend/baseline/proof/loop-sh-paths:F 'decls '()) sh-blocks)))))
