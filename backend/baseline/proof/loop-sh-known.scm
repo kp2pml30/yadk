@@ -1,0 +1,15 @@
+# The roots and call returns need facts from lc_layer. Direct edges carry their own parameter facts.
+(define-library (backend baseline proof loop-sh-known)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof loop-known) known-theorems)
+		(only (backend baseline proof loop-sh-paths) sh-roots sh-returns)
+		(prefix (only (backend baseline proof loop-known) F) backend/baseline/proof/loop-known:)
+		(prefix (only (backend baseline proof loop-sh-steps) F) backend/baseline/proof/loop-sh-steps:))
+	(export F)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-sh-known"))
+		(import-unit F backend/baseline/proof/loop-known:F)
+		(import-unit F backend/baseline/proof/loop-sh-steps:F)
+		(define F (add-decls F (known-theorems (append sh-roots sh-returns))))))
