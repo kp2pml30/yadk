@@ -1,0 +1,72 @@
+# SX forms accept the entire immediate. Only shl checks an explicit width.
+(define-library (backend baseline proof loop-sh-forms)
+	(import (owl toplevel)
+		(core file)
+		(only (backend baseline proof log) lemma)
+		(only (backend baseline proof formulas) add-decls)
+		(only (backend baseline proof loop-sh-ops) sh-ops)
+		(only (backend baseline proof loop-sh-read) sh-width? sh-op)
+		(prefix (only (backend baseline proof loop-binary) F) backend/baseline/proof/loop-binary:)
+		(prefix (only (backend baseline proof loop-sh-read) F) backend/baseline/proof/loop-sh-read:))
+	(export F sh-tag sh-form)
+	(begin
+		(define F (unit "backend/baseline/proof/loop-sh-forms"))
+		(import-unit F backend/baseline/proof/loop-binary:F)
+		(import-unit F backend/baseline/proof/loop-sh-read:F)
+		(define cat string-append)
+		(define (sym . s) (string->symbol (apply cat s)))
+		(define (sh-tag o) (if (sh-width? o) "Shl" "Lshr"))
+		(define (sh-form o) (cat "(sx_b" (sh-tag o) (if (sh-width? o) " w" "") " b a)"))
+		(define wide "(sx_isNat w ∧ (paLT mz (natv w) ∧ ¬ paLT u40 (natv w)))")
+		(define (form-theorem o)
+			(define f (sh-form o))
+			(define g (sh-op o))
+			(define tag (sh-tag o))
+			(define width? (sh-width? o))
+			(define form (cons (sym "sx_b" tag) (if width? '(w b a) '(b a))))
+			(define fit (if width? "(bool_and (ab_as w X a) (ab_name a))" "(ab_name a)"))
+			(define args
+				(if width?
+					(list '(G class) '(w set) '(bound n t s v c e set) '(tt "Q → lc_types G X")
+						(list 'wd (cat "Q → " wide)) '(at "Q → pr (natv a) (yb_bv (natv w)) ∈ G")) '()))
+			(apply lemma (append
+				(list (sym "lco_form_" (cadr o)) 'local (append '((Q wff) (W L Ls Z X class) (b a set)) args '((ok "Q → sx_isNat b ∧ rbe_name a")))
+					(cat "Q → rbe_letOp W L Ls Z X " f " " g)
+					(list 'ft (cat "ab_fits_op " f " Z X = " fit) (sym "abs_fop" tag))
+					'(nm "rbe_name a → sx_isNat a ∧ paLT (natv a) u1000" Lid) '(na "rbe_name a → ab_name a = sx_True" lc_name_yes)
+					(list 'fe (cat fit " = sx_True → ab_fits_op " f " Z X = sx_True") '(mEqTrd (La1i ft) Lid))
+					(list 'bo (cat (if width? "sx_isNat w → " "") "sx_isNat b → sx_isNat a → sx_isBOp " f) (sym "sx_isBOp_b" tag))
+					(list 'fi (cat "sx_isBOp " f " ∧ ab_fits_op " f " Z X = sx_True → rbe_fit Z X " f) 'Lid)
+					(list 'op (cat g " = sxd_op " f) (list 'Teqcom (sym "sxd_op" tag)))
+					(list 'hd (cat "sx_head " f " = sym_b" tag) 'sx_headNode)
+					(list 'pl (cat "sx_head " f " = sym_b" tag " → rbe_plain (sx_head " f ")") (list 'by 'taut (list 'rbe_plain (list 'sx_head form))))
+					(list 'lp (cat "rbe_fit Z X " f " ∧ (" g " = sxd_op " f " ∧ rbe_plain (sx_head " f ")) → rbe_letOp W L Ls Z X " f " " g) 'lc_plain_form))
+				(if width?
+					(list '(nw "Q → sx_isNat a ∧ sx_isNat w" (by taut nm ok wd))
+						'(lx "lc_types G X → sx_isList sxt_Bind X" (!! lc_types_list n t s))
+						'(wa "Q → natv w = natv (ab_width X a)" (!! lc_width_at n t s v c e tt nw at))
+						(list 'as (cat "(" wide " ∧ (sx_isList sxt_Bind X ∧ sx_isNat a)) ∧ natv w = natv (ab_width X a) → ab_as w X a = sx_True") 'lc_as_yes)
+						(list 'both (cat "ab_as w X a = sx_True ∧ ab_name a = sx_True → " fit " = sx_True") 'lc_and_yes)
+						'(by taut ok nm na wd tt lx wa as both fe bo fi op hd pl lp))
+					'((by taut ok nm na fe bo fi op hd pl lp))))))
+		(define F (add-decls F (map form-theorem sh-ops)))
+
+		# lc_width_at starts with an SX width. For lshr instantiate lc_types at a raw bit type instead.
+		(define about "(t = yb_bv (natv (ab_width X n)) ∨ (∃ s t = yb_code s ∧ natv (ab_width X n) = mz))")
+		(define F
+			(add-decls F
+				(list
+					(lemma 'lco_type_lshr 'local
+						'((Q wff) (G X class) (a wn set) (bound n t s v e set) (tt "Q → lc_types G X") (na "Q → sx_isNat a") (at "Q → pr (natv a) (yb_bv wn) ∈ G"))
+						"Q → yb_bv wn = yb_bv (natv (ab_width X a))"
+						(list 'o1 (cat "lc_types G X → sx_isList sxt_Bind X ∧ ∀ n ∀ t (sx_isNat n ∧ pr (natv n) t ∈ G → " about ")") 'Lid)
+						(list 'o2 (cat "Q → ∀ n ∀ t (sx_isNat n ∧ pr (natv n) t ∈ G → " about ")") '(Lsyl anr (Lsyl o1 tt)))
+						'(o3 "Q → (sx_isNat a ∧ pr (natv a) e ∈ G → (e = yb_bv (natv (ab_width X a)) ∨ (∃ s e = yb_code s ∧ natv (ab_width X a) = mz)))" (by inst o2 a e))
+						'(c1 "e = yb_bv wn → (pr (natv a) e ∈ G ↔ pr (natv a) (yb_bv wn) ∈ G)" (by congr))
+						'(c2 "e = yb_bv wn → (e = yb_bv (natv (ab_width X a)) ↔ yb_bv wn = yb_bv (natv (ab_width X a)))" (by congr))
+						'(c3 "e = yb_bv wn → (e = yb_code s ↔ yb_bv wn = yb_code s)" (by congr))
+						'(no "Q → ¬ yb_bv wn = yb_code s" (!! lc_bv_code v (La1i xSetS)))
+						'(n1 "e = yb_code s → ¬ (Q ∧ e = yb_bv wn)" (by taut no c3))
+						'(n2 "∃ s e = yb_code s → ¬ (Q ∧ e = yb_bv wn)" (!! eex s n1))
+						'(gg "Q ∧ e = yb_bv wn → yb_bv wn = yb_bv (natv (ab_width X a))" (by taut o3 na at c1 c2 n2))
+						'(!! lc_use e (La1i ym_pair_set) gg)))))))
